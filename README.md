@@ -24,6 +24,9 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 5. Stop: son 10 mumun dip/tepesi (1–2.5 ATR arasında sınırlı). TP'ler 1R / 2R / 3R.
    Stop mesafesi %5'ten büyükse (aşırı volatil) sinyal gönderilmez.
 6. Aynı sembol/yön/zaman dilimi için 8 mum boyunca tekrar sinyal gelmez (`state/sent.json`).
+7. Gruplar ayrı değerlendirilir: Kripto → BTC trendi, Nasdaq → QQQ trendi (SQQQ/SOXS/UVXY için ters),
+   Emtia → kıyas yok (nötr). `MAX_SIGNALS_PER_RUN` kotası her grup için ayrıdır.
+   Hacim eşiği: kripto 5M$, Nasdaq/Emtia 2M$ (24s).
 
 ## Kurulum
 1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).

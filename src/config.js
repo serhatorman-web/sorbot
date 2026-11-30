@@ -28,7 +28,8 @@ export const config = {
   maxStopPct: num('MAX_STOP_PCT', 5), // stop mesafesi bundan büyükse (aşırı volatil) sinyal yok
   maxMarginLossPct: num('MAX_MARGIN_LOSS_PCT', 30), // stopta teminatın en fazla %'si kaybedilsin → kaldıraç önerisi
   maxLeverage: num('MAX_LEVERAGE', 20),
-  minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // 24s USDT hacmi bunun altındaysa atla
+  minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // kripto: 24s USDT hacmi bunun altındaysa atla
+  minQuoteVolume24hTradfi: num('MIN_QUOTE_VOLUME_24H_TRADFI', 2_000_000), // Nasdaq/Emtia için
 
   concurrency: num('CONCURRENCY', 6),
   klineLimit: 499,
@@ -40,3 +41,9 @@ export const TF_LABEL = { '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': '1gün'
 // Her giriş zaman dilimi için bakılacak üst trendler
 export const UPPER_TF = { '15m': ['1h', '4h'], '1h': ['4h', '1d'] };
 export const TREND_TFS = ['15m', '1h', '4h', '1d'];
+
+// Her grup için kıyas (piyasa yönü) sembolü. null → kıyas yok (nötr puan).
+export const GROUP_BENCHMARK = { KRIPTO: { symbol: 'BTCUSDT', name: 'BTC' }, NASDAQ: { symbol: 'QQQUSDT', name: 'QQQ' }, EMTIA: null };
+// Kıyas endeksinin tersine hareket eden enstrümanlar (ters ETF / volatilite)
+export const INVERSE_SYMBOLS = new Set(['SQQQUSDT', 'SOXSUSDT', 'UVXYUSDT']);
+export const GROUP_LABEL = { KRIPTO: 'Kripto', NASDAQ: 'Nasdaq', EMTIA: 'Emtia' };

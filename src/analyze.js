@@ -42,7 +42,7 @@ export function trendOf(ind, i = ind.k.c.length - 1) {
 }
 
 // Her indikatör için AL(1) / SAT(-1) / NÖTR(0)
-export function votes(ind, i, btcTrend) {
+export function votes(ind, i, btcTrend, benchName = 'BTC') {
   const { k } = ind;
   const c = k.c[i];
   const obvEma = I.ema(ind.obv.slice(0, i + 1), 20)[i];
@@ -63,8 +63,8 @@ export function votes(ind, i, btcTrend) {
     ['Momentum', ind.mom[i], sgn(ind.mom[i]), (x) => (x > 0 ? '+' : '') + ((x / c) * 100).toFixed(2) + '%'],
     ['VWAP', ind.vwap[i], sgn(c - ind.vwap[i]), () => (c > ind.vwap[i] ? 'üstünde' : 'altında')],
     ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
-    ['BTC', null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')],
   ];
+  if (benchName) list.push([benchName, null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')]);
   return list.map(([name, val, vote, fmt]) => ({
     name,
     vote: ok(vote) ? vote : 0,
@@ -95,17 +95,19 @@ function triggerAt(ind, i, dir) {
  * Bir sembol + giriş zaman dilimi için sinyal adayı üretir (vadeli verileri olmadan ön puan).
  * inds: { '15m': ind, '1h': ind, '4h': ind, '1d': ind }, btc: aynı yapıda BTC
  */
-export function evaluate(symbol, tf, inds, btc) {
+export function evaluate(symbol, tf, inds, bench, opts = {}) {
+  const { benchName = bench ? 'BTC' : null, inverse = false, isBench = false, group = 'KRIPTO' } = opts;
   const ind = inds[tf];
   const n = ind.k.c.length;
   if (n < 210) return null;
   const last = n - 1;
+  const btcTrend = bench ? trendOf(bench[tf]) * (inverse ? -1 : 1) : 0;
 
   // Tetik son N kapanmış mumda (en yenisi öncelikli)
   let trig = null;
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
-    const preVotes = votes(ind, i, btc ? trendOf(btc[tf]) : 0);
+    const preVotes = votes(ind, i, btcTrend, benchName);
     const buy = preVotes.filter((x) => x.vote === 1).length;
     const sell = preVotes.filter((x) => x.vote === -1).length;
     const dir = buy > sell ? 1 : sell > buy ? -1 : 0;
@@ -116,8 +118,7 @@ export function evaluate(symbol, tf, inds, btc) {
   if (!trig) return null;
   const { dir } = trig;
 
-  const btcTrend = btc ? trendOf(btc[tf]) : 0;
-  const v = votes(ind, last, btcTrend);
+  const v = votes(ind, last, btcTrend, benchName);
   const agree = v.filter((x) => x.vote === dir).length;
   const oppose = v.filter((x) => x.vote === -dir).length;
 
@@ -134,7 +135,7 @@ export function evaluate(symbol, tf, inds, btc) {
   parts.upper = uppers.reduce((s, u) => s + (u.trend === dir ? 15 : u.trend === 0 ? 5 : 0), 0);
   const volRatio = ind.volSma[last] > 0 ? ind.k.v[last] / ind.volSma[last] : 0;
   parts.volume = volRatio >= 1.2 ? 5 : volRatio >= 0.9 ? 2 : 0;
-  parts.btc = symbol === 'BTCUSDT' ? 5 : btcTrend === dir ? 5 : btcTrend === 0 ? 2 : 0;
+  parts.btc = isBench ? 5 : !bench ? 3 : btcTrend === dir ? 5 : btcTrend === 0 ? 2 : 0;
   const takerBuy = ind.k.v[last] > 0 ? ind.k.tbv[last] / ind.k.v[last] : 0.5;
   parts.taker = (dir === 1 ? takerBuy : 1 - takerBuy) >= 0.52 ? 5 : (dir === 1 ? takerBuy : 1 - takerBuy) >= 0.48 ? 2 : 0;
 
@@ -162,7 +163,7 @@ export function evaluate(symbol, tf, inds, btc) {
   const leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
 
   return {
-    symbol, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i],
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i],
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose,
     trends, entryTrend, uppers,

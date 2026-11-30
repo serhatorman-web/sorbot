@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, TF_MS, TREND_TFS } from './config.js';
+import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
 import { compute, evaluate, finalize } from './analyze.js';
 import { formatSignal, send } from './telegram.js';
@@ -11,7 +11,7 @@ const statePath = path.join(root, 'state', 'sent.json');
 
 function loadSymbols() {
   const txt = fs.readFileSync(path.join(root, 'symbols.txt'), 'utf8');
-  const out = [];
+  const out = new Map(); // sembol → grup
   let group = 'KRIPTO';
   for (let line of txt.split(/\r?\n/)) {
     line = line.replace(/#.*/, '').trim();
@@ -19,9 +19,12 @@ function loadSymbols() {
     const g = line.match(/^\[(.+)\]$/);
     if (g) { group = g[1].toUpperCase(); continue; }
     if (!config.symbolGroups.includes(group)) continue;
-    for (const s of line.split(/[\s,]+/)) if (s) out.push(s.toUpperCase().replace(/^BINANCE:/, '').replace(/\.P$/, ''));
+    for (const s of line.split(/[\s,]+/)) {
+      const sym = s.toUpperCase().replace(/^BINANCE:/, '').replace(/\.P$/, '');
+      if (sym && !out.has(sym)) out.set(sym, group);
+    }
   }
-  return [...new Set(out)];
+  return out;
 }
 
 function loadState() {
@@ -66,20 +69,33 @@ async function main() {
     process.exit(1);
   }
 
-  const wanted = loadSymbols();
+  const groupOf = loadSymbols();
+  const wanted = [...groupOf.keys()];
   const missing = wanted.filter((s) => !info.has(s));
-  const symbols = wanted.filter((s) => info.has(s) && (tick.get(s)?.quoteVolume ?? 0) >= config.minQuoteVolume24h);
+  const minVol = (s) => (groupOf.get(s) === 'KRIPTO' ? config.minQuoteVolume24h : config.minQuoteVolume24hTradfi);
+  const symbols = wanted.filter((s) => info.has(s) && (tick.get(s)?.quoteVolume ?? 0) >= minVol(s));
   if (missing.length) console.log(`Binance vadelide bulunamayan/işlem görmeyen: ${missing.join(', ')}`);
-  console.log(`Taranacak sembol: ${symbols.length} / ${wanted.length}`);
+  const perGroup = {};
+  for (const s of symbols) perGroup[groupOf.get(s)] = (perGroup[groupOf.get(s)] || 0) + 1;
+  console.log(`Taranacak sembol: ${symbols.length} / ${wanted.length} ${JSON.stringify(perGroup)}`);
 
-  const btc = await loadAll('BTCUSDT');
+  // Grup kıyas endekslerini (BTC, QQQ) bir kez yükle
+  const benchData = {};
+  for (const g of new Set(symbols.map((s) => groupOf.get(s)))) {
+    const b = GROUP_BENCHMARK[g];
+    if (b && !benchData[b.symbol]) benchData[b.symbol] = await loadAll(b.symbol);
+  }
 
   const candidates = [];
   await B.pool(symbols, config.concurrency, async (sym) => {
     try {
-      const inds = sym === 'BTCUSDT' ? btc : await loadAll(sym);
+      const group = groupOf.get(sym);
+      const b = GROUP_BENCHMARK[group];
+      const bench = b ? benchData[b.symbol] : null;
+      const inds = benchData[sym] || (await loadAll(sym));
+      const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
       for (const tf of config.entryTimeframes) {
-        const s = evaluate(sym, tf, inds, btc);
+        const s = evaluate(sym, tf, inds, bench, opts);
         if (s) candidates.push(s);
       }
     } catch (e) {
@@ -103,7 +119,9 @@ async function main() {
     if (s.score >= config.minScore) finals.push(s);
   });
   finals.sort((a, b) => b.score - a.score);
-  const toSend = finals.slice(0, config.maxSignalsPerRun);
+  // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
+  const used = {};
+  const toSend = finals.filter((s) => (used[s.group] = (used[s.group] || 0) + 1) <= config.maxSignalsPerRun);
 
   let sendErrors = 0;
   for (const s of toSend) {
@@ -124,7 +142,7 @@ async function main() {
       .map((s) => `${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} (${s.score})`).join(', ');
     await send(
       `🤖 <b>SORBOT tarama özeti</b>\n` +
-      `Taranan sembol: ${symbols.length} / ${wanted.length}\n` +
+      `Taranan sembol: ${symbols.length} / ${wanted.length} (${Object.entries(perGroup).map(([g, n]) => `${GROUP_LABEL[g] || g} ${n}`).join(' · ')})\n` +
       `Tetikli aday: ${candidates.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length - sendErrors}\n` +
       (best ? `En yüksek adaylar: ${best}\n` : '') +
       `Binance bağlantısı ✅ · Telegram bağlantısı ✅`,
@@ -133,7 +151,7 @@ async function main() {
   if (sendErrors) process.exitCode = 1;
 
   console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
-  for (const s of finals) console.log(`  ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
+  for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
   if (!config.dryRun) saveState(state);
 }
 
