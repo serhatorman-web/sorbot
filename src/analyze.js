@@ -116,6 +116,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   let trig = null;
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
+    // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
+    const st = ind.st.dir;
+    if (st[i] && st[i - 1] === -st[i]) {
+      trig = { i, dir: st[i], names: triggerAt(ind, i, st[i]), supertrend: true };
+      break;
+    }
     const preVotes = votes(ind, i, btcTrend, benchName);
     const buy = preVotes.filter((x) => x.vote === 1).length;
     const sell = preVotes.filter((x) => x.vote === -1).length;
@@ -172,7 +178,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i],
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose,
     trends, entryTrend, uppers,

@@ -28,6 +28,13 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
    Emtia → kıyas yok (nötr). `MAX_SIGNALS_PER_RUN` kotası her grup için ayrıdır.
    Hacim eşiği: kripto 5M$, Nasdaq/Emtia 500K$ (24s). Tüm gruplar 7/24 taranır (hafta sonu dahil).
 8. Ani hareketler: ortalamanın 2 katı hacimle 20 mumun zirvesi/dibi kırılırsa "Hacimli kırılım" tetiği.
+9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
+   Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
+
+## Zamanlama
+Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her 15dk mum kapanışından 4 sn sonra tarar
+(1sa kapanışları da buna denk gelir), sinyal genelde kapanıştan ~1 dk içinde gelir. `*/30` cron'u
+yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devralır.
 
 ## Kurulum
 1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).

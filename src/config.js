@@ -17,6 +17,7 @@ export const config = {
   entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h'),
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
+  stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 5),
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   cooldownBars: num('COOLDOWN_BARS', 8), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
@@ -33,7 +34,7 @@ export const config = {
   breakoutVolMult: num('BREAKOUT_VOL_MULT', 2), // hacimli kırılım tetiği: ortalama hacmin kaç katı
   breakoutLookback: num('BREAKOUT_LOOKBACK', 20), // kaç mumluk zirve/dip kırılımı
 
-  concurrency: num('CONCURRENCY', 6),
+  concurrency: num('CONCURRENCY', 10),
   klineLimit: 499,
   timezone: env.TZ_DISPLAY || 'Europe/Istanbul',
 };

@@ -28,6 +28,7 @@ export function formatSignal(sig, meta) {
 
   const lines = [];
   lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
+  if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars}`);
   lines.push('');
   lines.push(`💰 <b>Giriş:</b> <code>${f(sig.entry)}</code>`);

@@ -2,8 +2,10 @@ name: SORBOT Sinyal Tarayıcı
 
 on:
   schedule:
-    # Her 15 dakikada bir (mum kapanışından ~1 dk sonra). GitHub zamanlamaları birkaç dk gecikebilir.
-    - cron: '1,16,31,46 * * * *'
+    # İş ~5 sa 50 dk boyunca açık kalır ve her 15dk mum kapanışının hemen ardından tarar.
+    # Bu zamanlama sadece işi yeniden başlatır; çalışan iş varken gelen tetik sırada bekler ve
+    # önceki iş biter bitmez devralır (GitHub cron gecikmeleri sinyalleri geciktirmez).
+    - cron: '*/30 * * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +41,7 @@ jobs:
             echo "== $u"; curl -s -L --compressed -A "Mozilla/5.0" -o /tmp/b -w "HTTP %{http_code} · %{size_download} bayt\n" "$u"; head -c 160 /tmp/b; echo
           done
 
-      - name: Sinyal taraması
+      - name: Sinyal taraması (mum kapanışına senkron döngü)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -55,12 +57,25 @@ jobs:
           TP_R: ${{ vars.TP_R }}
           MAX_LEVERAGE: ${{ vars.MAX_LEVERAGE }}
           COOLDOWN_BARS: ${{ vars.COOLDOWN_BARS }}
-        run: node src/index.js
-
-      - name: Gönderilen sinyal durumunu kaydet
-        if: always()
+          ST_MIN_SCORE: ${{ vars.ST_MIN_SCORE }}
         run: |
           git config user.name "sorbot"
           git config user.email "sorbot@users.noreply.github.com"
-          git add state/sent.json
-          git diff --cached --quiet || (git commit -m "state: sinyal kaydı [skip ci]" && git pull --rebase && git push)
+          save_state() {
+            git add state/sent.json
+            git diff --cached --quiet || (git commit -q -m "state: sinyal kaydı [skip ci]" && git pull -q --rebase && git push -q) || echo "⚠️ state kaydedilemedi"
+          }
+          end=$(( $(date +%s) + 350*60 ))   # GitHub iş sınırı 6 sa
+          # İlk tarama hemen (elle başlatıldıysa özet mesajı bunda gider)
+          node src/index.js || true
+          save_state
+          export GITHUB_EVENT_NAME=loop
+          while :; do
+            now=$(date +%s)
+            next=$(( (now / 900 + 1) * 900 + 4 ))   # sonraki 15dk kapanışı + 4 sn
+            [ "$next" -ge "$end" ] && break
+            sleep $(( next - now ))
+            echo "===== $(date -u +%H:%M:%S) UTC tarama ====="
+            node src/index.js || true
+            save_state
+          done
