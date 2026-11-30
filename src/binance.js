@@ -20,9 +20,20 @@ async function get(path, params = {}) {
           await sleep(1000 * (attempt + 1) * (res.status === 429 ? 5 : 1));
           continue;
         }
-        if (!res.ok) throw new Error(`${path} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+        const body = await res.text();
+        if (!res.ok) throw new Error(`${path} HTTP ${res.status}: ${body.slice(0, 200)}`);
+        let data;
+        try {
+          data = JSON.parse(body);
+        } catch {
+          // Boş/bozuk cevap: diğer adresi dene
+          lastErr = new Error(`${base}${path} HTTP ${res.status} geçersiz cevap (${body.length} bayt): ${body.slice(0, 120)}`);
+          console.log('⚠️ ' + lastErr.message);
+          await sleep(500 * (attempt + 1));
+          continue;
+        }
         activeBase = base;
-        return await res.json();
+        return data;
       } catch (e) {
         lastErr = e;
         if (String(e.message).includes('HTTP 4')) throw e; // 400 vb. → tekrar deneme anlamsız

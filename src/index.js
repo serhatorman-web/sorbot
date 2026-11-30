@@ -61,7 +61,9 @@ async function main() {
       }
       process.exit(1);
     }
-    throw e;
+    console.error('❌ Binance verisi alınamadı: ' + e.message);
+    await send(`⚠️ <b>SORBOT</b>: Binance verisi alınamadı.\n<code>${String(e.message).slice(0, 300).replace(/[<>&]/g, '')}</code>`);
+    process.exit(1);
   }
 
   const wanted = loadSymbols();

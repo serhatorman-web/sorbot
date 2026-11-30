@@ -24,6 +24,14 @@ jobs:
         with:
           node-version: 24
 
+      - name: Bağlantı tanısı
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          for u in https://fapi.binance.com/fapi/v1/ping https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT https://api.binance.com/api/v3/ping https://data-api.binance.vision/api/v3/ping; do
+            echo "== $u"; curl -s -o /tmp/b -w "HTTP %{http_code} · %{size_download} bayt\n" "$u"; head -c 200 /tmp/b; echo
+          done
+
       - name: Sinyal taraması
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
