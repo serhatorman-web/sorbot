@@ -1,0 +1,72 @@
+# SORBOT — Binance Vadeli Telegram Sinyal Botu
+
+TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24 tarar,
+**15dk** ve **1sa** giriş sinyallerini Telegram botunuza gönderir. GitHub Actions üzerinde
+ücretsiz çalışır, ek paket gerektirmez (sadece Node.js).
+
+## Sinyal içeriği
+- **Güven skoru (0-100)**, LONG/SHORT, giriş, **TP1/TP2/TP3**, **stop**, R:R, önerilen maks. kaldıraç
+- **Hacim**: 24s USDT hacmi, mum hacmi/ortalama, taker alım oranı
+- **Vadeli verileri**: funding oranı, açık pozisyon (OI) ve değişimi, Long/Short hesap oranı
+- **Trend tablosu**: 15dk · 1sa · 4sa · 1gün (Yükseliş / Düşüş / Yatay)
+- İşlemin **trend yönünde** olup olmadığı ve **üst trend** uyumu (15dk → 1sa+4sa, 1sa → 4sa+1gün)
+- **İndikatör AL/SAT tablosu**: RSI, StochRSI, MACD, EMA50/200, MA50/200, Supertrend, OBV, CCI,
+  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, BTC trendi
+- Sinyali tetikleyen olay ve TradingView grafik linki
+
+## Sinyal nasıl üretilir?
+1. Her 15 dk'da tüm semboller için 15dk/1sa/4sa/1gün mumları çekilir, indikatörler hesaplanır.
+2. Son kapanmış mumda **taze bir tetik** aranır: Supertrend dönüşü, MACD kesişimi, EMA9/21 kesişimi,
+   StochRSI dip/tepe dönüşü veya hacimli VWAP kırılımı. Tetik yoksa sinyal yok.
+3. Yön, 14 indikatörün çoğunluğuna göre belirlenir. Üst trendlerden biri ters ise sinyal elenir.
+4. Puan: indikatör uyumu 35 · giriş TF trendi 10 · üst trendler 30 · hacim 5 · BTC 5 · taker akışı 5 ·
+   funding 5 · OI 5. RSI aşırı bölgede ise −10.
+5. Stop: son 10 mumun dip/tepesi (1–2.5 ATR arasında sınırlı). TP'ler 1R / 2R / 3R.
+   Stop mesafesi %5'ten büyükse (aşırı volatil) sinyal gönderilmez.
+6. Aynı sembol/yön/zaman dilimi için 8 mum boyunca tekrar sinyal gelmez (`state/sent.json`).
+
+## Kurulum
+1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).
+2. Telegram'da @BotFather ile oluşturduğunuz botun **token**'ını alın.
+   Bota (veya botu eklediğiniz gruba/kanala) bir mesaj atın, sonra
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` adresinden **chat id**'yi bulun.
+3. Repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `TELEGRAM_BOT_TOKEN`
+   - `TELEGRAM_CHAT_ID`
+4. **Actions** sekmesinden "SORBOT Sinyal Tarayıcı" → **Run workflow** ile ilk çalıştırmayı yapın.
+   Sonrasında her 15 dakikada otomatik çalışır.
+
+## Ayarlar (Settings → Variables, isteğe bağlı)
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `MIN_SCORE` | 75 | Gönderilecek en düşük güven skoru |
+| `MAX_SIGNALS_PER_RUN` | 5 | Her taramada en fazla sinyal |
+| `SYMBOL_GROUPS` | KRIPTO,NASDAQ,EMTIA | `symbols.txt` içindeki gruplar |
+| `ENTRY_TIMEFRAMES` | 15m,1h | Giriş zaman dilimleri |
+| `STRICT_TREND` | true | Üst trend tersse sinyali ele |
+| `TP_R` | 1,2,3 | TP'lerin risk katları |
+| `MAX_LEVERAGE` | 20 | Kaldıraç önerisi üst sınırı |
+| `COOLDOWN_BARS` | 8 | Tekrar sinyal için beklenecek mum |
+
+Diğerleri (`MAX_STOP_PCT`, `MIN_QUOTE_VOLUME_24H`, `SL_ATR_MIN/MAX`, `MAX_MARGIN_LOSS_PCT`) `src/config.js` içinde.
+Sembol eklemek/çıkarmak için `symbols.txt` dosyasını düzenleyin.
+
+## Yerelde test
+```
+node src/index.js --dry
+```
+Token yoksa veya `--dry` verilirse mesajlar Telegram yerine konsola yazılır.
+
+## Binance erişim sorunu (HTTP 451)
+Binance, ABD konumlu sunuculardan API erişimini engelleyebilir; GitHub'ın barındırdığı
+çalıştırıcılar ABD'dedir. Bu durumda bot Telegram'a bir kez uyarı gönderir. Çözümler:
+- **Proxy**: ABD dışı bir HTTP(S) proxy adresini `BINANCE_PROXY` secret'ı olarak ekleyin
+  (ör. `http://kullanici:sifre@host:port`). Workflow bunu otomatik kullanır.
+- **Self-hosted runner**: Workflow'u Türkiye/AB'deki bir VPS'te çalıştırın
+  (`runs-on: self-hosted`).
+
+## Notlar
+- GitHub zamanlanmış görevleri yoğunlukta birkaç dakika gecikebilir; bot son 2 kapanmış mumdaki
+  tetikleri kontrol eder ve fiyat tetikten 1 ATR'den fazla kaçtıysa sinyali atlar.
+- 60 gün boyunca repoda hiçbir aktivite olmazsa GitHub zamanlanmış görevleri durdurabilir.
+- **Bu bot yatırım tavsiyesi vermez.** Kaldıraçlı işlemler yüksek risk içerir; kendi risk yönetiminizi uygulayın.

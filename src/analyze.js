@@ -1,0 +1,189 @@
+import * as I from './indicators.js';
+import { config, UPPER_TF } from './config.js';
+
+const ok = Number.isFinite;
+const sgn = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
+
+// Bir mum serisi için tüm indikatörleri hesaplar
+export function compute(k) {
+  const { t, h, l, c, v } = k;
+  return {
+    k,
+    ema9: I.ema(c, 9),
+    ema21: I.ema(c, 21),
+    ema50: I.ema(c, 50),
+    ema200: I.ema(c, 200),
+    sma50: I.sma(c, 50),
+    sma200: I.sma(c, 200),
+    rsi: I.rsi(c, 14),
+    stoch: I.stochRsi(c),
+    macd: I.macd(c),
+    atr: I.atr(h, l, c, 14),
+    st: I.supertrend(h, l, c, 10, 3),
+    obv: I.obv(c, v),
+    cci: I.cci(h, l, c, 20),
+    cmf: I.cmf(h, l, c, v, 20),
+    ewo: I.ewo(c),
+    mom: I.momentum(c, 10),
+    vwap: I.vwap(t, h, l, c, v),
+    volSma: I.sma(v, 20),
+  };
+}
+
+// Trend: fiyat/EMA50, EMA50/EMA200 (yoksa EMA21/EMA50) ve Supertrend oylaması
+export function trendOf(ind, i = ind.k.c.length - 1) {
+  const c = ind.k.c[i];
+  let s = 0;
+  if (ok(ind.ema50[i])) s += c > ind.ema50[i] ? 1 : -1;
+  if (ok(ind.ema200[i])) s += ind.ema50[i] > ind.ema200[i] ? 1 : -1;
+  else if (ok(ind.ema21[i]) && ok(ind.ema50[i])) s += ind.ema21[i] > ind.ema50[i] ? 1 : -1;
+  s += ind.st.dir[i] || 0;
+  return s >= 2 ? 1 : s <= -2 ? -1 : 0;
+}
+
+// Her indikatör için AL(1) / SAT(-1) / NÖTR(0)
+export function votes(ind, i, btcTrend) {
+  const { k } = ind;
+  const c = k.c[i];
+  const obvEma = I.ema(ind.obv.slice(0, i + 1), 20)[i];
+  const volRatio = ind.volSma[i] > 0 ? k.v[i] / ind.volSma[i] : NaN;
+  const candle = sgn(k.c[i] - k.o[i]);
+  const v = (cond) => cond;
+  const list = [
+    ['RSI', ind.rsi[i], v(ind.rsi[i] >= 55 ? 1 : ind.rsi[i] <= 45 ? -1 : 0), (x) => x.toFixed(1)],
+    ['StochRSI', ind.stoch.k[i], v(ind.stoch.k[i] > ind.stoch.d[i] ? 1 : ind.stoch.k[i] < ind.stoch.d[i] ? -1 : 0), (x) => x.toFixed(0)],
+    ['MACD', ind.macd.hist[i], v(sgn(ind.macd.hist[i])), () => (ind.macd.hist[i] > 0 ? '+' : '-')],
+    ['EMA50/200', null, ok(ind.ema200[i]) ? sgn(ind.ema50[i] - ind.ema200[i]) : 0, () => (ok(ind.ema200[i]) ? (ind.ema50[i] > ind.ema200[i] ? '50>200' : '50<200') : 'veri az')],
+    ['MA50/200', null, ok(ind.sma200[i]) ? sgn(ind.sma50[i] - ind.sma200[i]) : 0, () => (ok(ind.sma200[i]) ? (ind.sma50[i] > ind.sma200[i] ? '50>200' : '50<200') : 'veri az')],
+    ['Supertrend', null, ind.st.dir[i] || 0, () => (ind.st.dir[i] === 1 ? 'yukarı' : 'aşağı')],
+    ['OBV', null, ok(obvEma) ? sgn(ind.obv[i] - obvEma) : 0, () => (ind.obv[i] > obvEma ? '>EMA20' : '<EMA20')],
+    ['CCI', ind.cci[i], ind.cci[i] > 50 ? 1 : ind.cci[i] < -50 ? -1 : 0, (x) => x.toFixed(0)],
+    ['CMF', ind.cmf[i], ind.cmf[i] > 0.05 ? 1 : ind.cmf[i] < -0.05 ? -1 : 0, (x) => x.toFixed(2)],
+    ['EWO', ind.ewo[i], sgn(ind.ewo[i]), (x) => x.toFixed(2)],
+    ['Momentum', ind.mom[i], sgn(ind.mom[i]), (x) => (x > 0 ? '+' : '') + ((x / c) * 100).toFixed(2) + '%'],
+    ['VWAP', ind.vwap[i], sgn(c - ind.vwap[i]), () => (c > ind.vwap[i] ? 'üstünde' : 'altında')],
+    ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
+    ['BTC', null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')],
+  ];
+  return list.map(([name, val, vote, fmt]) => ({
+    name,
+    vote: ok(vote) ? vote : 0,
+    text: val === null || ok(val) ? fmt(val) : '-',
+  }));
+}
+
+// Son kapanmış mumlarda taze tetik olayı arar
+function triggerAt(ind, i, dir) {
+  const out = [];
+  const st = ind.st.dir;
+  if (st[i] === dir && st[i - 1] === -dir) out.push('Supertrend dönüşü');
+  const h = ind.macd.hist;
+  if (sgn(h[i]) === dir && sgn(h[i - 1]) !== dir) out.push('MACD kesişimi');
+  const e = sgn(ind.ema9[i] - ind.ema21[i]);
+  const ep = sgn(ind.ema9[i - 1] - ind.ema21[i - 1]);
+  if (e === dir && ep !== dir) out.push('EMA9/21 kesişimi');
+  const { k: K, d: D } = ind.stoch;
+  if (dir === 1 && K[i - 1] <= D[i - 1] && K[i] > D[i] && K[i - 1] < 25) out.push('StochRSI dipten dönüş');
+  if (dir === -1 && K[i - 1] >= D[i - 1] && K[i] < D[i] && K[i - 1] > 75) out.push('StochRSI tepeden dönüş');
+  const c = ind.k.c;
+  if (dir === 1 && c[i - 1] < ind.vwap[i - 1] && c[i] > ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
+  if (dir === -1 && c[i - 1] > ind.vwap[i - 1] && c[i] < ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
+  return out;
+}
+
+/**
+ * Bir sembol + giriş zaman dilimi için sinyal adayı üretir (vadeli verileri olmadan ön puan).
+ * inds: { '15m': ind, '1h': ind, '4h': ind, '1d': ind }, btc: aynı yapıda BTC
+ */
+export function evaluate(symbol, tf, inds, btc) {
+  const ind = inds[tf];
+  const n = ind.k.c.length;
+  if (n < 210) return null;
+  const last = n - 1;
+
+  // Tetik son N kapanmış mumda (en yenisi öncelikli)
+  let trig = null;
+  for (let back = 0; back < config.triggerLookback && !trig; back++) {
+    const i = last - back;
+    const preVotes = votes(ind, i, btc ? trendOf(btc[tf]) : 0);
+    const buy = preVotes.filter((x) => x.vote === 1).length;
+    const sell = preVotes.filter((x) => x.vote === -1).length;
+    const dir = buy > sell ? 1 : sell > buy ? -1 : 0;
+    if (!dir) continue;
+    const t = triggerAt(ind, i, dir);
+    if (t.length) trig = { i, dir, names: t };
+  }
+  if (!trig) return null;
+  const { dir } = trig;
+
+  const btcTrend = btc ? trendOf(btc[tf]) : 0;
+  const v = votes(ind, last, btcTrend);
+  const agree = v.filter((x) => x.vote === dir).length;
+  const oppose = v.filter((x) => x.vote === -dir).length;
+
+  const trends = Object.fromEntries(Object.entries(inds).map(([k2, x]) => [k2, x ? trendOf(x) : 0]));
+  const entryTrend = trends[tf];
+  const uppers = UPPER_TF[tf].map((u) => ({ tf: u, trend: trends[u] }));
+  if (config.strictTrend && uppers.some((u) => u.trend === -dir)) return null;
+
+  // ---- Puanlama (vadeli verileri hariç en fazla 85) ----
+  const parts = {};
+  parts.consensus = Math.max(0, ((agree - oppose) / v.length) * 35 * 1.6); // ~%62 net uyum → tam puan
+  parts.consensus = Math.min(35, parts.consensus);
+  parts.entryTrend = entryTrend === dir ? 10 : entryTrend === 0 ? 4 : 0;
+  parts.upper = uppers.reduce((s, u) => s + (u.trend === dir ? 15 : u.trend === 0 ? 5 : 0), 0);
+  const volRatio = ind.volSma[last] > 0 ? ind.k.v[last] / ind.volSma[last] : 0;
+  parts.volume = volRatio >= 1.2 ? 5 : volRatio >= 0.9 ? 2 : 0;
+  parts.btc = symbol === 'BTCUSDT' ? 5 : btcTrend === dir ? 5 : btcTrend === 0 ? 2 : 0;
+  const takerBuy = ind.k.v[last] > 0 ? ind.k.tbv[last] / ind.k.v[last] : 0.5;
+  parts.taker = (dir === 1 ? takerBuy : 1 - takerBuy) >= 0.52 ? 5 : (dir === 1 ? takerBuy : 1 - takerBuy) >= 0.48 ? 2 : 0;
+
+  // Aşırı alım/satım cezası
+  const r = ind.rsi[last];
+  let penalty = 0;
+  if ((dir === 1 && r > 78) || (dir === -1 && r < 22)) penalty += 10;
+
+  // Kovalamama kontrolü: fiyat tetik kapanışından 1 ATR'den fazla gittiyse atla
+  const a = ind.atr[last];
+  const entry = ind.k.livePrice;
+  if ((entry - ind.k.c[trig.i]) * dir > a) return null;
+
+  // ---- Seviyeler ----
+  const look = 10;
+  const sliceL = ind.k.l.slice(n - look);
+  const sliceH = ind.k.h.slice(n - look);
+  const swing = dir === 1 ? Math.min(...sliceL) - 0.2 * a : Math.max(...sliceH) + 0.2 * a;
+  let dist = Math.abs(entry - swing);
+  dist = Math.min(Math.max(dist, config.slAtrMin * a), config.slAtrMax * a);
+  const sl = entry - dir * dist;
+  const tps = config.tpR.map((R) => entry + dir * dist * R);
+  const stopPct = (dist / entry) * 100;
+  if (stopPct > config.maxStopPct) return null;
+  const leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
+
+  return {
+    symbol, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i],
+    entry, sl, tps, stopPct, leverage, atr: a,
+    votes: v, agree, oppose,
+    trends, entryTrend, uppers,
+    volRatio, takerBuy, rsi: r,
+    parts, penalty,
+    score: 0, // finalize() ile hesaplanır
+  };
+}
+
+// Vadeli verileri (funding, OI, L/S) ekleyip nihai puanı hesaplar
+export function finalize(sig, ex) {
+  const { dir } = sig;
+  sig.extras = ex;
+  const p = sig.parts;
+  if (ex && ex.funding !== null) {
+    // Kalabalık tarafın tersine olmak avantaj; aşırı funding'de kalabalığa katılma
+    p.funding = dir === 1 ? (ex.funding <= 0.0001 ? 5 : ex.funding <= 0.0005 ? 3 : 0) : (ex.funding >= 0.0001 ? 5 : ex.funding >= -0.0003 ? 3 : 0);
+  } else p.funding = 2;
+  if (ex && ex.oiChangePct !== null) p.oi = ex.oiChangePct > 0.5 ? 5 : ex.oiChangePct > -0.5 ? 2 : 0;
+  else p.oi = 2;
+  const sum = Object.values(p).reduce((s, x) => s + x, 0) - sig.penalty;
+  sig.score = Math.round(Math.max(0, Math.min(100, sum)));
+  return sig;
+}

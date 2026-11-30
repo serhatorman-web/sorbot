@@ -1,0 +1,124 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config, TF_MS, TREND_TFS } from './config.js';
+import * as B from './binance.js';
+import { compute, evaluate, finalize } from './analyze.js';
+import { formatSignal, send } from './telegram.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const statePath = path.join(root, 'state', 'sent.json');
+
+function loadSymbols() {
+  const txt = fs.readFileSync(path.join(root, 'symbols.txt'), 'utf8');
+  const out = [];
+  let group = 'KRIPTO';
+  for (let line of txt.split(/\r?\n/)) {
+    line = line.replace(/#.*/, '').trim();
+    if (!line) continue;
+    const g = line.match(/^\[(.+)\]$/);
+    if (g) { group = g[1].toUpperCase(); continue; }
+    if (!config.symbolGroups.includes(group)) continue;
+    for (const s of line.split(/[\s,]+/)) if (s) out.push(s.toUpperCase().replace(/^BINANCE:/, '').replace(/\.P$/, ''));
+  }
+  return [...new Set(out)];
+}
+
+function loadState() {
+  try { return JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { return { sent: {}, alerts: {} }; }
+}
+function saveState(st) {
+  const cutoff = Date.now() - 3 * 86400e3;
+  for (const [k, t] of Object.entries(st.sent)) if (t < cutoff) delete st.sent[k];
+  fs.mkdirSync(path.dirname(statePath), { recursive: true });
+  fs.writeFileSync(statePath, JSON.stringify(st, null, 2) + '\n');
+}
+
+async function loadAll(symbol) {
+  const inds = {};
+  for (const tf of TREND_TFS) inds[tf] = compute(await B.klines(symbol, tf));
+  return inds;
+}
+
+async function main() {
+  const started = Date.now();
+  const state = loadState();
+  state.sent ||= {};
+  state.alerts ||= {};
+
+  let info;
+  let tick;
+  try {
+    [info, tick] = await Promise.all([B.exchangeInfo(), B.tickers24h()]);
+  } catch (e) {
+    if (e instanceof B.GeoBlockedError) {
+      const day = new Date().toISOString().slice(0, 10);
+      console.error('❌ ' + e.message);
+      if (state.alerts.geo !== day) {
+        await send('⚠️ <b>SORBOT</b>: Binance vadeli API bu sunucudan erişimi engelliyor (HTTP 451). README → "Binance erişim sorunu" bölümüne bakın.');
+        state.alerts.geo = day;
+        saveState(state);
+      }
+      process.exit(1);
+    }
+    throw e;
+  }
+
+  const wanted = loadSymbols();
+  const missing = wanted.filter((s) => !info.has(s));
+  const symbols = wanted.filter((s) => info.has(s) && (tick.get(s)?.quoteVolume ?? 0) >= config.minQuoteVolume24h);
+  if (missing.length) console.log(`Binance vadelide bulunamayan/işlem görmeyen: ${missing.join(', ')}`);
+  console.log(`Taranacak sembol: ${symbols.length} / ${wanted.length}`);
+
+  const btc = await loadAll('BTCUSDT');
+
+  const candidates = [];
+  await B.pool(symbols, config.concurrency, async (sym) => {
+    try {
+      const inds = sym === 'BTCUSDT' ? btc : await loadAll(sym);
+      for (const tf of config.entryTimeframes) {
+        const s = evaluate(sym, tf, inds, btc);
+        if (s) candidates.push(s);
+      }
+    } catch (e) {
+      console.log(`${sym}: ${e.message}`);
+    }
+  });
+
+  // Tekrar/cooldown filtresi + ön eleme (vadeli verileri en fazla 10 puan ekler)
+  const fresh = candidates.filter((s) => {
+    const key = `${s.symbol}|${s.tf}|${s.dir}`;
+    const last = state.sent[key];
+    return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
+  });
+  const pre = fresh.map((s) => finalize(s, null)).filter((s) => s.score + 6 >= config.minScore);
+
+  const finals = [];
+  await B.pool(pre, 4, async (s) => {
+    const ex = await B.futuresExtras(s.symbol, s.tf);
+    finalize(s, ex);
+    if (s.score >= config.minScore) finals.push(s);
+  });
+  finals.sort((a, b) => b.score - a.score);
+  const toSend = finals.slice(0, config.maxSignalsPerRun);
+
+  for (const s of toSend) {
+    const t = tick.get(s.symbol);
+    const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
+    try {
+      await send(msg);
+      state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
+    } catch (e) {
+      console.error(`Gönderilemedi ${s.symbol}: ${e.message}`);
+    }
+  }
+
+  console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
+  for (const s of finals) console.log(`  ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
+  if (!config.dryRun) saveState(state);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

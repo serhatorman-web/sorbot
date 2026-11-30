@@ -1,0 +1,14 @@
+{
+  "name": "sorbot-signals",
+  "version": "1.0.0",
+  "description": "Binance USDⓈ-M vadeli işlemler için Telegram sinyal botu (15dk / 1sa)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "dry": "node src/index.js --dry"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

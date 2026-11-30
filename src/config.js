@@ -1,0 +1,41 @@
+// Tüm ayarlar ortam değişkenlerinden okunur (GitHub: Settings → Secrets and variables → Actions).
+const env = process.env;
+const num = (k, d) => (env[k] !== undefined && env[k] !== '' ? Number(env[k]) : d);
+const list = (k, d) => (env[k] ? env[k] : d).split(',').map((s) => s.trim()).filter(Boolean);
+const bool = (k, d) => (env[k] ? ['1', 'true', 'yes', 'evet'].includes(env[k].toLowerCase()) : d);
+
+export const config = {
+  telegramToken: env.TELEGRAM_BOT_TOKEN || '',
+  telegramChatId: env.TELEGRAM_CHAT_ID || '',
+  dryRun: process.argv.includes('--dry') || bool('DRY_RUN', false),
+
+  // Binance USDⓈ-M uç noktaları (sırayla denenir)
+  binanceBases: list('BINANCE_FAPI_BASES', 'https://fapi.binance.com,https://fapi1.binance.com,https://fapi2.binance.com'),
+
+  symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
+  entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h'),
+
+  minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
+  maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 5),
+  strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
+  cooldownBars: num('COOLDOWN_BARS', 8), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
+  triggerLookback: num('TRIGGER_LOOKBACK', 2), // tetik son kaç kapanmış mumda aranır (cron gecikmesine karşı)
+
+  tpR: list('TP_R', '1,2,3').map(Number), // TP'ler risk (R) katı olarak
+  slAtrMin: num('SL_ATR_MIN', 1.0),
+  slAtrMax: num('SL_ATR_MAX', 2.5),
+  maxStopPct: num('MAX_STOP_PCT', 5), // stop mesafesi bundan büyükse (aşırı volatil) sinyal yok
+  maxMarginLossPct: num('MAX_MARGIN_LOSS_PCT', 30), // stopta teminatın en fazla %'si kaybedilsin → kaldıraç önerisi
+  maxLeverage: num('MAX_LEVERAGE', 20),
+  minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // 24s USDT hacmi bunun altındaysa atla
+
+  concurrency: num('CONCURRENCY', 8),
+  klineLimit: 499,
+  timezone: env.TZ_DISPLAY || 'Europe/Istanbul',
+};
+
+export const TF_MS = { '15m': 15 * 60e3, '1h': 60 * 60e3, '4h': 4 * 60 * 60e3, '1d': 24 * 60 * 60e3 };
+export const TF_LABEL = { '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': '1gün' };
+// Her giriş zaman dilimi için bakılacak üst trendler
+export const UPPER_TF = { '15m': ['1h', '4h'], '1h': ['4h', '1d'] };
+export const TREND_TFS = ['15m', '1h', '4h', '1d'];
