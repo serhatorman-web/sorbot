@@ -91,7 +91,8 @@ async function main() {
     const last = state.sent[key];
     return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
   });
-  const pre = fresh.map((s) => finalize(s, null)).filter((s) => s.score + 6 >= config.minScore);
+  fresh.forEach((s) => finalize(s, null));
+  const pre = fresh.filter((s) => s.score + 6 >= config.minScore);
 
   const finals = [];
   await B.pool(pre, 4, async (s) => {
@@ -102,6 +103,7 @@ async function main() {
   finals.sort((a, b) => b.score - a.score);
   const toSend = finals.slice(0, config.maxSignalsPerRun);
 
+  let sendErrors = 0;
   for (const s of toSend) {
     const t = tick.get(s.symbol);
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
@@ -109,9 +111,24 @@ async function main() {
       await send(msg);
       state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
     } catch (e) {
-      console.error(`Gönderilemedi ${s.symbol}: ${e.message}`);
+      sendErrors++;
+      console.error(`❌ Telegram'a gönderilemedi ${s.symbol}: ${e.message}`);
     }
   }
+
+  // Elle başlatılan çalıştırmada (Run workflow) Telegram'a durum özeti gönder
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    const best = [...fresh].sort((a, b) => b.score - a.score).slice(0, 3)
+      .map((s) => `${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} (${s.score})`).join(', ');
+    await send(
+      `🤖 <b>SORBOT tarama özeti</b>\n` +
+      `Taranan sembol: ${symbols.length} / ${wanted.length}\n` +
+      `Tetikli aday: ${candidates.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length - sendErrors}\n` +
+      (best ? `En yüksek adaylar: ${best}\n` : '') +
+      `Binance bağlantısı ✅ · Telegram bağlantısı ✅`,
+    );
+  }
+  if (sendErrors) process.exitCode = 1;
 
   console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
   for (const s of finals) console.log(`  ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
