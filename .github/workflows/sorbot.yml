@@ -28,8 +28,15 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
-          for u in https://fapi.binance.com/fapi/v1/ping https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT https://api.binance.com/api/v3/ping https://data-api.binance.vision/api/v3/ping; do
-            echo "== $u"; curl -s -o /tmp/b -w "HTTP %{http_code} · %{size_download} bayt\n" "$u"; head -c 200 /tmp/b; echo
+          for u in \
+            "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=2" \
+            "https://www.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=2" \
+            "https://www.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT" \
+            "https://www.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=15m&limit=2" \
+            "https://www.binance.com/fapi/v1/exchangeInfo" \
+            "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=2" \
+            "https://api.binance.com/api/v3/ping"; do
+            echo "== $u"; curl -s -L --compressed -A "Mozilla/5.0" -o /tmp/b -w "HTTP %{http_code} · %{size_download} bayt\n" "$u"; head -c 160 /tmp/b; echo
           done
 
       - name: Sinyal taraması
