@@ -173,3 +173,81 @@ export function vwap(t, h, l, c, v) {
   }
   return out;
 }
+
+export function stdev(src, len) {
+  const m = sma(src, len);
+  return src.map((_, i) => {
+    if (!ok(m[i])) return NaN;
+    let s = 0;
+    for (let j = i - len + 1; j <= i; j++) s += (src[j] - m[i]) ** 2;
+    return Math.sqrt(s / len);
+  });
+}
+
+// Ichimoku bulutu (9/26/52, 26 mum ileri kaydırma). spanA/spanB: o mumdaki bulut sınırları
+export function ichimoku(h, l, c, conv = 9, base = 26, spanLen = 52, shift = 26) {
+  const hi = (len) => highest(h, len);
+  const lo = (len) => lowest(l, len);
+  const midOf = (len) => { const a = hi(len); const b = lo(len); return a.map((x, i) => (x + b[i]) / 2); };
+  const tenkan = midOf(conv);
+  const kijun = midOf(base);
+  const a0 = tenkan.map((x, i) => (x + kijun[i]) / 2);
+  const b0 = midOf(spanLen);
+  const n = c.length;
+  const spanA = nanArr(n);
+  const spanB = nanArr(n);
+  for (let i = shift - 1; i < n; i++) { spanA[i] = a0[i - shift + 1]; spanB[i] = b0[i - shift + 1]; }
+  return { tenkan, kijun, spanA, spanB };
+}
+
+// WaveTrend Oscillator [WT] (LazyBear): wt1, wt2
+export function waveTrend(h, l, c, n1 = 10, n2 = 21) {
+  const ap = c.map((x, i) => (h[i] + l[i] + x) / 3);
+  const esa = ema(ap, n1);
+  const d = ema(ap.map((x, i) => Math.abs(x - esa[i])), n1);
+  const ci = ap.map((x, i) => (ok(d[i]) && d[i] !== 0 ? (x - esa[i]) / (0.015 * d[i]) : NaN));
+  const wt1 = ema(ci, n2);
+  const wt2 = sma(wt1, 4);
+  return { wt1, wt2 };
+}
+
+// QQE çizgisi (RSI'nin EMA'sı + ATR tabanlı takip bandı)
+function qqeLine(c, rsiLen, sf, factor) {
+  const wilders = rsiLen * 2 - 1;
+  const rsiMa = ema(rsi(c, rsiLen), sf);
+  const atrRsi = rsiMa.map((x, i) => (i > 0 ? Math.abs(rsiMa[i - 1] - x) : NaN));
+  const dar = ema(ema(atrRsi, wilders), wilders).map((x) => x * factor);
+  const n = c.length;
+  const line = nanArr(n);
+  let lb = NaN; let sb = NaN; let trend = 1;
+  for (let i = 1; i < n; i++) {
+    const r = rsiMa[i]; const rp = rsiMa[i - 1];
+    if (!ok(r) || !ok(dar[i])) continue;
+    const nl = r - dar[i]; const ns = r + dar[i];
+    const plb = lb; const psb = sb;
+    lb = ok(plb) && rp > plb && r > plb ? Math.max(plb, nl) : nl;
+    sb = ok(psb) && rp < psb && r < psb ? Math.min(psb, ns) : ns;
+    if (ok(psb) && rp <= psb && r > psb) trend = 1;
+    else if (ok(plb) && rp >= plb && r < plb) trend = -1;
+    line[i] = trend === 1 ? lb : sb;
+  }
+  return { rsiMa, line };
+}
+
+// QQE MOD (Mihkel00): bar = 1 yeşil (AL), -1 kırmızı (SAT), 0 gri. val: ikincil QQE (RsiMa-50)
+export function qqeMod(c) {
+  const p = qqeLine(c, 6, 5, 3);
+  const s = qqeLine(c, 6, 5, 1.61);
+  const tl = p.line.map((x) => x - 50);
+  const basis = sma(tl, 50);
+  const dev = stdev(tl, 50).map((x) => x * 0.35);
+  const thr = 3;
+  const bar = c.map((_, i) => {
+    const a = p.rsiMa[i] - 50; const b = s.rsiMa[i] - 50;
+    if (!ok(a) || !ok(b) || !ok(basis[i])) return 0;
+    if (b > thr && a > basis[i] + dev[i]) return 1;
+    if (b < -thr && a < basis[i] - dev[i]) return -1;
+    return 0;
+  });
+  return { bar, val: s.rsiMa.map((x) => x - 50) };
+}

@@ -11,14 +11,15 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 - **Trend tablosu**: 15dk · 1sa · 4sa · 1gün (Yükseliş / Düşüş / Yatay)
 - İşlemin **trend yönünde** olup olmadığı ve **üst trend** uyumu (15dk → 1sa+4sa, 1sa → 4sa+1gün)
 - **İndikatör AL/SAT tablosu**: RSI, StochRSI, MACD, EMA50/200, MA50/200, Supertrend, OBV, CCI,
-  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, BTC trendi
+  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, WaveTrend [WT], QQE MOD, BTC trendi
 - Sinyali tetikleyen olay ve TradingView grafik linki
 
 ## Sinyal nasıl üretilir?
 1. Her 15 dk'da tüm semboller için 15dk/1sa/4sa/1gün mumları çekilir, indikatörler hesaplanır.
 2. Son kapanmış mumda **taze bir tetik** aranır: Supertrend dönüşü, MACD kesişimi, EMA9/21 kesişimi,
-   StochRSI dip/tepe dönüşü veya hacimli VWAP kırılımı. Tetik yoksa sinyal yok.
-3. Yön, 14 indikatörün çoğunluğuna göre belirlenir. Üst trendlerden biri ters ise sinyal elenir.
+   StochRSI dip/tepe dönüşü hacimli VWAP kırılımı, Ichimoku bulut kırılımı, WaveTrend dip/tepe kesişimi
+   veya QQE MOD renk dönüşü. Tetik yoksa sinyal yok.
+3. Yön, 17 indikatörün çoğunluğuna göre belirlenir. Üst trendlerden biri ters ise sinyal elenir.
 4. Puan: indikatör uyumu 35 · giriş TF trendi 10 · üst trendler 30 · hacim 5 · BTC 5 · taker akışı 5 ·
    funding 5 · OI 5. RSI aşırı bölgede ise −10.
 5. Stop: son 10 mumun dip/tepesi (1–2.5 ATR arasında sınırlı). TP'ler 1R / 2R / 3R.

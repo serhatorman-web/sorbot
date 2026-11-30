@@ -57,7 +57,7 @@ export function formatSignal(sig, meta) {
   lines.push('');
 
   lines.push(`🧭 <b>İndikatörler</b> (${sig.agree} lehte / ${sig.oppose} aleyhte / ${sig.votes.length - sig.agree - sig.oppose} nötr)`);
-  lines.push('<pre>' + sig.votes.map((v) => `${pad(v.name, 10)} ${esc(pad(v.text, 8))} ${voteTxt(v.vote)}`).join('\n') + '</pre>');
+  lines.push('<pre>' + sig.votes.map((v) => `${pad(v.name, 10)} ${esc(pad(v.text, 11))} ${voteTxt(v.vote)}`).join('\n') + '</pre>');
 
   lines.push(`⚡ Tetik: ${esc(sig.trigger.join(', '))}`);
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());

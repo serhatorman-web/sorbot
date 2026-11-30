@@ -27,6 +27,9 @@ export function compute(k) {
     mom: I.momentum(c, 10),
     vwap: I.vwap(t, h, l, c, v),
     volSma: I.sma(v, 20),
+    ichi: I.ichimoku(h, l, c),
+    wt: I.waveTrend(h, l, c),
+    qqe: I.qqeMod(c),
   };
 }
 
@@ -39,6 +42,15 @@ export function trendOf(ind, i = ind.k.c.length - 1) {
   else if (ok(ind.ema21[i]) && ok(ind.ema50[i])) s += ind.ema21[i] > ind.ema50[i] ? 1 : -1;
   s += ind.st.dir[i] || 0;
   return s >= 2 ? 1 : s <= -2 ? -1 : 0;
+}
+
+// Fiyatın Ichimoku bulutuna göre konumu: 1 üstünde, -1 altında, 0 içinde
+function cloudPos(ind, i) {
+  const a = ind.ichi.spanA[i];
+  const b = ind.ichi.spanB[i];
+  const c = ind.k.c[i];
+  if (!ok(a) || !ok(b)) return 0;
+  return c > Math.max(a, b) ? 1 : c < Math.min(a, b) ? -1 : 0;
 }
 
 // Her indikatör için AL(1) / SAT(-1) / NÖTR(0)
@@ -63,6 +75,9 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['Momentum', ind.mom[i], sgn(ind.mom[i]), (x) => (x > 0 ? '+' : '') + ((x / c) * 100).toFixed(2) + '%'],
     ['VWAP', ind.vwap[i], sgn(c - ind.vwap[i]), () => (c > ind.vwap[i] ? 'üstünde' : 'altında')],
     ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
+    ['Ichimoku', null, cloudPos(ind, i), () => ['bulut altı', 'bulut içi', 'bulut üstü'][cloudPos(ind, i) + 1]],
+    ['WaveTrend', ind.wt.wt1[i], ok(ind.wt.wt2[i]) ? sgn(ind.wt.wt1[i] - ind.wt.wt2[i]) : 0, (x) => x.toFixed(0)],
+    ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'yeşil' : ind.qqe.bar[i] === -1 ? 'kırmızı' : 'gri') + ' ' + x.toFixed(0)],
   ];
   if (benchName) list.push([benchName, null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')]);
   return list.map(([name, val, vote, fmt]) => ({
@@ -88,6 +103,11 @@ function triggerAt(ind, i, dir) {
   const c = ind.k.c;
   if (dir === 1 && c[i - 1] < ind.vwap[i - 1] && c[i] > ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
   if (dir === -1 && c[i - 1] > ind.vwap[i - 1] && c[i] < ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
+  if (cloudPos(ind, i) === dir && cloudPos(ind, i - 1) !== dir) out.push(dir === 1 ? 'Ichimoku bulut üstüne çıkış' : 'Ichimoku bulut altına iniş');
+  const w1 = ind.wt.wt1; const w2 = ind.wt.wt2;
+  if (dir === 1 && w1[i - 1] <= w2[i - 1] && w1[i] > w2[i] && w2[i] < -53) out.push('WaveTrend dipten kesişim');
+  if (dir === -1 && w1[i - 1] >= w2[i - 1] && w1[i] < w2[i] && w2[i] > 53) out.push('WaveTrend tepeden kesişim');
+  if (ind.qqe.bar[i] === dir && ind.qqe.bar[i - 1] !== dir) out.push(dir === 1 ? 'QQE MOD yeşile döndü' : 'QQE MOD kırmızıya döndü');
   // Ani hareket: ortalamanın N katı hacimle son X mumun zirvesi/dibi kırıldı (borsa kapalıyken gelen hareketler dahil)
   const L = config.breakoutLookback;
   if (i > L && ind.volSma[i - 1] > 0 && ind.k.v[i] >= config.breakoutVolMult * ind.volSma[i - 1]) {
