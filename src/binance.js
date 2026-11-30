@@ -13,7 +13,10 @@ async function get(path, params = {}) {
   for (const base of bases) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const res = await fetch(`${base}${path}${qs ? `?${qs}` : ''}`, { signal: AbortSignal.timeout(15000) });
+        const res = await fetch(`${base}${path}${qs ? `?${qs}` : ''}`, {
+          signal: AbortSignal.timeout(15000),
+          headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) sorbot', accept: 'application/json' },
+        });
         if (res.status === 451 || res.status === 403) { geo++; lastErr = new Error(`${base} HTTP ${res.status}`); break; }
         if (res.status === 429 || res.status === 418 || res.status >= 500) {
           lastErr = new Error(`${base}${path} HTTP ${res.status}`);

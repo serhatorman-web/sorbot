@@ -9,8 +9,9 @@ export const config = {
   telegramChatId: env.TELEGRAM_CHAT_ID || '',
   dryRun: process.argv.includes('--dry') || bool('DRY_RUN', false),
 
-  // Binance USDⓈ-M uç noktaları (sırayla denenir)
-  binanceBases: list('BINANCE_FAPI_BASES', 'https://fapi.binance.com,https://fapi1.binance.com,https://fapi2.binance.com'),
+  // Binance USDⓈ-M uç noktaları (sırayla denenir). fapi.binance.com GitHub (ABD) sunucularını 451 ile engelliyor,
+  // www.binance.com aynı /fapi ve /futures/data uçlarını oradan da sunuyor.
+  binanceBases: list('BINANCE_FAPI_BASES', 'https://www.binance.com,https://fapi.binance.com'),
 
   symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
   entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h'),
@@ -29,7 +30,7 @@ export const config = {
   maxLeverage: num('MAX_LEVERAGE', 20),
   minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // 24s USDT hacmi bunun altındaysa atla
 
-  concurrency: num('CONCURRENCY', 8),
+  concurrency: num('CONCURRENCY', 6),
   klineLimit: 499,
   timezone: env.TZ_DISPLAY || 'Europe/Istanbul',
 };
