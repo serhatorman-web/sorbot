@@ -29,7 +29,9 @@ export const config = {
   maxMarginLossPct: num('MAX_MARGIN_LOSS_PCT', 30), // stopta teminatın en fazla %'si kaybedilsin → kaldıraç önerisi
   maxLeverage: num('MAX_LEVERAGE', 20),
   minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // kripto: 24s USDT hacmi bunun altındaysa atla
-  minQuoteVolume24hTradfi: num('MIN_QUOTE_VOLUME_24H_TRADFI', 2_000_000), // Nasdaq/Emtia için
+  minQuoteVolume24hTradfi: num('MIN_QUOTE_VOLUME_24H_TRADFI', 500_000), // Nasdaq/Emtia için (hafta sonu/borsa kapalıyken de taransın)
+  breakoutVolMult: num('BREAKOUT_VOL_MULT', 2), // hacimli kırılım tetiği: ortalama hacmin kaç katı
+  breakoutLookback: num('BREAKOUT_LOOKBACK', 20), // kaç mumluk zirve/dip kırılımı
 
   concurrency: num('CONCURRENCY', 6),
   klineLimit: 499,

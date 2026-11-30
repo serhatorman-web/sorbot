@@ -88,6 +88,15 @@ function triggerAt(ind, i, dir) {
   const c = ind.k.c;
   if (dir === 1 && c[i - 1] < ind.vwap[i - 1] && c[i] > ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
   if (dir === -1 && c[i - 1] > ind.vwap[i - 1] && c[i] < ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
+  // Ani hareket: ortalamanın N katı hacimle son X mumun zirvesi/dibi kırıldı (borsa kapalıyken gelen hareketler dahil)
+  const L = config.breakoutLookback;
+  if (i > L && ind.volSma[i - 1] > 0 && ind.k.v[i] >= config.breakoutVolMult * ind.volSma[i - 1]) {
+    const prevHigh = Math.max(...ind.k.h.slice(i - L, i));
+    const prevLow = Math.min(...ind.k.l.slice(i - L, i));
+    const ratio = (ind.k.v[i] / ind.volSma[i - 1]).toFixed(1);
+    if (dir === 1 && c[i] > prevHigh) out.push(`Hacimli kırılım (${L} mum zirvesi, ${ratio}x hacim)`);
+    if (dir === -1 && c[i] < prevLow) out.push(`Hacimli kırılım (${L} mum dibi, ${ratio}x hacim)`);
+  }
   return out;
 }
 

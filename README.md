@@ -26,7 +26,8 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 6. Aynı sembol/yön/zaman dilimi için 8 mum boyunca tekrar sinyal gelmez (`state/sent.json`).
 7. Gruplar ayrı değerlendirilir: Kripto → BTC trendi, Nasdaq → QQQ trendi (SQQQ/SOXS/UVXY için ters),
    Emtia → kıyas yok (nötr). `MAX_SIGNALS_PER_RUN` kotası her grup için ayrıdır.
-   Hacim eşiği: kripto 5M$, Nasdaq/Emtia 2M$ (24s).
+   Hacim eşiği: kripto 5M$, Nasdaq/Emtia 500K$ (24s). Tüm gruplar 7/24 taranır (hafta sonu dahil).
+8. Ani hareketler: ortalamanın 2 katı hacimle 20 mumun zirvesi/dibi kırılırsa "Hacimli kırılım" tetiği.
 
 ## Kurulum
 1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).
