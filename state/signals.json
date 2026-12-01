@@ -12572,6 +12572,102 @@
    "live": true,
    "trigT": 1796155200000,
    "dot": true
+  },
+  {
+   "id": "FILUSDT|15m|-1|1796155634858",
+   "symbol": "FILUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.527,
+   "sl": 0.5334058615269309,
+   "tps": [
+    0.5205941384730691,
+    0.5141882769461382,
+    0.5077824154192073
+   ],
+   "stopPct": 1.2155334965713285,
+   "score": 42,
+   "reversal": false,
+   "sentAt": 1796155634858,
+   "chatId": "-1005602567721",
+   "messageId": 747,
+   "live": true,
+   "trigT": 1796155200000,
+   "dot": true
+  },
+  {
+   "id": "DOTUSDT|1h|-1|1796155638146",
+   "symbol": "DOTUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.677,
+   "sl": 0.6851224568708988,
+   "tps": [
+    0.6688775431291013,
+    0.6607550862582026,
+    0.6526326293873038
+   ],
+   "stopPct": 1.1997720636482632,
+   "score": 33,
+   "reversal": false,
+   "sentAt": 1796155638146,
+   "chatId": "-1005602567721",
+   "messageId": 748,
+   "live": true,
+   "trigT": 1796155200000,
+   "dot": true
+  },
+  {
+   "id": "ZROUSDT|4h|-1|1796155641440",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.1321,
+   "sl": 1.1840091032093518,
+   "tps": [
+    1.0801908967906484,
+    1.0282817935812967,
+    0.976372690371945
+   ],
+   "stopPct": 4.585204770722702,
+   "score": 24,
+   "reversal": false,
+   "sentAt": 1796155641440,
+   "chatId": "-1005602567721",
+   "messageId": 749,
+   "live": true,
+   "trigT": 1796155200000,
+   "dot": true
+  },
+  {
+   "id": "ARMUSDT|15m|-1|1796155642038",
+   "symbol": "ARMUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 181.32,
+   "sl": 182.45996729278238,
+   "tps": [
+    180.1800327072176,
+    179.04006541443525,
+    177.90009812165286
+   ],
+   "stopPct": 0.6287046618036485,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796155642038,
+   "chatId": "-1005780435640",
+   "messageId": 501,
+   "live": true,
+   "trigT": 1796155200000,
+   "dot": true
   }
  ]
 }
