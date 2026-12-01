@@ -230,6 +230,174 @@
    "sentAt": 1796129950369,
    "chatId": "-1005602567721",
    "messageId": 83
+  },
+  {
+   "id": "AMZNUSDT|1h|-1|1796130020060",
+   "symbol": "AMZNUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 256.52,
+   "sl": 261.0371951294789,
+   "tps": [
+    252.00280487052106,
+    247.48560974104214,
+    242.9684146115632
+   ],
+   "stopPct": 1.7609524128640763,
+   "score": 42,
+   "reversal": true,
+   "sentAt": 1796130020060,
+   "chatId": "-1005780435640",
+   "messageId": 100
+  },
+  {
+   "id": "TRUMPUSDT|15m|1|1796130020596",
+   "symbol": "TRUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.807,
+   "sl": 0.7779749083126777,
+   "tps": [
+    0.8360250916873224,
+    0.8650501833746448,
+    0.8940752750619672
+   ],
+   "stopPct": 3.5966656365950893,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796130020596,
+   "chatId": "-1005602567721",
+   "messageId": 84
+  },
+  {
+   "id": "ETHUSDT|15m|1|1796130020993",
+   "symbol": "ETHUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1715.93,
+   "sl": 1704.0073407092384,
+   "tps": [
+    1727.8526592907617,
+    1739.7753185815234,
+    1751.697977872285
+   ],
+   "stopPct": 0.6948220085179265,
+   "score": 77,
+   "reversal": false,
+   "sentAt": 1796130020993,
+   "chatId": "-1005750386742",
+   "messageId": 14
+  },
+  {
+   "id": "SYRUPUSDT|1h|-1|1796130023875",
+   "symbol": "SYRUPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.07637,
+   "sl": 0.07850482937710207,
+   "tps": [
+    0.07423517062289792,
+    0.07210034124579584,
+    0.06996551186869376
+   ],
+   "stopPct": 2.795376950506844,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796130023875,
+   "chatId": "-1005602567721",
+   "messageId": 85
+  },
+  {
+   "id": "PROMUSDT|1h|1|1796130027181",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 4.4,
+   "sl": 4.237121402054442,
+   "tps": [
+    4.562878597945558,
+    4.725757195891116,
+    4.8886357938366745
+   ],
+   "stopPct": 3.7017863169445007,
+   "score": 27,
+   "reversal": false,
+   "sentAt": 1796130027181,
+   "chatId": "-1005602567721",
+   "messageId": 86
+  },
+  {
+   "id": "ZROUSDT|15m|-1|1796130030469",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.1586,
+   "sl": 1.1784285471091827,
+   "tps": [
+    1.1387714528908175,
+    1.118942905781635,
+    1.0991143586724523
+   ],
+   "stopPct": 1.7114230199536147,
+   "score": 25,
+   "reversal": false,
+   "sentAt": 1796130030469,
+   "chatId": "-1005602567721",
+   "messageId": 87
+  },
+  {
+   "id": "XAUUSDT|15m|-1|1796130030921",
+   "symbol": "XAUUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3674.75,
+   "sl": 3685.314413866073,
+   "tps": [
+    3664.185586133927,
+    3653.6211722678536,
+    3643.0567584017804
+   ],
+   "stopPct": 0.28748660088640615,
+   "score": 21,
+   "reversal": true,
+   "sentAt": 1796130030921,
+   "chatId": "-1005977705189",
+   "messageId": 24
+  },
+  {
+   "id": "SPCXUSDT|15m|-1|1796130031185",
+   "symbol": "SPCXUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 139.21,
+   "sl": 140.58860653931887,
+   "tps": [
+    137.83139346068114,
+    136.45278692136228,
+    135.07418038204338
+   ],
+   "stopPct": 0.9903071182521888,
+   "score": 18,
+   "reversal": true,
+   "sentAt": 1796130031185,
+   "chatId": "-1005780435640",
+   "messageId": 101
   }
  ]
 }
