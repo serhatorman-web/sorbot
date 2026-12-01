@@ -13987,6 +13987,54 @@
    "live": true,
    "trigT": 1796157900000,
    "dot": true
+  },
+  {
+   "id": "BNCUSDT|1h|1|1796158214416",
+   "symbol": "BNCUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.056,
+   "sl": 2.9555326986033257,
+   "tps": [
+    3.1564673013966744,
+    3.256934602793349,
+    3.357401904190023
+   ],
+   "stopPct": 3.287542584969709,
+   "score": 43,
+   "reversal": true,
+   "sentAt": 1796158214416,
+   "chatId": "-1005780435640",
+   "messageId": 537,
+   "live": true,
+   "trigT": 1796155200000,
+   "dot": true
+  },
+  {
+   "id": "LTCUSDT|15m|1|1796158215011",
+   "symbol": "LTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 43.35,
+   "sl": 43.08548617777813,
+   "tps": [
+    43.61451382222187,
+    43.879027644443745,
+    44.14354146666562
+   ],
+   "stopPct": 0.6101818275014347,
+   "score": 25,
+   "reversal": false,
+   "sentAt": 1796158215011,
+   "chatId": "-1005602567721",
+   "messageId": 791,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
   }
  ]
 }
