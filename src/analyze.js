@@ -60,9 +60,19 @@ function cloudPos(ind, i) {
 // Her indikatörün sade Türkçe anlamı ve kategorisi (sadece mesaj için)
 export const IND_GROUP = {
   RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', WaveTrend: 'mom', 'QQE MOD': 'mom', DynaRange: 'mom',
-  'EMA50/200': 'trend', 'MA50/200': 'trend', 'Fiyat/MA': 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
+  EMA50: 'trend', MA50: 'trend', EMA200: 'trend', MA200: 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
   OBV: 'flow', CMF: 'flow', Hacim: 'flow',
 };
+// Fiyat tek bir ortalamaya göre: üstünde AL (1), altında SAT (−1), çok yakınında (0.2 ATR içinde) NÖTR (0)
+export const MA_LINES = [['EMA50', 'ema50'], ['MA50', 'sma50'], ['EMA200', 'ema200'], ['MA200', 'sma200']];
+export function maVote(ind, i, key) {
+  const m = ind[key][i]; const c = ind.k.c[i];
+  if (!ok(m)) return { vote: 0, pct: NaN };
+  const pct = ((c - m) / m) * 100;
+  const vote = Math.abs(c - m) <= 0.2 * (ind.atr[i] || 0) ? 0 : sgn(c - m);
+  return { vote, pct };
+}
+
 export function describe(ind, i, btcTrend, benchName) {
   const { k } = ind;
   const c = k.c[i];
@@ -73,13 +83,16 @@ export function describe(ind, i, btcTrend, benchName) {
   const w1 = ind.wt.wt1[i]; const w2 = ind.wt.wt2[i];
   const obvEma = I.ema(ind.obv.slice(0, i + 1), 20)[i];
   const vr = ind.volSma[i] > 0 ? k.v[i] / ind.volSma[i] : 0;
-  const cross = (f, s) => (!ok(s) ? 'Veri yetersiz' : f > s ? 'Altın kesişim bölgesi, uzun vade yükseliş' : 'Ölüm kesişimi bölgesi, uzun vade düşüş');
+  const maTxt = (name, key) => {
+    const { vote, pct } = maVote(ind, i, key);
+    if (!ok(pct)) return 'Veri yetersiz';
+    return vote === 1 ? `Fiyat ${name} üstünde → AL` : vote === -1 ? `Fiyat ${name} altında → SAT` : `Fiyat ${name} çok yakınında → nötr`;
+  };
   const d = {
     RSI: r >= 70 ? 'Aşırı alım, düzeltme gelebilir' : r >= 55 ? 'Alıcılar güçlü' : r > 45 ? 'Kararsız bölge' : r > 30 ? 'Satıcılar güçlü' : 'Aşırı satım, tepki gelebilir',
     StochRSI: sk >= 80 ? 'Tepede, yorulma riski' : sk <= 20 ? (sk > sd ? 'Dipten dönüyor' : 'Dipte, dönüş bekleniyor') : sk > sd ? 'Yukarı dönüyor' : 'Aşağı dönüyor',
     MACD: h > 0 ? (h > hp ? 'Yükseliş ivmesi güçleniyor' : 'Yükseliş ivmesi zayıflıyor') : (h < hp ? 'Düşüş ivmesi güçleniyor' : 'Düşüş ivmesi zayıflıyor'),
-    'EMA50/200': cross(ind.ema50[i], ind.ema200[i]),
-    'MA50/200': cross(ind.sma50[i], ind.sma200[i]),
+    ...Object.fromEntries(MA_LINES.map(([name, key]) => [name, maTxt(name, key)])),
     Supertrend: ind.st.dir[i] === 1 ? 'Trend yukarı, destek çizgisi altta' : 'Trend aşağı, direnç çizgisi üstte',
     OBV: ind.obv[i] > obvEma ? 'Hacim alımı destekliyor' : 'Hacim satışı destekliyor',
     CCI: cci > 100 ? 'Güçlü yükseliş' : cci > 50 ? 'Yükseliş' : cci < -100 ? 'Güçlü düşüş' : cci < -50 ? 'Düşüş' : 'Kararsız',
@@ -98,12 +111,6 @@ export function describe(ind, i, btcTrend, benchName) {
       return `${d.dir === 1 ? 'Yeşil yuvarlak (LONG)' : 'Kırmızı yuvarlak (SHORT)'} · ${when}${zone}`;
     })(),
     'QQE MOD': ind.qqe.bar[i] === 1 ? 'Mavi · alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Pembe · satış baskısı onaylı' : 'Gri · net sinyal yok',
-    'Fiyat/MA': (() => {
-      const p = maPos(ind, i);
-      return p.above === p.total ? `Fiyat tüm EMA/MA'ların üstünde (${p.total}/${p.total})`
-        : p.above === 0 ? `Fiyat tüm EMA/MA'ların altında (0/${p.total})`
-          : `Fiyat ${p.total} ortalamanın ${p.above} tanesinin üstünde, karışık`;
-    })(),
     DynaRange: ind.dyna[i] >= 0
       ? (ind.dyna[i] >= ind.dyna[i - 1] ? 'Yeşil · yükseliş momentumu güçleniyor' : 'Açık yeşil · yükseliş momentumu zayıflıyor')
       : (ind.dyna[i] <= ind.dyna[i - 1] ? 'Kırmızı · düşüş momentumu güçleniyor' : 'Açık kırmızı · düşüş momentumu zayıflıyor'),
@@ -142,8 +149,8 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['RSI', ind.rsi[i], v(ind.rsi[i] >= 55 ? 1 : ind.rsi[i] <= 45 ? -1 : 0), (x) => x.toFixed(1)],
     ['StochRSI', ind.stoch.k[i], v(ind.stoch.k[i] > ind.stoch.d[i] ? 1 : ind.stoch.k[i] < ind.stoch.d[i] ? -1 : 0), (x) => x.toFixed(0)],
     ['MACD', ind.macd.hist[i], v(sgn(ind.macd.hist[i])), () => (ind.macd.hist[i] > 0 ? '+' : '-')],
-    ['EMA50/200', null, ok(ind.ema200[i]) ? sgn(ind.ema50[i] - ind.ema200[i]) : 0, () => (ok(ind.ema200[i]) ? (ind.ema50[i] > ind.ema200[i] ? '50>200' : '50<200') : 'veri az')],
-    ['MA50/200', null, ok(ind.sma200[i]) ? sgn(ind.sma50[i] - ind.sma200[i]) : 0, () => (ok(ind.sma200[i]) ? (ind.sma50[i] > ind.sma200[i] ? '50>200' : '50<200') : 'veri az')],
+    // EMA50, MA50, EMA200, MA200 ayrı ayrı: fiyat üstündeyse AL, altındaysa SAT, çok yakınındaysa nötr
+    ...MA_LINES.map(([name, key]) => { const m = maVote(ind, i, key); return [name, m.pct, m.vote, (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}%`]; }),
     ['Supertrend', null, ind.st.dir[i] || 0, () => (ind.st.dir[i] === 1 ? 'yukarı' : 'aşağı')],
     ['OBV', null, ok(obvEma) ? sgn(ind.obv[i] - obvEma) : 0, () => (ind.obv[i] > obvEma ? '>EMA20' : '<EMA20')],
     ['CCI', ind.cci[i], ind.cci[i] > 50 ? 1 : ind.cci[i] < -50 ? -1 : 0, (x) => x.toFixed(0)],
@@ -156,7 +163,6 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['WaveTrend', ind.wt.wt1[i], ok(ind.wt.wt2[i]) ? sgn(ind.wt.wt1[i] - ind.wt.wt2[i]) : 0, (x) => x.toFixed(0)],
     ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'mavi' : ind.qqe.bar[i] === -1 ? 'pembe' : 'gri') + ' ' + x.toFixed(0)],
     ['DynaRange', ind.dyna[i], sgn(ind.dyna[i]), (x) => ((x / c) * 100).toFixed(2) + '%'],
-    (() => { const p = maPos(ind, i); return ['Fiyat/MA', null, !p.total ? 0 : p.above === p.total ? 1 : p.above === 0 ? -1 : 0, () => `${p.above}/${p.total} üstünde`]; })(),
   ];
   if (benchName) list.push([benchName, null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')]);
   return list.map(([name, val, vote, fmt]) => ({

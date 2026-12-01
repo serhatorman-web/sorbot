@@ -190,7 +190,7 @@ function triggerSection(sig) {
   return L;
 }
 
-const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange']);
+const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
 function indicatorSection(sig) {
   const L = [];
@@ -378,7 +378,7 @@ export function claudePrompt(sig) {
   const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');
   if (sig.trends) L.push(`Trend: ${TREND_TFS.map((t) => `${TF_LABEL[t]} ${tr(sig.trends[t])}`).join(', ')}${sig.reversal ? ' (trend dönüşü denemesi)' : ''}`);
   const v = (n) => sig.votes?.find((x) => x.name === n);
-  const pick = ['RSI', 'StochRSI', 'WaveTrend', 'QQE MOD', 'DynaRange', 'Fiyat/MA', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
+  const pick = ['RSI', 'StochRSI', 'WaveTrend', 'QQE MOD', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
   if (pick.length) L.push(`Göstergeler: ${pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}${/\d/.test(x.text) ? ` (${x.text})` : ''}`).join(', ')}`);
   const ex = sig.extras || {};
   const fx = [`mum hacmi ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker alım %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`];
