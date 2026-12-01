@@ -44,7 +44,8 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 WaveTrend (LazyBear WT_CROSS_LB, 10/21) **yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT**. Tüm sinyallerde son yuvarlak
 sinyal yönünde olmalı (yeşil yuvarlaktan sonra SHORT, kırmızıdan sonra LONG gönderilmez). Pump/dump sinyallerinde 5dk
 yuvarlağa bakılır. Her mesajda "🟢 WaveTrend yeşil yuvarlak (LONG) · 2 mum önce" satırı çıkar. Kapatmak için `WT_FILTER=false`.
-Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olarak yazılır).
+Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olarak yazılır). Çoklu onayda WaveTrend, yuvarlak son
+6 mum içinde çıktıysa onay sayılır: önce yuvarlak, ardından diğer 5 göstergenin onayı (ETH 01.12 05:00, GRAM 11:30).
 
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
 `src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /

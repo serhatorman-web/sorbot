@@ -178,7 +178,8 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
     ['MACD', W.some((j) => cross(macd.line, macd.signal, j) || turn(macd.hist, j)), sideOk(macd.hist[i] - macd.hist[i - 1])],
     ['DynaRange', W.some((j) => turn(dyna, j) || (up ? dyna[j] > 0 && dyna[j - 1] <= 0 : dyna[j] < 0 && dyna[j - 1] >= 0)), sideOk(dyna[i] - dyna[i - 1])],
     ['QQE MOD', W.some((j) => turn(qqe.val, j) || (qqe.bar[j] === dir && qqe.bar[j - 1] !== dir)), sideOk(qqe.val[i] - qqe.val[i - 1])],
-    ['WaveTrend', W.some((j) => cross(wt.wt1, wt.wt2, j)), sideOk(wt.wt1[i] - wt.wt2[i])], // yeşil/kırmızı yuvarlak
+    // Yeşil/kırmızı yuvarlak son 6 mumda çıkmış olmalı (önce yuvarlak, ardından diğer göstergelerin onayı)
+    ['WaveTrend', (() => { const d = wtDot(ind, i); return d.dir === dir && d.barsAgo <= 5; })(), sideOk(wt.wt1[i] - wt.wt2[i])],
   ];
   const fresh = checks.filter(([, f, a]) => f && a).map(([n]) => n);
   const aligned = checks.filter(([, , a]) => a).length;
