@@ -222,7 +222,9 @@ export function formatSignal(sig, meta) {
   lines.push(...triggerSection(sig));
   lines.push('');
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
-  lines.push(`🕒 ${time} · 📈 <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}">Grafiği TradingView'da aç</a>`);
+  // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 dk)
+  const tvInterval = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
+  lines.push(`🕒 ${time} · 📈 <a href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&amp;interval=${tvInterval}">Grafiği ${TF_LABEL[sig.tf]} TradingView'da aç</a>`);
   lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
   return lines.join('\n');
 }
