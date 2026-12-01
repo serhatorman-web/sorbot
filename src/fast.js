@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, wtDot } from './analyze.js';
 import { ignitionAt, atr5 } from './ignition.js';
 import { formatSignal, send, channelFor } from './telegram.js';
 import { loadSymbols, loadState, saveState } from './symbols.js';
@@ -36,6 +36,9 @@ async function main() {
         ind5 ||= compute(k);
         ign.confirm = confirmCount(ind5, i, ign.dir);
         if (ign.confirm.length < (config.ignition[group] || config.ignition.KRIPTO).confirm) continue;
+        // 5dk WaveTrend son yuvarlağı pump'ta yeşil, dump'ta kırmızı olmalı
+        ign.wtDot = wtDot(ind5, i);
+        if (config.wtFilter && ign.wtDot.dir !== ign.dir) continue;
         const kind = ign.dir === 1 ? 'pump' : 'dump';
         const last = state.sent[`${sym}|${kind}`];
         if (last && Date.now() - last < config.pumpCooldownMin * 60e3) break;
@@ -64,7 +67,7 @@ async function main() {
       if (!s) continue;
       // Seviyeler erken tespit planından
       // Hacim bölümü de 5dk ateşleme verisini göstersin (15dk mumu değil)
-      Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir });
+      Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir, wtDot: g.wtDot, wtTf: '5dk' });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));

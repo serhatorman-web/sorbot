@@ -41,6 +41,7 @@ export const config = {
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
+  wtFilter: bool('WT_FILTER', true), // WaveTrend son yuvarlağı yeşilse sadece LONG, kırmızıysa sadece SHORT sinyali
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   confluenceVolMult: num('CONFLUENCE_VOL', 1.2), // çoklu onay mumunun hacmi ortalamanın en az katı

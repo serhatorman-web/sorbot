@@ -105,6 +105,17 @@ export function describe(ind, i, btcTrend, benchName) {
   return d;
 }
 
+// WaveTrend son yuvarlağı (WT1/WT2 kesişimi): yeşil = LONG (1), kırmızı = SHORT (-1). { dir, barsAgo, level }
+export function wtDot(ind, i) {
+  const { wt1, wt2 } = ind.wt;
+  for (let j = i; j > 0 && j > i - 300; j--) {
+    if (!ok(wt1[j]) || !ok(wt2[j - 1])) break;
+    if (wt1[j] > wt2[j] && wt1[j - 1] <= wt2[j - 1]) return { dir: 1, barsAgo: i - j, level: wt1[j] };
+    if (wt1[j] < wt2[j] && wt1[j - 1] >= wt2[j - 1]) return { dir: -1, barsAgo: i - j, level: wt1[j] };
+  }
+  return { dir: 0, barsAgo: -1, level: NaN };
+}
+
 // Fiyatın EMA/MA'lara göre konumu: { above, total }
 export function maPos(ind, i) {
   const vals = ind.mas.map((m) => m[i]).filter(ok);
@@ -167,7 +178,7 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
     ['MACD', W.some((j) => cross(macd.line, macd.signal, j) || turn(macd.hist, j)), sideOk(macd.hist[i] - macd.hist[i - 1])],
     ['DynaRange', W.some((j) => turn(dyna, j) || (up ? dyna[j] > 0 && dyna[j - 1] <= 0 : dyna[j] < 0 && dyna[j - 1] >= 0)), sideOk(dyna[i] - dyna[i - 1])],
     ['QQE MOD', W.some((j) => turn(qqe.val, j) || (qqe.bar[j] === dir && qqe.bar[j - 1] !== dir)), sideOk(qqe.val[i] - qqe.val[i - 1])],
-    ['WaveTrend', W.some((j) => cross(wt.wt1, wt.wt2, j)) && (up ? wt.wt1[i] < 60 : wt.wt1[i] > -60), sideOk(wt.wt1[i] - wt.wt2[i])],
+    ['WaveTrend', W.some((j) => cross(wt.wt1, wt.wt2, j)), sideOk(wt.wt1[i] - wt.wt2[i])], // yeşil/kırmızı yuvarlak
   ];
   const fresh = checks.filter(([, f, a]) => f && a).map(([n]) => n);
   const aligned = checks.filter(([, , a]) => a).length;
@@ -208,8 +219,9 @@ export function triggerAt(ind, i, dir) {
   if (dir === -1 && c[i - 1] > ind.vwap[i - 1] && c[i] < ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
   if (cloudPos(ind, i) === dir && cloudPos(ind, i - 1) !== dir) out.push(dir === 1 ? 'Ichimoku bulut üstüne çıkış' : 'Ichimoku bulut altına iniş');
   const w1 = ind.wt.wt1; const w2 = ind.wt.wt2;
-  if (dir === 1 && w1[i - 1] <= w2[i - 1] && w1[i] > w2[i] && w2[i] < -53) out.push('WaveTrend dipten kesişim');
-  if (dir === -1 && w1[i - 1] >= w2[i - 1] && w1[i] < w2[i] && w2[i] > 53) out.push('WaveTrend tepeden kesişim');
+  // WaveTrend yuvarlakları: yeşil = LONG, kırmızı = SHORT (aşırı bölgedeyse dip/tepe dönüşü olarak yazılır)
+  if (dir === 1 && w1[i - 1] <= w2[i - 1] && w1[i] > w2[i]) out.push(w2[i] < -53 ? 'WaveTrend dipten kesişim' : 'WaveTrend yeşil yuvarlak');
+  if (dir === -1 && w1[i - 1] >= w2[i - 1] && w1[i] < w2[i]) out.push(w2[i] > 53 ? 'WaveTrend tepeden kesişim' : 'WaveTrend kırmızı yuvarlak');
   if (ind.qqe.bar[i] === dir && ind.qqe.bar[i - 1] !== dir) out.push(dir === 1 ? 'QQE MOD yeşile döndü' : 'QQE MOD kırmızıya döndü');
   // Ani hareket: ortalamanın N katı hacimle son X mumun zirvesi/dibi kırıldı (borsa kapalıyken gelen hareketler dahil)
   const L = config.breakoutLookback;
@@ -259,6 +271,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   }
   if (!trig) return null;
   const { dir } = trig;
+  // WaveTrend kuralı: son yuvarlak sinyal yönünde olmalı (yeşil → sadece LONG, kırmızı → sadece SHORT)
+  const dot = wtDot(ind, last);
+  if (!forced && config.wtFilter && dot.dir !== dir) return null; // pump sinyalinde 5dk yuvarlağa fast.js bakar
 
   const v = votes(ind, last, btcTrend, benchName);
   const agree = v.filter((x) => x.vote === dir).length;
@@ -313,7 +328,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf: !!strongConf, reversal,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf: !!strongConf, reversal, wtDot: dot,
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

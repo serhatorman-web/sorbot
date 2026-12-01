@@ -134,6 +134,8 @@ function triggerText(t, dir) {
   const m = t.match(/^Hacimli kırılım \((\d+) mum (zirvesi|dibi), ([\d.]+)x hacim\)$/);
   if (m) return up ? `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun zirvesi kırıldı:</b> yükseliş gelebilir` : `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun dibi kırıldı:</b> düşüş gelebilir`;
   if (t.startsWith('Ichimoku')) return up ? '☁️ <b>Fiyat Ichimoku bulutunun üstüne çıktı:</b> yükseliş bölgesine geçti' : '☁️ <b>Fiyat Ichimoku bulutunun altına indi:</b> düşüş bölgesine geçti';
+  if (t === 'WaveTrend yeşil yuvarlak') return '🟢 <b>WaveTrend yeşil yuvarlak:</b> WT1 WT2\'yi yukarı kesti, LONG sinyali';
+  if (t === 'WaveTrend kırmızı yuvarlak') return '🔴 <b>WaveTrend kırmızı yuvarlak:</b> WT1 WT2\'yi aşağı kesti, SHORT sinyali';
   if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
   if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
   if (t.startsWith('QQE MOD')) return up ? '🟩 <b>QQE MOD yeşile döndü:</b> alım baskısı onaylandı' : '🟥 <b>QQE MOD kırmızıya döndü:</b> satış baskısı onaylandı';
@@ -221,6 +223,11 @@ export function formatSignal(sig, meta) {
     }
   }
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
+  if (sig.wtDot && sig.wtDot.dir) {
+    const d0 = sig.wtDot;
+    const when = d0.barsAgo === 0 ? 'bu mumda' : `${d0.barsAgo} mum önce`;
+    lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
+  }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
   lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');

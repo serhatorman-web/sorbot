@@ -40,6 +40,12 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
     kaldıraç yarıya iner. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
     DynaRange = EMA10(ohlc4) − EMA18(ohlc4) (kullanıcının TradingView göstergesi).
 
+## WaveTrend yuvarlak kuralı
+WaveTrend (LazyBear WT_CROSS_LB, 10/21) **yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT**. Tüm sinyallerde son yuvarlak
+sinyal yönünde olmalı (yeşil yuvarlaktan sonra SHORT, kırmızıdan sonra LONG gönderilmez). Pump/dump sinyallerinde 5dk
+yuvarlağa bakılır. Her mesajda "🟢 WaveTrend yeşil yuvarlak (LONG) · 2 mum önce" satırı çıkar. Kapatmak için `WT_FILTER=false`.
+Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olarak yazılır).
+
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
 `src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /
 "💣 DUMP BAŞLIYOR · SHORT" sinyali hemen giriş planıyla gönderilir:
