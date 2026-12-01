@@ -347,6 +347,8 @@ export async function chatTitle(chatId) {
   if (!config.telegramToken) return null;
   try {
     const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/getChat?chat_id=${encodeURIComponent(chatId)}`, { signal: AbortSignal.timeout(15000) });
+    // Yoğun kanalda Telegram hız sınırı (429) verir: kanal erişilebilir, sadece meşgul (01.12 23:59 yanlış alarm)
+    if (res.status === 429) return '⏳ meşgul (hız sınırı), erişilebilir';
     const j = await res.json();
     return j.ok ? `✅ ${esc(j.result.title)}` : null;
   } catch { return null; }

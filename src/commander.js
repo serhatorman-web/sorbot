@@ -90,7 +90,12 @@ async function healthCheck(track) {
   // Telegram kanalları
   if (config.telegramToken) {
     const bad = [];
-    for (const [k, id] of Object.entries(config.channels)) if (!(await chatTitle(id))) bad.push(k);
+    // Geçici ağ hatasında yanlış alarm vermesin: erişilemeyen kanal 10 sn sonra bir kez daha denenir
+    for (const [k, id] of Object.entries(config.channels)) {
+      if (await chatTitle(id)) continue;
+      await new Promise((r) => setTimeout(r, 10000));
+      if (!(await chatTitle(id))) bad.push(k);
+    }
     info.telegram = bad.length ? `❌ Erişilemeyen kanal: ${bad.join(', ')}` : `✅ Telegram: ${Object.keys(config.channels).length}/${Object.keys(config.channels).length} kanal erişilebilir`;
     if (bad.length) issues.push(`Telegram kanalına erişilemiyor: ${bad.join(', ')}`);
   }
