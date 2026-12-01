@@ -18611,6 +18611,30 @@
    "messageId": 1020,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "COINUSDT|15m|-1|1796164995152",
+   "symbol": "COINUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 108.36,
+   "sl": 110.17963901205206,
+   "tps": [
+    106.54036098794793,
+    104.72072197589586,
+    102.90108296384379
+   ],
+   "stopPct": 1.6792534256663612,
+   "score": 56,
+   "reversal": false,
+   "sentAt": 1796164995152,
+   "chatId": "-1005780435640",
+   "messageId": 698,
+   "live": true,
+   "trigT": 1796164200000,
+   "dot": true
   }
  ]
 }
