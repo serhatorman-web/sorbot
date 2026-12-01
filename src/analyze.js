@@ -160,6 +160,32 @@ export function triggerAt(ind, i, dir) {
 }
 
 /**
+ * Pump / Dump tespiti (15dk): son kapanmış mumda ani ve hacimli hareket ya da son 4 mumda (1 saat) güçlü hacimli hareket.
+ * Dönen değer evaluate(..., { forced }) için kullanılır.
+ */
+export function detectPump(ind, group) {
+  const { k } = ind;
+  const n = k.c.length;
+  const i = n - 1;
+  if (n < 30) return null;
+  const { pct: P, vol: VM } = config.pump[group] || config.pump.KRIPTO;
+  const base = ind.volSma[i - 4];
+  if (!(base > 0)) return null;
+  const ch1 = ((k.c[i] - k.o[i]) / k.o[i]) * 100;
+  const ch4 = ((k.c[i] - k.o[i - 3]) / k.o[i - 3]) * 100;
+  const v1 = k.v[i] / base;
+  const v4 = (k.v[i] + k.v[i - 1] + k.v[i - 2] + k.v[i - 3]) / 4 / base;
+  let hit = null;
+  if (Math.abs(ch1) >= P && v1 >= VM) hit = { ch: ch1, win: '15dk', vr: v1 };
+  else if (Math.abs(ch4) >= 2 * P && v4 >= VM * 0.66 && sgn(k.c[i] - k.o[i]) === sgn(ch4)) hit = { ch: ch4, win: '1 saat', vr: v4 };
+  if (!hit) return null;
+  const dir = sgn(hit.ch);
+  const kind = dir === 1 ? 'pump' : 'dump';
+  const label = `${dir === 1 ? 'Pump' : 'Dump'}: ${hit.win === '15dk' ? "15dk'da" : '1 saatte'} ${hit.ch >= 0 ? '+' : ''}${hit.ch.toFixed(2)}%, ${hit.vr.toFixed(1)}x hacim`;
+  return { dir, kind, change: hit.ch, window: hit.win, volX: hit.vr, names: [label] };
+}
+
+/**
  * Bir sembol + giriş zaman dilimi için sinyal adayı üretir (vadeli verileri olmadan ön puan).
  * inds: { '15m': ind, '1h': ind, '4h': ind, '1d': ind }, btc: aynı yapıda BTC
  */
@@ -171,8 +197,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const last = n - 1;
   const btcTrend = bench ? trendOf(bench[tf]) * (inverse ? -1 : 1) : 0;
 
-  // Tetik son N kapanmış mumda (en yenisi öncelikli)
-  let trig = null;
+  // Tetik son N kapanmış mumda (en yenisi öncelikli). forced: pump/dump alarmı (tetik ve filtreler atlanır)
+  const forced = opts.forced || null;
+  let trig = forced ? { i: last, dir: forced.dir, names: forced.names } : null;
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
     // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
@@ -199,14 +226,15 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const trends = Object.fromEntries(Object.entries(inds).map(([k2, x]) => [k2, x ? trendOf(x) : 0]));
   const entryTrend = trends[tf];
   const uppers = UPPER_TF[tf].map((u) => ({ tf: u, trend: trends[u] }));
-  if (config.strictTrend && uppers.some((u) => u.trend === -dir)) return null;
+  if (!forced && config.strictTrend && uppers.some((u) => u.trend === -dir)) return null;
 
   // ---- Puanlama (vadeli verileri hariç en fazla 85) ----
   const parts = {};
   parts.consensus = Math.max(0, ((agree - oppose) / v.length) * 35 * 1.6); // ~%62 net uyum → tam puan
   parts.consensus = Math.min(35, parts.consensus);
   parts.entryTrend = entryTrend === dir ? 10 : entryTrend === 0 ? 4 : 0;
-  parts.upper = uppers.reduce((s, u) => s + (u.trend === dir ? 15 : u.trend === 0 ? 5 : 0), 0);
+  // Üst trendler toplam 30 puan (4sa için tek üst trend 1gün → o tek başına 30)
+  parts.upper = (uppers.reduce((s, u) => s + (u.trend === dir ? 15 : u.trend === 0 ? 5 : 0), 0) * 2) / uppers.length;
   const volRatio = ind.volSma[last] > 0 ? ind.k.v[last] / ind.volSma[last] : 0;
   parts.volume = volRatio >= 1.2 ? 5 : volRatio >= 0.9 ? 2 : 0;
   parts.btc = isBench ? 5 : !bench ? 3 : btcTrend === dir ? 5 : btcTrend === 0 ? 2 : 0;
@@ -221,7 +249,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // Kovalamama kontrolü: fiyat tetik kapanışından 1 ATR'den fazla gittiyse atla
   const a = ind.atr[last];
   const entry = ind.k.livePrice;
-  if ((entry - ind.k.c[trig.i]) * dir > a) return null;
+  if (!forced && (entry - ind.k.c[trig.i]) * dir > a) return null;
 
   // ---- Seviyeler ----
   const look = 10;
@@ -233,11 +261,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const sl = entry - dir * dist;
   const tps = config.tpR.map((R) => entry + dir * dist * R);
   const stopPct = (dist / entry) * 100;
-  if (stopPct > config.maxStopPct) return null;
+  if (!forced && stopPct > config.maxStopPct) return null;
   const leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
+    kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),
     trends, entryTrend, uppers,

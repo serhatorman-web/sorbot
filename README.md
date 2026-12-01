@@ -1,7 +1,7 @@
 # SORBOT — Binance Vadeli Telegram Sinyal Botu
 
 TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24 tarar,
-**15dk** ve **1sa** giriş sinyallerini Telegram botunuza gönderir. GitHub Actions üzerinde
+**15dk**, **1sa** ve **4sa** giriş sinyallerini ve **pump/dump alarmlarını** Telegram botunuza gönderir. GitHub Actions üzerinde
 ücretsiz çalışır, ek paket gerektirmez (sadece Node.js).
 
 ## Sinyal içeriği
@@ -32,6 +32,18 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
    Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
 
+## Pump / Dump alarmları
+Her 15dk mum kapanışında son mumda (veya son 1 saatte) ani ve hacimli hareket aranır. Eşikler (tek 15dk mum / ortalama hacim katı):
+
+| Grup | Hareket | Hacim |
+|---|---|---|
+| Kripto | ≥ %5 (1 saatte ≥ %10) | ≥ 4x |
+| Nasdaq | ≥ %3 (1 saatte ≥ %6) | ≥ 5x |
+| Emtia | ≥ %1.5 (1 saatte ≥ %3) | ≥ 3x |
+
+Alarmlar puan/trend filtresine takılmaz, "🚀 PUMP ALARMI" / "💣 DUMP ALARMI" başlığıyla grubun kanalına gider.
+Aynı sembol/yön için 60 dk tekrar gelmez. Kapatmak için ; eşikler ,  vb.
+
 ## Zamanlama
 Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her 15dk mum kapanışından 4 sn sonra tarar
 (1sa kapanışları da buna denk gelir), sinyal genelde kapanıştan ~1 dk içinde gelir. `*/30` cron'u
@@ -54,7 +66,7 @@ yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devral
 | `MIN_SCORE` | 75 | Gönderilecek en düşük güven skoru |
 | `MAX_SIGNALS_PER_RUN` | 5 | Her taramada en fazla sinyal |
 | `SYMBOL_GROUPS` | KRIPTO,NASDAQ,EMTIA | `symbols.txt` içindeki gruplar |
-| `ENTRY_TIMEFRAMES` | 15m,1h | Giriş zaman dilimleri |
+| `ENTRY_TIMEFRAMES` | 15m,1h,4h | Giriş zaman dilimleri |
 | `STRICT_TREND` | true | Üst trend tersse sinyali ele |
 | `TP_R` | 1,2,3 | TP'lerin risk katları |
 | `MAX_LEVERAGE` | 20 | Kaldıraç önerisi üst sınırı |

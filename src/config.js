@@ -21,7 +21,18 @@ export const config = {
   binanceBases: list('BINANCE_FAPI_BASES', 'https://www.binance.com,https://fapi.binance.com'),
 
   symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
-  entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h'),
+  entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h,4h'),
+
+  // Pump / Dump alarmı (15dk mumlar): bu eşikler aşılırsa trend/puan filtresi olmadan alarm gönderilir
+  pumpAlerts: bool('PUMP_ALERTS', true),
+  // Grup başına: tek 15dk mumda en az % hareket (1 saatte bunun 2 katı) ve ortalama hacmin en az kaç katı.
+  // Son 5 günlük veride günde ~11 kripto, ~7 Nasdaq, ~1 emtia alarmı verecek şekilde ayarlandı.
+  pump: {
+    KRIPTO: { pct: num('PUMP_PCT_KRIPTO', 5), vol: num('PUMP_VOL_KRIPTO', 4) },
+    NASDAQ: { pct: num('PUMP_PCT_NASDAQ', 3), vol: num('PUMP_VOL_NASDAQ', 5) },
+    EMTIA: { pct: num('PUMP_PCT_EMTIA', 1.5), vol: num('PUMP_VOL_EMTIA', 3) },
+  },
+  pumpCooldownMin: num('PUMP_COOLDOWN_MIN', 60), // aynı sembol/yön için tekrar alarm aralığı
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
@@ -49,7 +60,7 @@ export const config = {
 export const TF_MS = { '15m': 15 * 60e3, '1h': 60 * 60e3, '4h': 4 * 60 * 60e3, '1d': 24 * 60 * 60e3 };
 export const TF_LABEL = { '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': '1gün' };
 // Her giriş zaman dilimi için bakılacak üst trendler
-export const UPPER_TF = { '15m': ['1h', '4h'], '1h': ['4h', '1d'] };
+export const UPPER_TF = { '15m': ['1h', '4h'], '1h': ['4h', '1d'], '4h': ['1d'] };
 export const TREND_TFS = ['15m', '1h', '4h', '1d'];
 
 // Her grup için kıyas (piyasa yönü) sembolü. null → kıyas yok (nötr puan).

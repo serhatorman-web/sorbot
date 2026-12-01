@@ -137,6 +137,10 @@ function triggerText(t, dir) {
   if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
   if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
   if (t.startsWith('QQE MOD')) return up ? '🟩 <b>QQE MOD yeşile döndü:</b> alım baskısı onaylandı' : '🟥 <b>QQE MOD kırmızıya döndü:</b> satış baskısı onaylandı';
+  const pm = t.match(/^(Pump|Dump): (.+?) ([+-][\d.]+%), ([\d.]+)x hacim$/);
+  if (pm) return pm[1] === 'Pump'
+    ? `🚀 <b>Ani yükseliş (pump):</b> ${esc(pm[2])} ${pm[3]}, ortalamanın ${pm[4]} katı hacimle`
+    : `💣 <b>Ani düşüş (dump):</b> ${esc(pm[2])} ${pm[3]}, ortalamanın ${pm[4]} katı hacimle`;
   return `⚡ ${esc(t)}`;
 }
 
@@ -195,8 +199,16 @@ export function formatSignal(sig, meta) {
   const lines = [];
   const trName = SYMBOL_NAMES[sig.symbol] ? `-${esc(SYMBOL_NAMES[sig.symbol])}` : '';
   lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}${trName}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
+  if (sig.pump) {
+    const p = sig.pump;
+    const win = p.window === '15dk' ? "15dk'da" : '1 saatte';
+    lines.push(p.dir === 1
+      ? `🚀🚀 <b>PUMP ALARMI</b> · ${win} <b>+${p.change.toFixed(2)}%</b> · ${p.volX.toFixed(1)}x hacim`
+      : `💣💣 <b>DUMP ALARMI</b> · ${win} <b>${p.change.toFixed(2)}%</b> · ${p.volX.toFixed(1)}x hacim`);
+    lines.push('⚠️ <i>Ani hareketlerde sert geri çekilme sık olur; kovalama, kademeli gir ve stopu mutlaka koy.</i>');
+  }
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
-  const grade = sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
+  const grade = sig.pump ? '📣 Alarm (puan filtresi uygulanmaz, sadece bilgi)' : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
   lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
   lines.push('🧾 <b>İşlem Planı</b>');
@@ -208,7 +220,7 @@ export function formatSignal(sig, meta) {
   const rr = sig.tps.length ? Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl) : 0;
   lines.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> → 1 birim riske ${rr.toFixed(1)} birim kazanç hedefi`);
   const lossAtStop = sig.stopPct * sig.leverage;
-  lines.push(`🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın ~%${lossAtStop.toFixed(0)}'i gider`);
+  lines.push(`🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın yaklaşık %${lossAtStop.toFixed(0)} kadarı gider`);
   lines.push('');
 
   lines.push(...volumeSection(sig, meta, ex));
