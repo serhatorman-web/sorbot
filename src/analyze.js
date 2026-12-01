@@ -215,6 +215,36 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin, statu
   return null;
 }
 
+/**
+ * Mesajdaki "Sinyali Ne Tetikledi?" için: çekirdek göstergelerin TAM olarak ne yaptığı ve hangi mumda.
+ * Dönen: [{ name, t (mum açılış zamanı), text }] — sadece gerçekten olan olaylar.
+ */
+export function coreEvents(ind, i, dir) {
+  const up = dir === 1;
+  const { macd, stoch, rsi, rsiMa } = ind;
+  const t = ind.k.t;
+  const crossUp = (a, b, j) => (up ? a[j] > b[j] && a[j - 1] <= b[j - 1] : a[j] < b[j] && a[j - 1] >= b[j - 1]);
+  const out = [];
+  const W = [i, i - 1, i - 2].filter((j) => j > 2);
+  const dot = wtDot(ind, i);
+  if (dot.dir === dir && dot.barsAgo <= 5) {
+    out.push({ name: 'WaveTrend', t: t[i - dot.barsAgo], text: `WaveTrend ${up ? 'yeşil' : 'kırmızı'} yuvarlak (seviye ${dot.level.toFixed(0)})` });
+  }
+  for (const j of W) {
+    if (crossUp(rsi, rsiMa, j)) { out.push({ name: 'RSI', t: t[j], text: `RSI ortalamasını ${up ? 'yukarı' : 'aşağı'} kesti (${rsi[j - 1].toFixed(0)} → ${rsi[j].toFixed(0)})` }); break; }
+    if (up ? rsi[j] > 50 && rsi[j - 1] <= 50 : rsi[j] < 50 && rsi[j - 1] >= 50) { out.push({ name: 'RSI', t: t[j], text: `RSI 50'yi ${up ? 'yukarı' : 'aşağı'} geçti (${rsi[j].toFixed(0)})` }); break; }
+  }
+  for (const j of W) {
+    if (crossUp(stoch.k, stoch.d, j)) { out.push({ name: 'StochRSI', t: t[j], text: `StochRSI K, D'yi ${up ? 'yukarı' : 'aşağı'} kesti (K ${stoch.k[j].toFixed(0)})` }); break; }
+  }
+  for (const j of W) {
+    if (crossUp(macd.line, macd.signal, j)) { out.push({ name: 'MACD', t: t[j], text: `MACD çizgisi sinyal çizgisini ${up ? 'yukarı' : 'aşağı'} kesti` }); break; }
+    const turned = up ? macd.hist[j] > macd.hist[j - 1] && macd.hist[j - 1] <= macd.hist[j - 2] : macd.hist[j] < macd.hist[j - 1] && macd.hist[j - 1] >= macd.hist[j - 2];
+    if (turned) { out.push({ name: 'MACD', t: t[j], text: `MACD histogramı ${up ? 'yukarı' : 'aşağı'} döndü` }); break; }
+  }
+  return CORE.map((n) => out.find((e) => e.name === n)).filter(Boolean);
+}
+
 // Pump onayı: son 3 mumdaki en güçlü çoklu onay (kaç gösterge aynı yöne döndü)
 export function confirmCount(ind, i, dir) {
   let best = [];
@@ -365,6 +395,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, last, dir), // mesajdaki onay satırları için
+    // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
+    events: coreEvents(ind, trig.i, dir),
+    sigBar: { t: ind.k.t[trig.i], chg: ((ind.k.c[trig.i] - ind.k.o[trig.i]) / ind.k.o[trig.i]) * 100, vol: ind.volSma[trig.i - 1] > 0 ? ind.k.v[trig.i] / ind.volSma[trig.i - 1] : 0 },
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

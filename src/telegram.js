@@ -147,14 +147,38 @@ function triggerText(t, dir) {
   return `⚡ ${esc(t)}`;
 }
 
+const hhmm = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, hour: '2-digit', minute: '2-digit' }).format(new Date(t));
+
+// Sinyali gerçekte ne tetikledi: çekirdek göstergelerin tam olarak ne yaptığı ve hangi mumda + sinyal mumu + o mumdaki ek olaylar
 function triggerSection(sig) {
   const L = ['⚡ <b>Sinyali Ne Tetikledi?</b>'];
-  const list = sig.trigger.length ? sig.trigger : (sig.supertrend ? ['Supertrend dönüşü'] : []);
-  for (const t of list) L.push(triggerText(t, sig.dir));
-  const n = list.length;
-  L.push(n >= 3 ? `🧭 Özet: 🔥 <b>${n} sinyal aynı anda geldi, güçlü onay</b>`
-    : n === 2 ? '🧭 Özet: ✅ <b>2 sinyal birbirini onaylıyor</b>'
-      : '🧭 Özet: ☝️ Tek tetik, diğer bölümlerle birlikte değerlendir');
+  const up = sig.dir === 1;
+  const tf = sig.confTf || TF_LABEL[sig.tf];
+  const pumpLabel = sig.trigger.find((t) => /^(Pump|Dump) başlangıcı/.test(t));
+  if (pumpLabel) L.push(triggerText(pumpLabel, sig.dir));
+
+  const ev = sig.events || [];
+  if (ev.length) {
+    L.push(`🎯 <b>Çekirdek onay ${ev.length}/4</b> (${tf} grafik):`);
+    const icon = { WaveTrend: up ? '🟢' : '🔴', RSI: up ? '📈' : '📉', StochRSI: '🔄', MACD: '📊' };
+    for (const e of ev) L.push(`${icon[e.name]} ${esc(e.text)} · <b>${hhmm(e.t)}</b> mumu`);
+    const missing = CORE.filter((n) => !ev.some((e) => e.name === n));
+    if (missing.length) L.push(`⏳ Henüz onay vermeyen: ${esc(missing.join(', '))}`);
+  }
+  if (sig.sigBar && !pumpLabel) {
+    const b = sig.sigBar;
+    L.push(`🕯️ Sinyal mumu <b>${hhmm(b.t)}</b>: ${b.chg >= 0 ? '+' : ''}${b.chg.toFixed(2)}% ${b.chg >= 0 ? 'yeşil' : 'kırmızı'} · hacim ortalamanın ${b.vol.toFixed(1)} katı`);
+  }
+  // Aynı mumda gerçekleşen diğer olaylar (sinyali tek başına üretmezler, bilgi amaçlı)
+  const extras = sig.trigger.filter((t) => !t.startsWith('Çoklu onay') && !t.startsWith('WaveTrend') && !t.startsWith('StochRSI') && t !== pumpLabel);
+  if (extras.length) {
+    L.push('➕ Aynı mumda ayrıca:');
+    for (const t of extras) L.push(triggerText(t, sig.dir));
+  }
+  const sum = ev.length === 4 ? `✅ <b>Çekirdek 4 gösterge birlikte onayladı</b>${extras.length ? ` + ${extras.length} ek olay` : ''}`
+    : pumpLabel ? `☝️ Hareket başlıyor; çekirdek ${ev.length}/4, eksikleri grafikte takip et`
+      : `☝️ Çekirdek ${ev.length}/4, diğer bölümlerle birlikte değerlendir`;
+  L.push(`🧭 Özet: ${sum}`);
   return L;
 }
 
