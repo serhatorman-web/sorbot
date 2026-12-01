@@ -4892,6 +4892,90 @@
    "sentAt": 1796137169620,
    "chatId": "-1005780435640",
    "messageId": 274
+  },
+  {
+   "id": "AAOIUSDT|15m|1|1796137279657",
+   "symbol": "AAOIUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 44.88,
+   "sl": 43.32687643632625,
+   "tps": [
+    46.43312356367375,
+    47.98624712734751,
+    49.53937069102126
+   ],
+   "stopPct": 3.4606140010556,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796137279657,
+   "chatId": "-1005780435640",
+   "messageId": 275
+  },
+  {
+   "id": "RKLBUSDT|1h|1|1796137282918",
+   "symbol": "RKLBUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 57.2,
+   "sl": 55.41333208282207,
+   "tps": [
+    58.98666791717793,
+    60.773335834355855,
+    62.560003751533785
+   ],
+   "stopPct": 3.1235453097516217,
+   "score": 70,
+   "reversal": false,
+   "sentAt": 1796137282918,
+   "chatId": "-1005780435640",
+   "messageId": 276
+  },
+  {
+   "id": "YBUSDT|15m|1|1796137283386",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.06465,
+   "sl": 0.06275041240813939,
+   "tps": [
+    0.06654958759186061,
+    0.0684491751837212,
+    0.0703487627755818
+   ],
+   "stopPct": 2.938263869853988,
+   "score": 65,
+   "reversal": false,
+   "sentAt": 1796137283386,
+   "chatId": "-1005602567721",
+   "messageId": 240
+  },
+  {
+   "id": "CRWVUSDT|1h|1|1796137286195",
+   "symbol": "CRWVUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 50.67,
+   "sl": 48.27706073013849,
+   "tps": [
+    53.062939269861516,
+    55.45587853972303,
+    57.848817809584546
+   ],
+   "stopPct": 4.722595756584792,
+   "score": 60,
+   "reversal": true,
+   "sentAt": 1796137286195,
+   "chatId": "-1005780435640",
+   "messageId": 277
   }
  ]
 }
