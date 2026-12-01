@@ -4,13 +4,17 @@ import { compute, evaluate, finalize } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 
+// Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
+// fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
+const LIVE = process.argv.includes('--canli') || process.env.SORBOT_LIVE === '1';
+
 async function loadAll(symbol) {
   const inds = {};
-  for (const tf of TREND_TFS) inds[tf] = compute(await B.klines(symbol, tf));
+  for (const tf of TREND_TFS) inds[tf] = compute(await B.klines(symbol, tf, undefined, LIVE));
   return inds;
 }
 
-async function main() {
+export async function main() {
   const started = Date.now();
   const state = loadState();
   state.sent ||= {};
@@ -29,9 +33,11 @@ async function main() {
         state.alerts.geo = day;
         saveState(state);
       }
+      if (LIVE) return;
       process.exit(1);
     }
     console.error('❌ Binance verisi alınamadı: ' + e.message);
+    if (LIVE) return; // canlı modda hata uyarısını normal tarama verir
     await send(`⚠️ <b>SORBOT</b>: Binance verisi alınamadı.\n<code>${String(e.message).slice(0, 300).replace(/[<>&]/g, '')}</code>`);
     process.exit(1);
   }
@@ -63,6 +69,11 @@ async function main() {
       const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
       for (const tf of config.entryTimeframes) {
         const s = evaluate(sym, tf, inds, bench, opts);
+        if (s && LIVE) {
+          // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
+          if (s.triggerBarTime + TF_MS[tf] <= Date.now() || !s.fullConf) continue;
+          s.live = true;
+        }
         if (s) candidates.push(s);
       }
     } catch (e) {
@@ -118,7 +129,7 @@ async function main() {
   }
 
   // Elle başlatılan çalıştırmada (Run workflow) Telegram'a durum özeti gönder
-  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+  if (!LIVE && process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
     const chans = [];
     for (const [k, id] of Object.entries(config.channels)) chans.push(`${k}: ${(await chatTitle(id)) ?? '❌ erişilemedi'}`);
     const best = [...fresh].sort((a, b) => b.score - a.score).slice(0, 3)
@@ -138,12 +149,15 @@ async function main() {
   for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}${s.supertrend ? ' [ST]' : ''}${s.confluence ? ' [ONAY]' : ''} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
   if (!config.dryRun) {
     saveState(state);
+    if (LIVE) return;
     // Komutan için kalp atışı: saatte bir değişir (her taramada commit olmasın diye saate yuvarlanır)
     saveJson('health.json', { lastScanHour: new Date(Math.floor(Date.now() / 3600e3) * 3600e3).toISOString(), symbols: symbols.length });
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (!LIVE || process.argv[1]?.endsWith('index.js')) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

@@ -14,6 +14,15 @@ async function loadAll(symbol) {
 }
 
 async function main() {
+  // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onayı mum kapanmadan oluştuğu dakika gönderilir.
+  // 15dk kapanış dakikasında normal tarama zaten çalıştığı için o dakika atlanır (Binance istek sınırı).
+  if (config.liveSignals && new Date().getUTCMinutes() % 15 !== 0) {
+    try {
+      process.env.SORBOT_LIVE = '1';
+      const live = await import('./index.js');
+      await live.main();
+    } catch (e) { console.log(`canlı tarama hatası: ${e.message}`); }
+  }
   if (!config.pumpAlerts) return;
   const started = Date.now();
   const state = loadState();

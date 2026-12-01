@@ -56,7 +56,9 @@ export const config = {
   // elenmişti). İstenirse CONFLUENCE_VOL ile ortalama hacmin katı olarak geri açılabilir.
   confluenceVolMult: num('CONFLUENCE_VOL', 0),
   confluenceCandle: bool('CONFLUENCE_CANDLE', false), // sinyal mumu yön renginde olmalı mı
-  fiveMinSignals: bool('FIVE_MIN_SIGNALS', true), // 5dk grafikte de sinyal onay 4/4 sinyali gönder (her 5dk kapanışında)
+  fiveMinSignals: bool('FIVE_MIN_SIGNALS', false), // 5dk sinyal onayı (kapalı: çok gürültülü; yerine mum içi erken uyarı var)
+  // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onay 4/4, mum KAPANMADAN oluştuğu dakika gönderilir (her dakika kontrol)
+  liveSignals: bool('LIVE_SIGNALS', true),
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 0), // kanal başına taramada en fazla sinyal; 0 = sınırsız (işlem kaçmasın)
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   // Sadece çekirdek onaylı sinyaller gittiği için kısa tutuldu: geri çekilmeden sonra gelen yeni çekirdek onay da gelsin

@@ -51,7 +51,9 @@ Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olara
 6 mum içinde çıktıysa onay sayılır: önce yuvarlak, ardından diğer 5 göstergenin onayı (ETH 01.12 05:00, GRAM 11:30).
 
 ## Zamanında sinyal: 5dk sinyal onay, hacim/mum şartı yok, 1dk hacim patlaması
-- **5dk sinyal onay 4/4**: her 5dk mum kapanışında (fast.js) WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönerse sinyal
+- **Mum içi erken uyarı**: 15dk/1sa/4sa sinyal onay 4/4 mum KAPANMADAN oluştuğu dakika "⚡ ERKEN UYARI" olarak gider
+  (her dakika kontrol; `LIVE_SIGNALS=false` ile kapanır). Aynı mum kapanınca tekrar gönderilmez.
+- **5dk sinyal onay 4/4** (varsayılan KAPALI, gürültülü; `FIVE_MIN_SIGNALS=true` ile açılır): her 5dk mum kapanışında (fast.js) WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönerse sinyal
   gider (ör. DUSK 15:50, PEPE 16:05 — pump/dump başlamadan önce). Kapatmak için `FIVE_MIN_SIGNALS=false`.
 - Sinyal onayında **hacim ve mum rengi şartı yok** (BTC 15dk 14:45 onayı 0.6x hacimle elenmişti). Geri açmak için
   `CONFLUENCE_VOL=1.2`, `CONFLUENCE_CANDLE=true`.
