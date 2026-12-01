@@ -16597,6 +16597,54 @@
    "live": true,
    "trigT": 1796155200000,
    "dot": true
+  },
+  {
+   "id": "PROMUSDT|15m|1|1796160794466",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 4.455,
+   "sl": 4.408289892835444,
+   "tps": [
+    4.501710107164556,
+    4.548420214329113,
+    4.595130321493669
+   ],
+   "stopPct": 1.0484872539743293,
+   "score": 46,
+   "reversal": true,
+   "sentAt": 1796160794466,
+   "chatId": "-1005602567721",
+   "messageId": 871,
+   "live": true,
+   "trigT": 1796160600000,
+   "dot": true
+  },
+  {
+   "id": "MSFTUSDT|15m|1|1796160795045",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 476.77,
+   "sl": 475.0418181378441,
+   "tps": [
+    478.4981818621559,
+    480.2263637243118,
+    481.9545455864677
+   ],
+   "stopPct": 0.3624770564750104,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796160795045,
+   "chatId": "-1005780435640",
+   "messageId": 643,
+   "live": true,
+   "trigT": 1796160600000,
+   "dot": true
   }
  ]
 }
