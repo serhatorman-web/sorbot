@@ -219,8 +219,9 @@ export function formatSignal(sig, meta) {
     if (sig.fullConf) {
       lines.push(`🎯 <b>ÇEKİRDEK ONAY ${long ? 'AL' : 'SAT'} 4/4</b> · WaveTrend + RSI + StochRSI + MACD · ${TF_LABEL[sig.tf]} mum kapanışı`);
       const lt = sig.confLate || {};
-      const q = lt.qqe ? `✅ QQE MOD ${long ? 'mavi' : 'kırmızı'}` : '⏳ QQE MOD bekleniyor';
-      const dy = lt.dyna ? `✅ DynaRange ${long ? 'yeşil' : 'kırmızı'}` : '⏳ DynaRange bekleniyor';
+      // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
+      const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'kırmızı'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
+      const dy = `${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`;
       lines.push(`➕ Arkadan gelen onaylar: ${q} · ${dy}`);
     } else {
       lines.push(`🎯 <b>ÇOKLU ONAY ${long ? 'AL' : 'SAT'}</b> · ${n}/6 gösterge aynı anda döndü · ${TF_LABEL[sig.tf]} mum kapanışı`);
