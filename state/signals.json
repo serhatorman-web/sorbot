@@ -13916,6 +13916,53 @@
    "live": true,
    "trigT": 1796157900000,
    "dot": true
+  },
+  {
+   "id": "XMRUSDT|15m|-1|1796158094697",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 392.22,
+   "sl": 396.9714784754533,
+   "tps": [
+    387.46852152454676,
+    382.7170430490935,
+    377.9655645736402
+   ],
+   "stopPct": 1.2114319706933017,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796158094697,
+   "chatId": "-1005602567721",
+   "messageId": 789,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
+  },
+  {
+   "id": "TSLAUSDT|5m|1|1796158099544",
+   "symbol": "TSLAUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "pump",
+   "dir": 1,
+   "entry": 425.28,
+   "sl": 423.5709442890657,
+   "tps": [
+    426.9890557109342,
+    428.6981114218685,
+    430.4071671328027
+   ],
+   "stopPct": 0.4018659967396189,
+   "score": 94,
+   "reversal": false,
+   "sentAt": 1796158099544,
+   "chatId": "-1005780435640",
+   "messageId": 536,
+   "live": false,
+   "dot": false
   }
  ]
 }
