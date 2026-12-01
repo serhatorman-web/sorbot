@@ -19329,6 +19329,54 @@
    "messageId": 1213,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "NVDAUSDT|15m|1|1796166975169",
+   "symbol": "NVDAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 156.69,
+   "sl": 154.9561601201715,
+   "tps": [
+    158.4238398798285,
+    160.15767975965701,
+    161.89151963948552
+   ],
+   "stopPct": 1.1065415022199938,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796166975169,
+   "chatId": "-1005780435640",
+   "messageId": 770,
+   "live": true,
+   "trigT": 1796166900000,
+   "dot": true
+  },
+  {
+   "id": "COPPERUSDT|15m|1|1796166975787",
+   "symbol": "COPPERUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 5.592,
+   "sl": 5.5773386911417555,
+   "tps": [
+    5.606661308858244,
+    5.621322617716488,
+    5.635983926574732
+   ],
+   "stopPct": 0.2621836348040795,
+   "score": 25,
+   "reversal": false,
+   "sentAt": 1796166975787,
+   "chatId": "-1005977705189",
+   "messageId": 81,
+   "live": true,
+   "trigT": 1796166900000,
+   "dot": true
   }
  ]
 }
