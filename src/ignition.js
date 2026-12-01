@@ -20,7 +20,12 @@ export function ignitionAt(k, i, group, atr) {
   const base = k.o[i - 1];
   const mv = ((k.c[i] - base) / base) * 100;
   const dir = sgn(mv);
-  if (!dir || Math.abs(mv) < T.pct) return null;
+  // Hareket sembolün kendi oynaklığına göre ölçülür: son 10 dk hareketi ≥ atrMult × (hareketten önceki ATR).
+  // Böylece sakin coinlerde (ör. GRAM) küçük ama anormal hareket de, oynak coinlerde sadece gerçek patlama yakalanır.
+  const atrPrev = atr[i - 2];
+  if (!dir || !(atrPrev > 0)) return null;
+  const mvAtr = Math.abs(k.c[i] - base) / atrPrev;
+  if (mvAtr < T.atrMult || Math.abs(mv) < T.minPct) return null;
   let vs = 0;
   for (let j = i - 21; j <= i - 2; j++) vs += k.v[j];
   const avgV = vs / 20;
@@ -29,13 +34,13 @@ export function ignitionAt(k, i, group, atr) {
   const volX = vol2 / (2 * avgV);
   if (volX < T.vol) return null;
   const taker = vol2 > 0 ? (k.tbv[i] + k.tbv[i - 1]) / vol2 : 0.5;
-  if (dir === 1 ? taker < config.ignitionTaker : taker > 1 - config.ignitionTaker) return null;
+  if (dir === 1 ? taker < T.taker : taker > 1 - T.taker) return null;
   const rangeHi = Math.max(...k.h.slice(i - L - 1, i - 1));
   const rangeLo = Math.min(...k.l.slice(i - L - 1, i - 1));
   if (dir === 1 ? k.c[i] <= rangeHi : k.c[i] >= rangeLo) return null;
   // Taze olmalı: son ~70 dk içinde benzer büyüklükte hareket olmamış (geç kalınmış hareketleri ele)
   for (let j = i - 14; j < i - 1; j++) {
-    if ((Math.abs(k.c[j] - k.o[j - 1]) / k.o[j - 1]) * 100 >= T.pct * 0.8) return null;
+    if (atr[j - 2] > 0 && Math.abs(k.c[j] - k.o[j - 1]) / atr[j - 2] >= T.atrMult * 0.8) return null;
   }
 
   // Seviyeler: stop kırılan seviyenin (2 saatlik zirve/dip) biraz ötesinde; %minStop–%maxStop arası
@@ -48,7 +53,7 @@ export function ignitionAt(k, i, group, atr) {
   const sl = entry - dir * dist;
   const tps = config.tpR.map((R) => entry + dir * dist * R);
   return {
-    dir, mv, volX, taker, rangeHi, rangeLo, breakLevel,
+    dir, mv, mvAtr, volX, taker, rangeHi, rangeLo, breakLevel,
     entry, sl, tps, stopPct: (dist / entry) * 100, chaseLimit: entry + dir * dist * 0.3,
   };
 }

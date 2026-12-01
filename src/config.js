@@ -29,11 +29,12 @@ export const config = {
   pumpAlerts: bool('PUMP_ALERTS', true),
   pumpCooldownMin: num('PUMP_COOLDOWN_MIN', 60), // aynı sembol/yön için tekrar sinyal aralığı
   ignition: {
-    KRIPTO: { pct: num('IGN_PCT_KRIPTO', 1.2), vol: num('IGN_VOL_KRIPTO', 4), minStop: 0.8, maxStop: 4 },
-    NASDAQ: { pct: num('IGN_PCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 4), minStop: 0.5, maxStop: 3 },
-    EMTIA: { pct: num('IGN_PCT_EMTIA', 0.5), vol: num('IGN_VOL_EMTIA', 4), minStop: 0.3, maxStop: 2 },
+    // atrMult: son 10 dk hareketi kaç ATR(5dk) olmalı · minPct: komisyonu karşılayacak en küçük % · vol: hacim katı
+    // taker: piyasa emirlerinin en az bu kadarı hareket yönünde olmalı
+    KRIPTO: { atrMult: num('IGN_ATR_KRIPTO', 2.5), minPct: num('IGN_MINPCT_KRIPTO', 0.7), vol: num('IGN_VOL_KRIPTO', 3), taker: num('IGN_TAKER_KRIPTO', 0.7), minStop: 0.4, maxStop: 4 },
+    NASDAQ: { atrMult: num('IGN_ATR_NASDAQ', 2.5), minPct: num('IGN_MINPCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 3), taker: num('IGN_TAKER_NASDAQ', 0.6), minStop: 0.3, maxStop: 3 },
+    EMTIA: { atrMult: num('IGN_ATR_EMTIA', 2.5), minPct: num('IGN_MINPCT_EMTIA', 0.4), vol: num('IGN_VOL_EMTIA', 4), taker: num('IGN_TAKER_EMTIA', 0.6), minStop: 0.2, maxStop: 2 },
   },
-  ignitionTaker: num('IGN_TAKER', 0.6),
   ignitionRangeBars: 24, // 24 × 5dk = 2 saatlik zirve/dip
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez

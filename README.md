@@ -35,19 +35,21 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
 `src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /
 "💣 DUMP BAŞLIYOR · SHORT" sinyali hemen giriş planıyla gönderilir:
-- Son ≤10 dk'da fiyat hareketi ≥ eşik ve hacim önceki 20 mum ortalamasının ≥ N katı
-- Piyasa emirlerinin ≥ %60'ı hareket yönünde (taker)
+- Son ≤10 dk'da fiyat hareketi, sembolün kendi oynaklığının (5dk ATR) ≥ 2.5 katı ve en az grup yüzdesi kadar
+  (sakin coinlerde küçük ama anormal hareket de yakalanır, ör. GRAM 11:30 +%0.72)
+- Hacim önceki 20 mum ortalamasının ≥ N katı, piyasa emirlerinin ≥ taker oranı hareket yönünde
 - Son 2 saatin zirvesi (pump) / dibi (dump) kırılmış
 - Hareket taze: son ~70 dk'da benzer büyüklükte hareket olmamış
 
-| Grup | Hareket | Hacim | Stop aralığı |
-|---|---|---|---|
-| Kripto | ≥ %1.2 | ≥ 4x | %0.8–4 |
-| Nasdaq | ≥ %0.5 | ≥ 4x | %0.5–3 |
-| Emtia | ≥ %0.5 | ≥ 4x | %0.3–2 |
+| Grup | Hareket | En az % | Hacim | Taker | Stop aralığı |
+|---|---|---|---|---|---|
+| Kripto | ≥ 2.5 ATR | %0.7 | ≥ 3x | %70 | %0.4–4 |
+| Nasdaq | ≥ 2.5 ATR | %0.5 | ≥ 3x | %60 | %0.3–3 |
+| Emtia | ≥ 2.5 ATR | %0.4 | ≥ 4x | %60 | %0.2–2 |
 
 Stop kırılan seviyenin hemen ötesinde, TP'ler 1R/2R/3R. Aynı sembol/yön için 60 dk tekrar gelmez.
-Eşikler `IGN_PCT_KRIPTO`, `IGN_VOL_KRIPTO` (NASDAQ/EMTIA için de aynı) ile değişir, kapatmak için `PUMP_ALERTS=false`.
+Eşikler `IGN_ATR_KRIPTO`, `IGN_MINPCT_KRIPTO`, `IGN_VOL_KRIPTO`, `IGN_TAKER_KRIPTO` (NASDAQ/EMTIA için de aynı) ile değişir,
+kapatmak için `PUMP_ALERTS=false`.
 Geriye dönük test: `node tools/erken-pump-test.mjs` (son ~5 günün 5dk verisi).
 
 ## Zamanlama

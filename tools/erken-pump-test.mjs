@@ -10,10 +10,10 @@ let g = 'KRIPTO'; const syms = [];
 for (const line of txt.split(/\r?\n/)) { const l = line.replace(/#.*/, '').trim(); const m = l.match(/^\[(.+)\]$/); if (m) { g = m[1]; continue; } for (const s of l.split(/\s+/).filter(Boolean)) syms.push([s, g]); }
 
 const HOLD = 36; // 3 saat
-const sets = { // grup → [pct, vol] varyasyonları
-  KRIPTO: [[1, 4], [1.2, 4], [1.5, 4]],
-  NASDAQ: [[0.5, 3], [0.5, 4], [0.7, 4]],
-  EMTIA: [[0.4, 3], [0.5, 4]],
+const sets = { // grup → [atrMult, vol] (diğer eşikler config.js)
+  KRIPTO: [[2.5, 3]],
+  NASDAQ: [[2.5, 3]],
+  EMTIA: [[2.5, 4]],
 };
 const data = [];
 await B.pool(syms, 4, async ([s, grp]) => {
@@ -22,7 +22,7 @@ await B.pool(syms, 4, async ([s, grp]) => {
 const days = 1500 * 5 / 1440;
 for (const [grp, list] of Object.entries(sets)) {
   for (const [pct, vol] of list) {
-    config.ignition[grp].pct = pct; config.ignition[grp].vol = vol;
+    config.ignition[grp].atrMult = pct; config.ignition[grp].vol = vol;
     let n = 0, win = 0, R = 0, mfe = 0;
     for (const { grp: gg, k, atr } of data) {
       if (gg !== grp) continue;
@@ -44,6 +44,6 @@ for (const [grp, list] of Object.entries(sets)) {
         if (hit) win++; R += r; mfe += best;
       }
     }
-    console.log(`${grp.padEnd(6)} %${String(pct).padEnd(4)} ${String(vol).padStart(2)}x → ${(n / days).toFixed(1).padStart(5)}/gün · TP1 %${n ? (win / n * 100).toFixed(0) : '-'} · ort R ${n ? (R / n).toFixed(2) : '-'} · ort. en iyi ${n ? (mfe / n).toFixed(1) : '-'}R`);
+    console.log(`${grp.padEnd(6)} ${String(pct).padEnd(4)}ATR ${String(vol).padStart(2)}x → ${(n / days).toFixed(1).padStart(5)}/gün · TP1 %${n ? (win / n * 100).toFixed(0) : '-'} · ort R ${n ? (R / n).toFixed(2) : '-'} · ort. en iyi ${n ? (mfe / n).toFixed(1) : '-'}R`);
   }
 }
