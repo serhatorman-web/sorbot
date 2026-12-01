@@ -12,7 +12,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 - İşlemin **trend yönünde** olup olmadığı ve **üst trend** uyumu (15dk → 1sa+4sa, 1sa → 4sa+1gün)
 - **İndikatör AL/SAT tablosu**: RSI, StochRSI, MACD, EMA50/200, MA50/200, Supertrend, OBV, CCI,
   CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, WaveTrend [WT], QQE MOD, DynaRange,
-  Fiyat/MA (fiyatın EMA 12/26/50/100/200 ve SMA 20/50/100/200 üstünde mi), BTC trendi
+  Fiyat/MA (fiyatın MA50, EMA50, EMA200, MA200 üstünde mi), BTC trendi
 - Sinyali tetikleyen olay ve TradingView grafik linki
 
 ## Sinyal nasıl üretilir?

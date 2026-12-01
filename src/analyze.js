@@ -31,8 +31,8 @@ export function compute(k) {
     wt: I.waveTrend(h, l, c),
     qqe: I.qqeMod(c),
     dyna: I.dynaRange(k.o, h, l, c),
-    // Kullanıcının MultiSmaEmaBb_RRB göstergesindeki ortalamalar (varsayılan): EMA 12/26/50/100/200 + SMA 20/50/100/200
-    mas: [...[12, 26, 50, 100, 200].map((n) => I.ema(c, n)), ...[20, 50, 100, 200].map((n) => I.sma(c, n))],
+    // Kullanıcının MultiSmaEmaBb_RRB ayarı: MA50 (sarı), EMA50 (mavi), EMA200 (beyaz), MA200 (kırmızı)
+    mas: [I.sma(c, 50), I.ema(c, 50), I.ema(c, 200), I.sma(c, 200)],
     rsiMa: I.sma(I.rsi(c, 14), 14), // RSI'nin hareketli ortalaması (TradingView RSI göstergesindeki mor çizgi)
   };
 }
