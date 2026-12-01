@@ -3170,6 +3170,69 @@
    "sentAt": 1796135178901,
    "chatId": "-1005977705189",
    "messageId": 37
+  },
+  {
+   "id": "PROMUSDT|15m|1|1796135238750",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 4.4,
+   "sl": 4.286238828089614,
+   "tps": [
+    4.513761171910387,
+    4.6275223438207735,
+    4.741283515731161
+   ],
+   "stopPct": 2.585481179781517,
+   "score": 36,
+   "reversal": true,
+   "sentAt": 1796135238750,
+   "chatId": "-1005602567721",
+   "messageId": 167
+  },
+  {
+   "id": "MRVLUSDT|1h|-1|1796135239249",
+   "symbol": "MRVLUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 149.37,
+   "sl": 153.1893547913513,
+   "tps": [
+    145.55064520864872,
+    141.73129041729743,
+    137.91193562594614
+   ],
+   "stopPct": 2.55697582603688,
+   "score": 30,
+   "reversal": false,
+   "sentAt": 1796135239249,
+   "chatId": "-1005780435640",
+   "messageId": 181
+  },
+  {
+   "id": "CRMLUSDT|5m|-1|1796135246253",
+   "symbol": "CRMLUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 3.077,
+   "sl": 3.116821350913253,
+   "tps": [
+    3.037178649086747,
+    2.997357298173494,
+    2.957535947260241
+   ],
+   "stopPct": 1.2941615506419566,
+   "score": 20,
+   "reversal": false,
+   "sentAt": 1796135246253,
+   "chatId": "-1005780435640",
+   "messageId": 182
   }
  ]
 }
