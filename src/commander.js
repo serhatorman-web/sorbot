@@ -22,6 +22,7 @@ const dec = (p) => (p >= 1000 ? 2 : p >= 1 ? 4 : 6);
 const repo = process.env.GITHUB_REPOSITORY;
 const gh = async (pathname, opts = {}) => {
   const res = await fetch(`https://api.github.com/repos/${repo}${pathname}`, {
+    signal: AbortSignal.timeout(20000),
     ...opts,
     headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'sorbot-komutan', ...(opts.headers || {}) },
   });
@@ -39,7 +40,19 @@ async function healthCheck(track) {
       const runs = (await gh('/actions/workflows/sorbot.yml/runs?per_page=10')).workflow_runs || [];
       const active = runs.find((r) => r.status === 'in_progress');
       const queued = runs.find((r) => r.status === 'queued' || r.status === 'waiting' || r.status === 'pending');
-      if (active) {
+      // Takılma kontrolü: iş "çalışıyor" görünse de 15 dk'da bir yazılan tam tarama kaydı 30 dk'dır gelmiyorsa
+      // iş takılmıştır (ör. 01.12 21:18–22:15 hiç sinyal gitmedi) → iptal et ve yeniden başlat
+      const hb = loadJson('health.json', null);
+      const hbT = Date.parse(hb?.lastScan || hb?.lastScanHour || 0);
+      const stuck = active && now - Date.parse(active.run_started_at) > 30 * 60e3 && now - hbT > 30 * 60e3;
+      if (stuck) {
+        info.scanner = `❌ Tarama işi #${active.run_number} takıldı (son tam tarama ${fmtTime(hbT)})`;
+        issues.push(`Tarama işi #${active.run_number} takılmıştı (son tam tarama ${fmtTime(hbT)}) → komutan iptal edip yeniden başlattı`);
+        if (!config.dryRun) {
+          await gh(`/actions/runs/${active.id}/cancel`, { method: 'POST' }).catch((e) => console.log(`iptal edilemedi: ${e.message}`));
+          await gh('/actions/workflows/sorbot.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { otomatik: 'true' } }) });
+        }
+      } else if (active) {
         const ageH = (now - Date.parse(active.run_started_at)) / 3600e3;
         info.scanner = `✅ Tarama işi çalışıyor (#${active.run_number}, ${ageH.toFixed(1)} saattir)`;
         if (ageH > 6.2) issues.push(`Tarama işi #${active.run_number} 6 saati aştı, takılmış olabilir`);

@@ -53,7 +53,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] || [ "$OTOMATIK" = "true" ]; then export GITHUB_EVENT_NAME=loop; fi
           end=$(( $(date +%s) + 350*60 ))
           git pull -q --rebase || true
-          node src/commander.js || true
+          timeout 600 node src/commander.js || true
           save_track
           export GITHUB_EVENT_NAME=loop
           while :; do
@@ -63,9 +63,9 @@ jobs:
             [ "$next" -ge "$end" ] && break
             sleep $(( next - now ))
             echo "===== $(date -u +%H:%M:%S) UTC komutan ====="
-            git pull -q --rebase || true   # tarayıcının yazdığı yeni sinyalleri al
-            node src/commander.js || true
+            timeout 60 git pull -q --rebase || true   # tarayıcının yazdığı yeni sinyalleri al
+            timeout 600 node src/commander.js || true
             save_track
           done
           # Süre doldu: devamını sıraya koy (bu iş biter bitmez başlar)
-          node src/watchdog.js komutan.yml --sessiz || true
+          timeout 60 node src/watchdog.js komutan.yml --sessiz || true

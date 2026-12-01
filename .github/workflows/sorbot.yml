@@ -80,7 +80,8 @@ jobs:
           end=$(( $(date +%s) + 350*60 ))   # GitHub iş sınırı 6 sa
           # İlk tarama hemen (elle başlatıldıysa özet mesajı bunda gider; bekçi başlattıysa gitmez)
           if [ "$OTOMATIK" = "true" ]; then export GITHUB_EVENT_NAME=loop; fi
-          node src/index.js || true
+          # Her adımın süre sınırı var (timeout): takılan bir istek döngüyü kilitlemesin (01.12 21:18 kilitlenmesi)
+          timeout 600 node src/index.js || true
           save_state
           export GITHUB_EVENT_NAME=loop
           # Her dakika: erken pump/dump (5dk) hızlı tarama. Her 15dk kapanışında ayrıca tam sinyal taraması.
@@ -91,12 +92,12 @@ jobs:
             sleep $(( next - now ))
             if [ $(( (next / 60) % 15 )) -eq 0 ]; then
               echo "===== $(date -u +%H:%M:%S) UTC tam tarama ====="
-              git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
-              node src/index.js || true
-              node src/watchdog.js komutan.yml || true   # komutan durmuşsa başlat
+              timeout 60 git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
+              timeout 600 node src/index.js || true
+              timeout 60 node src/watchdog.js komutan.yml || true   # komutan durmuşsa başlat
             fi
-            node src/fast.js || true
-            save_state
+            timeout 300 node src/fast.js || true
+            timeout 120 bash -c "$(declare -f save_state); save_state" || true
           done
           # Süre doldu: devamını sıraya koy (GitHub zamanlayıcısı gecikse bile kesinti olmaz)
-          node src/watchdog.js sorbot.yml --sessiz || true
+          timeout 60 node src/watchdog.js sorbot.yml --sessiz || true

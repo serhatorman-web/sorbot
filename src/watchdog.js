@@ -13,6 +13,7 @@ const NAMES = { 'komutan.yml': 'Komutan', 'sorbot.yml': 'Tarama işi' };
 
 async function gh(path, opts = {}) {
   const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+    signal: AbortSignal.timeout(20000),
     ...opts,
     headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'sorbot-bekci' },
   });
