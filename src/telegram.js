@@ -1,6 +1,8 @@
 import { config, TF_LABEL, TREND_TFS, GROUP_LABEL, SYMBOL_NAMES } from './config.js';
 import { IND_GROUP, CORE } from './analyze.js';
 
+// Bölüm başlıklarının altındaki yatay çizgi (Telegram HTML'de <hr> yok, karakterle çizilir)
+const HR = '━━━━━━━━━━━━━━━━━━';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function decimals(tick, price) {
@@ -27,7 +29,7 @@ const bar = (buyShare) => { const g = Math.round(buyShare * 10); return '🟩'.r
 function volumeSection(sig, meta, ex) {
   const L = [];
   let bias = 0;
-  L.push('📊 <b>Hacim ve Para Akışı</b>');
+  L.push('📊 <b>Hacim ve Para Akışı</b>', HR);
   L.push(`💵 24s hacim: <b>${money(meta.quoteVolume)}</b> · ${meta.changePct >= 0 ? '📈' : '📉'} 24s: <b>${signed(meta.changePct)}</b>`);
 
   // Mum hacmi
@@ -95,7 +97,7 @@ const TF_LONG = { '15m': '15 dakika', '1h': '1 saat', '4h': '4 saat', '1d': '1 g
 
 // Trend: her zaman dilimi tek satır + işleme göre yorum + özet
 function trendSection(sig) {
-  const L = ['📈 <b>Trend Durumu</b>'];
+  const L = ['📈 <b>Trend Durumu</b>', HR];
   const dirWord = sig.dir === 1 ? 'yükseliş' : 'düşüş';
   for (const t of TREND_TFS) {
     const tr = sig.trends[t];
@@ -151,7 +153,7 @@ const hhmm = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone
 
 // Sinyali gerçekte ne tetikledi: çekirdek göstergelerin tam olarak ne yaptığı ve hangi mumda + sinyal mumu + o mumdaki ek olaylar
 function triggerSection(sig) {
-  const L = ['⚡ <b>Sinyali Ne Tetikledi?</b>'];
+  const L = ['⚡ <b>Sinyali Ne Tetikledi?</b>', HR];
   const up = sig.dir === 1;
   const tf = sig.confTf || TF_LABEL[sig.tf];
   const pumpLabel = sig.trigger.find((t) => /^(Pump|Dump) başlangıcı/.test(t));
@@ -191,12 +193,12 @@ function indicatorSection(sig) {
   const groups = [['mom', '🔁 Momentum ve Güç'], ['trend', '📐 Trend Göstergeleri'], ['flow', '💰 Para ve Hacim Akışı'], ['bench', '🌍 Piyasa Yönü']];
   const total = sig.votes.length;
   const neutral = total - sig.agree - sig.oppose;
-  L.push(`🔬 <b>İndikatörler (${sig.confTf || TF_LABEL[sig.tf]})</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`);
+  L.push(`🔬 <b>İndikatörler (${sig.confTf || TF_LABEL[sig.tf]})</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`, HR);
   for (const [g, title] of groups) {
     const vs = sig.votes.filter((v) => (IND_GROUP[v.name] || 'bench') === g);
     if (!vs.length) continue;
     const ok = vs.filter((v) => v.vote === sig.dir).length;
-    L.push('');
+    if (L.at(-1) !== HR) L.push(''); // çizginin hemen altına boş satır koyma
     L.push(`<b>${title}</b> (${ok}/${vs.length} lehte)`);
     for (const v of vs) {
       const num = NUMERIC.has(v.name) && v.text !== '-' ? v.text.split(' ').pop() : '';
@@ -290,7 +292,7 @@ const NUMS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
 function ignitionPlan(sig, f, pct, long) {
   const g = sig.pump.ign;
   const L = [];
-  L.push(`🧾 <b>Hemen Giriş Planı (${long ? 'LONG' : 'SHORT'})</b>`);
+  L.push(`🧾 <b>Hemen Giriş Planı (${long ? 'LONG' : 'SHORT'})</b>`, HR);
   L.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şimdi (piyasa emri)`);
   L.push(`🏃 En fazla <code>${f(g.chaseLimit)}</code> seviyesine kadar gir; fiyat bunu geçtiyse geç kaldın, girme`);
   L.push(`📍 Kırılan seviye: <code>${f(g.breakLevel)}</code> (2 saatlik ${long ? 'zirve' : 'dip'})`);
@@ -305,7 +307,7 @@ function ignitionPlan(sig, f, pct, long) {
 
 function standardPlan(sig, f, pct, long) {
   const lines = [];
-  lines.push('🧾 <b>İşlem Planı</b>');
+  lines.push('🧾 <b>İşlem Planı</b>', HR);
   lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şu anki fiyat`);
   const tpNote = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
   const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
