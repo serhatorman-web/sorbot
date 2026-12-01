@@ -205,7 +205,8 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin, statu
   // QQE MOD ve DynaRange genelde bunlardan sonra gelir; çekirdek tamamsa onları beklemeden sinyal verilir.
   const core = CORE.every((n) => fresh.includes(n));
   // Geç gelen onaylar: renk olarak (QQE MOD mavi/pembe çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
-  const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0 };
+  // qqeBar: 1 mavi, -1 pembe, 0 gri/boşluk (nötr) · dynaSide: 1 yeşil, -1 kırmızı, 0 nötr
+  const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0, qqeBar: qqe.bar[i] || 0, dynaSide: sgn(dyna[i]) || 0 };
   if (statusOnly) return { names: fresh, aligned, core, late, alignedNames: checks.filter(([, , a]) => a).map(([n]) => n) };
   const k = ind.k;
   // Mum rengi şartı da varsayılan kapalı (kullanıcı: "sinyal onay olunca zamanında gelsin"); CONFLUENCE_CANDLE=true ile açılır

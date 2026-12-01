@@ -222,6 +222,18 @@ function indicatorSection(sig) {
   return L;
 }
 
+// Arkadan gelen onaylar: şu anki renk + beklenen renk
+// ör. "QQE MOD şu anda pembe · mavi bekleniyor", "QQE MOD şu anda gri (nötr) · mavi bekleniyor", "DynaRange yeşil oldu"
+const QQE_COLOR = { 1: 'mavi', '-1': 'pembe', 0: 'gri (nötr)' };
+const DYNA_COLOR = { 1: 'yeşil', '-1': 'kırmızı', 0: 'nötr' };
+export function lateText(lt, long) {
+  const want = long ? 1 : -1;
+  const one = (name, ok, cur, colors) => (ok
+    ? `${name} ${colors[want]} oldu`
+    : `${name} şu anda ${colors[cur] ?? '?'} · ${colors[want]} bekleniyor`);
+  return { q: one('QQE MOD', lt.qqe, lt.qqeBar, QQE_COLOR), dy: one('DynaRange', lt.dyna, lt.dynaSide, DYNA_COLOR) };
+}
+
 export function formatSignal(sig, meta) {
   const d = decimals(meta.tickSize, sig.entry);
   const f = (x) => x.toFixed(d);
@@ -254,11 +266,10 @@ export function formatSignal(sig, meta) {
     lines.push(ms.core.length === 4
       ? `🎯 <b>SİNYAL ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
       : `🎯 <b>Sinyal onay ${ms.core.length}/4</b> · ${onayTf} · ✅ ${esc(ms.core.join(', ') || '-')} · ⏳ ${esc(missing.join(', '))} bekleniyor`);
+    // Kullanıcı grafikte kendisi kontrol eder: şu anki renk ve beklenen renk açıkça yazılır
     const lt = ms.late || {};
-    // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
-    const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
-    const dy = `${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`;
-    lines.push(`➕ Arkadan gelen onaylar (${onayTf}): ${q} · ${dy}`);
+    const { q, dy } = lateText(lt, long);
+    lines.push(`➕ Arkadan gelen onaylar (${onayTf}):`, `${lt.qqe ? '✅' : '⏳'} ${q}`, `${lt.dyna ? '✅' : '⏳'} ${dy}`);
   }
   if (sig.reversal) {
     const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
@@ -363,7 +374,7 @@ export function claudePrompt(sig) {
   const ev = sig.events || [];
   if (ev.length) L.push(`Sinyal onay ${ev.length}/4: ${ev.map((e) => `${e.text} [${hhmm(e.t)}]`).join('; ')}`);
   const lt = sig.mstat?.late;
-  if (lt) L.push(`Arkadan gelen: QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'} · DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`);
+  if (lt) { const { q, dy } = lateText(lt, long); L.push(`Arkadan gelen: ${q} · ${dy}`); }
   const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');
   if (sig.trends) L.push(`Trend: ${TREND_TFS.map((t) => `${TF_LABEL[t]} ${tr(sig.trends[t])}`).join(', ')}${sig.reversal ? ' (trend dönüşü denemesi)' : ''}`);
   const v = (n) => sig.votes?.find((x) => x.name === n);
