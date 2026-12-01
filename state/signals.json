@@ -10295,6 +10295,52 @@
    "messageId": 670,
    "live": true,
    "trigT": 1796151600000
+  },
+  {
+   "id": "AMDUSDT|15m|1|1796153834530",
+   "symbol": "AMDUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 465.23,
+   "sl": 457.0791556180462,
+   "tps": [
+    473.38084438195386,
+    481.5316887639077,
+    489.68253314586156
+   ],
+   "stopPct": 1.7520031773432163,
+   "score": 85,
+   "reversal": false,
+   "sentAt": 1796153834530,
+   "chatId": "-1005780435640",
+   "messageId": 463,
+   "live": true,
+   "trigT": 1796153400000
+  },
+  {
+   "id": "TAOUSDT|15m|-1|1796153835158",
+   "symbol": "TAOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 186.14,
+   "sl": 188.3390433690995,
+   "tps": [
+    183.94095663090047,
+    181.74191326180096,
+    179.54286989270145
+   ],
+   "stopPct": 1.18139216132992,
+   "score": 26,
+   "reversal": false,
+   "sentAt": 1796153835158,
+   "chatId": "-1005602567721",
+   "messageId": 672,
+   "live": true,
+   "trigT": 1796153400000
   }
  ]
 }
