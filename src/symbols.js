@@ -46,6 +46,8 @@ export function recordSignal(sig, chatId, messageId) {
     symbol: sig.symbol, group: sig.group, tf: sig.pump ? '5m' : sig.tf, kind, dir: sig.dir,
     entry: sig.entry, sl: sig.sl, tps: sig.tps, stopPct: sig.stopPct, score: sig.score,
     reversal: !!sig.reversal, sentAt: Date.now(), chatId, messageId,
+    // Mum içi erken uyarı mı, tetik mumu hangisi (kapanış kontrolü için, closecheck.js)
+    live: !!sig.live, trigT: sig.pump ? undefined : sig.triggerBarTime,
   });
   saveJson('signals.json', db);
 }

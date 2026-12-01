@@ -3,6 +3,7 @@ import * as B from './binance.js';
 import { compute, evaluate, finalize } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
+import { closeCheck } from './closecheck.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -144,6 +145,11 @@ export async function main() {
     );
   }
   if (sendErrors) process.exitCode = 1;
+
+  // Erken uyarı olarak giden sinyallerin mumu kapandıysa: onay korundu mu, bozuldu mu → sinyalin altına cevap
+  if (!LIVE) {
+    try { const n = await closeCheck(); if (n) console.log(`Kapanış kontrolü: ${n} sinyal`); } catch (e) { console.log(`kapanış kontrolü hatası: ${e.message}`); }
+  }
 
   console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
   for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}${s.supertrend ? ' [ST]' : ''}${s.confluence ? ' [ONAY]' : ''} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
