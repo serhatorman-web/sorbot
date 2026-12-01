@@ -147,7 +147,8 @@ export async function main() {
   if (sendErrors) process.exitCode = 1;
 
   // Erken uyarı olarak giden sinyallerin mumu kapandıysa: onay korundu mu, bozuldu mu → sinyalin altına cevap
-  if (!LIVE) {
+  // Kullanıcı (01.12 22:45): kapanış uyarıları gelmesin → varsayılan kapalı, CLOSE_CHECK=true ile açılır
+  if (!LIVE && process.env.CLOSE_CHECK === 'true') {
     try { const n = await closeCheck(); if (n) console.log(`Kapanış kontrolü: ${n} sinyal`); } catch (e) { console.log(`kapanış kontrolü hatası: ${e.message}`); }
   }
 
