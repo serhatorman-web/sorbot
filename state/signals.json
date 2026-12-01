@@ -16022,6 +16022,78 @@
    "live": true,
    "trigT": 1796158800000,
    "dot": true
+  },
+  {
+   "id": "CRMLUSDT|15m|1|1796159714640",
+   "symbol": "CRMLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.401,
+   "sl": 3.231932387038911,
+   "tps": [
+    3.5700676129610884,
+    3.739135225922177,
+    3.9082028388832653
+   ],
+   "stopPct": 4.971114759220482,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796159714640,
+   "chatId": "-1005780435640",
+   "messageId": 609,
+   "live": false,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "QCOMUSDT|15m|-1|1796159717921",
+   "symbol": "QCOMUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 170.13,
+   "sl": 171.7574372064017,
+   "tps": [
+    168.5025627935983,
+    166.87512558719658,
+    165.24768838079487
+   ],
+   "stopPct": 0.9565844979731434,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796159717921,
+   "chatId": "-1005780435640",
+   "messageId": 610,
+   "live": false,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "MONUSDT|15m|1|1796159718537",
+   "symbol": "MONUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.00908,
+   "sl": 0.008905872363965547,
+   "tps": [
+    0.009254127636034452,
+    0.009428255272068904,
+    0.009602382908103356
+   ],
+   "stopPct": 1.9177052426701782,
+   "score": 22,
+   "reversal": true,
+   "sentAt": 1796159718537,
+   "chatId": "-1005602567721",
+   "messageId": 845,
+   "live": false,
+   "trigT": 1796158800000,
+   "dot": true
   }
  ]
 }
