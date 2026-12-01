@@ -58,10 +58,10 @@ export const GROUP_BENCHMARK = { KRIPTO: { symbol: 'BTCUSDT', name: 'BTC' }, NAS
 export const INVERSE_SYMBOLS = new Set(['SQQQUSDT', 'SOXSUSDT', 'UVXYUSDT']);
 // Sinyal başlığında sembolün yanında gösterilen Türkçe ad
 export const SYMBOL_NAMES = {
-  XAUUSDT: 'SPOT ALTIN',
-  XAGUSDT: 'SPOT GÜMÜŞ',
-  XPTUSDT: 'SPOT PLATİN',
-  XPDUSDT: 'SPOT PALADYUM',
+  XAUUSDT: 'ALTIN',
+  XAGUSDT: 'GÜMÜŞ',
+  XPTUSDT: 'PLATİN',
+  XPDUSDT: 'PALADYUM',
   BZUSDT: 'BRENT PETROL',
   CLUSDT: 'WTI HAM PETROL (BATI TEKSAS)', // WTI = West Texas Intermediate
   NATGASUSDT: 'DOĞALGAZ',
