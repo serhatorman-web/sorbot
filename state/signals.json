@@ -15615,6 +15615,77 @@
    "live": true,
    "trigT": 1796158800000,
    "dot": true
+  },
+  {
+   "id": "SOLUSDT|1h|-1|1796159294490",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 73.27,
+   "sl": 74.36312838534775,
+   "tps": [
+    72.17687161465224,
+    71.08374322930449,
+    69.99061484395673
+   ],
+   "stopPct": 1.4919180910983403,
+   "score": 37,
+   "reversal": false,
+   "sentAt": 1796159294490,
+   "chatId": "-1005602567721",
+   "messageId": 831,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "FETUSDT|15m|-1|1796159297857",
+   "symbol": "FETUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1234,
+   "sl": 0.12517551973360613,
+   "tps": [
+    0.12162448026639386,
+    0.11984896053278772,
+    0.11807344079918158
+   ],
+   "stopPct": 1.4388328473307435,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796159297857,
+   "chatId": "-1005602567721",
+   "messageId": 832,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "1000PEPEUSDT|5m|-1|1796159304039",
+   "symbol": "1000PEPEUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.0035046,
+   "sl": 0.0035207203649175066,
+   "tps": [
+    0.0034884796350824936,
+    0.003472359270164987,
+    0.0034562389052474806
+   ],
+   "stopPct": 0.45997731317429885,
+   "score": 53,
+   "reversal": false,
+   "sentAt": 1796159304039,
+   "chatId": "-1005602567721",
+   "messageId": 835,
+   "live": false,
+   "dot": false
   }
  ]
 }
