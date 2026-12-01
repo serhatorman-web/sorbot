@@ -334,10 +334,12 @@ export function channelFor(sig) {
   return config.channels[key] || config.telegramChatId;
 }
 
-export async function send(text, chatId = config.telegramChatId) {
+// Mesajı gönderir, Telegram mesaj numarasını döner (komutan takip mesajlarını bu mesajın altına cevap olarak yazar).
+// replyTo: cevap verilecek mesaj numarası (opsiyonel)
+export async function send(text, chatId = config.telegramChatId, replyTo = null) {
   if (config.dryRun || !config.telegramToken || !chatId) {
-    console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
-    return;
+    console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId}${replyTo ? ` (cevap: ${replyTo})` : ''} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
+    return null;
   }
   // Telegram hız sınırı: aynı kanala ~saniyede 1 / dakikada ~20 mesaj. Sınır olmadığı için çok sinyal birden gidebilir:
   // aynı kanala mesajlar arası en az 3 sn bekle, 429 gelirse Telegram'ın söylediği süre kadar bekleyip tekrar dene.
@@ -347,10 +349,13 @@ export async function send(text, chatId = config.telegramChatId) {
     const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      body: JSON.stringify({
+        chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true,
+        ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+      }),
     });
     lastSent.set(chatId, Date.now());
-    if (res.ok) return;
+    if (res.ok) { try { return (await res.json()).result.message_id; } catch { return null; } }
     const body = await res.text();
     if (res.status === 429) {
       let after = 5;

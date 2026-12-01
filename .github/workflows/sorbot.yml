@@ -62,7 +62,7 @@ jobs:
           git config user.name "sorbot"
           git config user.email "sorbot@users.noreply.github.com"
           save_state() {
-            git add state/sent.json
+            git add state/sent.json state/signals.json state/health.json 2>/dev/null || git add state/
             # Sadece yeni kayıt varsa gönder (her dakika boş push yapma)
             git diff --cached --quiet && return 0
             git commit -q -m "state: sinyal kaydı [skip ci]"

@@ -25,6 +25,31 @@ export function loadSymbols() {
   return out;
 }
 
+// Genel JSON dosyası okuma/yazma (state/ altında)
+export function loadJson(name, def) {
+  try { return JSON.parse(fs.readFileSync(path.join(root, 'state', name), 'utf8')); } catch { return def; }
+}
+export function saveJson(name, data) {
+  fs.mkdirSync(path.join(root, 'state'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'state', name), JSON.stringify(data, null, 1) + '\n');
+}
+
+// Gönderilen her sinyali kaydet (komutan TP/SL takibi ve günlük rapor için). Son 10 gün tutulur.
+export function recordSignal(sig, chatId, messageId) {
+  if (config.dryRun) return;
+  const db = loadJson('signals.json', { signals: [] });
+  const cutoff = Date.now() - 10 * 86400e3;
+  db.signals = db.signals.filter((x) => x.sentAt > cutoff);
+  const kind = sig.pump ? sig.pump.kind : 'signal';
+  db.signals.push({
+    id: `${sig.symbol}|${sig.pump ? '5m' : sig.tf}|${sig.dir}|${Date.now()}`,
+    symbol: sig.symbol, group: sig.group, tf: sig.pump ? '5m' : sig.tf, kind, dir: sig.dir,
+    entry: sig.entry, sl: sig.sl, tps: sig.tps, stopPct: sig.stopPct, score: sig.score,
+    reversal: !!sig.reversal, sentAt: Date.now(), chatId, messageId,
+  });
+  saveJson('signals.json', db);
+}
+
 export function loadState() {
   try { return JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { return { sent: {}, alerts: {} }; }
 }

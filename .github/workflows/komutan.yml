@@ -1,0 +1,43 @@
+name: SORBOT Komutan
+
+# Sistemin başında duran kontrol: sağlık kontrolü + kendini onarma, sinyal TP/SL takibi, günlük rapor.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *' # her 15 dk (tarama kapanışlarıyla çakışmasın diye kaydırıldı)
+  workflow_dispatch: {} # elle çalıştırınca hemen durum raporu gönderir
+
+permissions:
+  contents: write # takip kaydını (state/tracking.json) repoya yazar
+  actions: write # tarama işi durmuşsa yeniden başlatır
+
+concurrency:
+  group: komutan
+  cancel-in-progress: false
+
+jobs:
+  komutan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Komutan kontrolü
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HTTPS_PROXY: ${{ secrets.BINANCE_PROXY }}
+          NODE_USE_ENV_PROXY: ${{ secrets.BINANCE_PROXY != '' && '1' || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node src/commander.js
+      - name: Takip kaydını kaydet
+        if: always()
+        run: |
+          git config user.name "sorbot-komutan"
+          git config user.email "sorbot@users.noreply.github.com"
+          git add state/tracking.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "komutan: takip kaydı [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          echo "⚠️ takip kaydı gönderilemedi"

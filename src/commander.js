@@ -1,0 +1,258 @@
+// 🛡️ KOMUTAN: sistemin başında durur.
+//  1) Sağlık: tarama işi çalışıyor mu, takıldı mı, hata veriyor mu, Binance ve Telegram ayakta mı → sorun varsa uyarır,
+//     tarama işi hiç çalışmıyorsa kendisi yeniden başlatır.
+//  2) Sinyal takibi: gönderilen her sinyalin TP1/TP2/TP3/stop durumunu izler, olunca sinyalin altına cevap yazar.
+//  3) Günlük rapor: her gece 00:00'da (TR) son 24 saatin sonuçlarını ve sistem durumunu ana sohbete gönderir.
+// Kullanım: node src/commander.js [--dry] [--rapor]   (GitHub'da her 15 dk "komutan.yml" ile çalışır)
+import { config, TF_MS, TF_LABEL, GROUP_LABEL } from './config.js';
+import * as B from './binance.js';
+import { send, chatTitle } from './telegram.js';
+import { loadJson, saveJson } from './symbols.js';
+
+const TF5 = { ...TF_MS, '5m': 5 * 60e3 };
+const TFL = { ...TF_LABEL, '5m': '5dk' };
+// Sinyalin takip süresi (bu kadar mumda sonuç çıkmazsa "süre doldu")
+const MAX_BARS = { '5m': 144, '15m': 96, '1h': 72, '4h': 42 };
+const now = Date.now();
+const fmtTime = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(t));
+const pctOf = (s, price) => (((price - s.entry) / s.entry) * 100 * s.dir);
+const sign = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}%`;
+const dec = (p) => (p >= 1000 ? 2 : p >= 1 ? 4 : 6);
+
+const repo = process.env.GITHUB_REPOSITORY;
+const gh = async (pathname, opts = {}) => {
+  const res = await fetch(`https://api.github.com/repos/${repo}${pathname}`, {
+    ...opts,
+    headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'sorbot-komutan', ...(opts.headers || {}) },
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`GitHub API ${pathname} HTTP ${res.status}`);
+  return res.status === 204 ? null : res.json();
+};
+
+// ---------- 1) SAĞLIK ----------
+async function healthCheck(track) {
+  const issues = [];
+  const info = {};
+  // Tarama işi (sorbot.yml)
+  if (repo && process.env.GITHUB_TOKEN) {
+    try {
+      const runs = (await gh('/actions/workflows/sorbot.yml/runs?per_page=10')).workflow_runs || [];
+      const active = runs.find((r) => r.status === 'in_progress');
+      const queued = runs.find((r) => r.status === 'queued' || r.status === 'waiting' || r.status === 'pending');
+      if (active) {
+        const ageH = (now - Date.parse(active.run_started_at)) / 3600e3;
+        info.scanner = `✅ Tarama işi çalışıyor (#${active.run_number}, ${ageH.toFixed(1)} saattir)`;
+        if (ageH > 6.2) issues.push(`Tarama işi #${active.run_number} 6 saati aştı, takılmış olabilir`);
+      } else if (queued) {
+        info.scanner = `⏳ Tarama işi sırada (#${queued.run_number})`;
+      } else {
+        info.scanner = '❌ Tarama işi çalışmıyor';
+        issues.push('Tarama işi çalışmıyordu → komutan yeniden başlattı');
+        if (!config.dryRun) await gh('/actions/workflows/sorbot.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+      }
+      const recentFail = runs.filter((r) => r.conclusion === 'failure' && now - Date.parse(r.updated_at) < 3 * 3600e3);
+      if (recentFail.length) issues.push(`Son 3 saatte ${recentFail.length} tarama işi hata ile bitti (#${recentFail.map((r) => r.run_number).join(', #')})`);
+    } catch (e) {
+      issues.push(`GitHub durumu okunamadı: ${e.message}`);
+    }
+  } else info.scanner = 'ℹ️ GitHub durumu kontrol edilmedi (yerel çalıştırma)';
+
+  // Kalp atışı: tam tarama en son ne zaman yapıldı (index.js saatte bir yazar)
+  const hb = loadJson('health.json', null);
+  if (hb?.lastScanHour) {
+    const ageH = (now - Date.parse(hb.lastScanHour)) / 3600e3;
+    info.heartbeat = `${ageH < 2 ? '✅' : '❌'} Son tam tarama: ${fmtTime(Date.parse(hb.lastScanHour))} civarı · ${hb.symbols} sembol`;
+    if (ageH >= 2) issues.push(`2 saattir tam tarama kaydı yok (son: ${fmtTime(Date.parse(hb.lastScanHour))})`);
+  }
+
+  // Binance
+  try {
+    const k = await B.klines('BTCUSDT', '5m', 3);
+    info.binance = `✅ Binance verisi geliyor (BTC ${k.livePrice})`;
+  } catch (e) {
+    info.binance = '❌ Binance verisi alınamıyor';
+    issues.push(`Binance verisi alınamıyor: ${e.message}`);
+  }
+
+  // Telegram kanalları
+  if (config.telegramToken) {
+    const bad = [];
+    for (const [k, id] of Object.entries(config.channels)) if (!(await chatTitle(id))) bad.push(k);
+    info.telegram = bad.length ? `❌ Erişilemeyen kanal: ${bad.join(', ')}` : `✅ Telegram: ${Object.keys(config.channels).length}/${Object.keys(config.channels).length} kanal erişilebilir`;
+    if (bad.length) issues.push(`Telegram kanalına erişilemiyor: ${bad.join(', ')}`);
+  }
+
+  // Uyarılar: aynı sorun için en fazla 2 saatte bir
+  track.alerts ||= {};
+  const fresh = issues.filter((m) => !(track.alerts[m] && now - track.alerts[m] < 2 * 3600e3));
+  if (fresh.length) {
+    await send(`🛡️ <b>KOMUTAN UYARISI</b>\n${fresh.map((m) => `⚠️ ${m}`).join('\n')}\n\n${Object.values(info).join('\n')}`);
+    for (const m of fresh) track.alerts[m] = now;
+  }
+  for (const k of Object.keys(track.alerts)) if (now - track.alerts[k] > 86400e3) delete track.alerts[k];
+  return { issues, info };
+}
+
+// ---------- 2) SİNYAL TAKİBİ ----------
+// Her sinyal 3 parça: TP1/TP2/TP3'te 1/3 kapanır, TP1 sonrası stop girişe çekilir (rapordaki R hesabı buna göre)
+async function trackSignals(track) {
+  const db = loadJson('signals.json', { signals: [] });
+  track.signals ||= {};
+  const open = db.signals.filter((s) => !(track.signals[s.id]?.closed));
+  await B.pool(open, 4, async (s) => {
+    const st = (track.signals[s.id] ||= { hit: 0, closed: false, events: [] });
+    try {
+      const tfms = TF5[s.tf];
+      const need = Math.min(1000, Math.ceil((now - s.sentAt) / tfms) + 3);
+      const k = await B.klines(s.symbol, s.tf, need);
+      // Sinyalden sonra kapanan ve daha önce işlenmemiş mumlar (+ şu anki fiyat, kaydedilmeden)
+      const bars = [];
+      for (let i = 0; i < k.t.length; i++) {
+        if (k.t[i] + tfms > s.sentAt && k.t[i] > (st.lastT || 0)) bars.push({ t: k.t[i], h: k.h[i], l: k.l[i], c: k.c[i], closed: true });
+      }
+      bars.push({ t: now, h: k.livePrice, l: k.livePrice, c: k.livePrice, closed: false });
+      let stop = st.hit > 0 ? s.entry : s.sl;
+      for (const b of bars) {
+        if (st.closed) break;
+        if (b.closed) st.lastT = b.t;
+        const hi = s.dir === 1 ? b.h : b.l; // lehte uç
+        const lo = s.dir === 1 ? b.l : b.h; // aleyhte uç
+        // Aynı mumda hem stop hem TP varsa temkinli: önce stop sayılır
+        if (s.dir === 1 ? lo <= stop : lo >= stop) {
+          st.closed = true;
+          st.result = st.hit === 0 ? 'stop' : 'basabas';
+          st.events.push({ type: st.result, t: b.t });
+          break;
+        }
+        while (st.hit < s.tps.length && (s.dir === 1 ? hi >= s.tps[st.hit] : hi <= s.tps[st.hit])) {
+          st.hit++;
+          st.events.push({ type: `tp${st.hit}`, t: b.t });
+          stop = s.entry;
+          if (st.hit === s.tps.length) { st.closed = true; st.result = 'tp3'; }
+        }
+      }
+      if (!st.closed && (now - s.sentAt) / tfms >= (MAX_BARS[s.tf] || 96)) {
+        st.closed = true; st.result = 'sure'; st.lastPct = pctOf(s, k.livePrice);
+        st.events.push({ type: 'sure', t: now });
+      }
+      st.lastPrice = k.livePrice;
+    } catch (e) {
+      console.log(`${s.symbol}: takip hatası ${e.message}`);
+    }
+  });
+
+  // Yeni olayları sinyalin altına cevap olarak yaz
+  for (const s of db.signals) {
+    const st = track.signals[s.id];
+    if (!st) continue;
+    st.reported ||= [];
+    const side = s.dir === 1 ? 'LONG' : 'SHORT';
+    const head = `#${s.symbol} ${TFL[s.tf]} ${side}`;
+    for (const ev of st.events) {
+      const key = `${ev.type}`;
+      if (st.reported.includes(key)) continue;
+      let text = null;
+      const n = Number(ev.type.slice(2));
+      if (ev.type.startsWith('tp')) {
+        const p = pctOf(s, s.tps[n - 1]);
+        text = n === 1 ? `✅ <b>TP1 vuruldu</b> · ${head} · ${sign(p)}\n🔒 Stopu girişe (${s.entry.toFixed(dec(s.entry))}) çek, risk sıfır`
+          : n === 2 ? `🎯 <b>TP2 vuruldu</b> · ${head} · ${sign(p)}`
+            : `🏆 <b>TP3 vuruldu, işlem tamam</b> · ${head} · ${sign(p)}`;
+      } else if (ev.type === 'stop') text = `🛑 <b>Stop oldu</b> · ${head} · ${sign(-s.stopPct)}`;
+      else if (ev.type === 'basabas') text = `⚖️ <b>Girişten kapandı</b> · ${head} · TP${st.hit} sonrası fiyat girişe döndü, kâr alınan kısım cepte`;
+      else if (ev.type === 'sure') text = `⌛ <b>Takip süresi doldu</b> · ${head} · son fiyat ${sign(st.lastPct ?? 0)}`;
+      if (text) {
+        try {
+          await send(`🛡️ ${text}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
+          st.reported.push(key);
+        } catch (e) { console.log(`cevap gönderilemedi: ${e.message}`); }
+      }
+    }
+  }
+  // 10 günden eski takip kayıtlarını temizle
+  const ids = new Set(db.signals.map((s) => s.id));
+  for (const id of Object.keys(track.signals)) if (!ids.has(id)) delete track.signals[id];
+  return db.signals;
+}
+
+// R sonucu (3 parçalı yönetim): stop −1R; TP'ler 1/3 parça; TP1 sonrası girişten kapanan kısım 0
+function resultR(s, st) {
+  if (!st) return 0;
+  const parts = [1, 2, 3].slice(0, st.hit).reduce((a, r) => a + r / 3, 0);
+  if (st.result === 'stop') return -1;
+  if (st.result === 'sure') return parts + (((st.lastPct ?? 0) / s.stopPct) * (3 - st.hit)) / 3;
+  if (!st.closed) return parts + (((pctOf(s, st.lastPrice ?? s.entry)) / s.stopPct) * (3 - st.hit)) / 3;
+  return parts;
+}
+
+// ---------- 3) GÜNLÜK RAPOR ----------
+async function dailyReport(signals, track, health, force) {
+  const today = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short' }).format(new Date(now));
+  const hourTR = Number(new Intl.DateTimeFormat('en-GB', { timeZone: config.timezone, hour: '2-digit', hour12: false }).format(new Date(now)));
+  if (!force && (hourTR !== 0 || track.lastReport === today)) return;
+  const day = signals.filter((s) => now - s.sentAt < 86400e3);
+  const st = (s) => track.signals?.[s.id];
+  const count = (f) => day.filter(f).length;
+  const tp3 = count((s) => st(s)?.hit >= 3);
+  const tp2 = count((s) => st(s)?.hit === 2);
+  const tp1 = count((s) => st(s)?.hit === 1);
+  const stops = count((s) => st(s)?.result === 'stop');
+  const openN = count((s) => !st(s)?.closed);
+  const expired = count((s) => st(s)?.result === 'sure' && !st(s)?.hit);
+  const anyTp = count((s) => st(s)?.hit >= 1);
+  const closedOrHit = count((s) => st(s)?.closed || st(s)?.hit >= 1);
+  const Rs = day.map((s) => ({ s, r: resultR(s, st(s)) }));
+  const avgR = Rs.length ? Rs.reduce((a, x) => a + x.r, 0) / Rs.length : 0;
+  const best = [...Rs].sort((a, b) => b.r - a.r)[0];
+  const worst = [...Rs].sort((a, b) => a.r - b.r)[0];
+  const byCh = {};
+  for (const s of day) {
+    const k = ['BTCUSDT', 'ETHUSDT'].includes(s.symbol) ? 'BTC-ETH' : GROUP_LABEL[s.group] || s.group;
+    byCh[k] = (byCh[k] || 0) + 1;
+  }
+  const byTf = {};
+  for (const { s, r } of Rs) {
+    const k = s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump';
+    (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
+    if (st(s)?.hit >= 1) byTf[k].win++;
+    byTf[k].R += r;
+  }
+  const lines = [
+    `🛡️ <b>KOMUTAN GÜNLÜK RAPORU</b> · ${today}`,
+    '',
+    '⚙️ <b>Sistem</b>',
+    ...Object.values(health.info),
+    health.issues.length ? `⚠️ Sorunlar: ${health.issues.join(' · ')}` : '✅ Sorun yok',
+    '',
+    `📨 <b>Son 24 saat: ${day.length} sinyal</b>`,
+    Object.entries(byCh).map(([k, n]) => `${k} ${n}`).join(' · ') || '-',
+    '',
+    '📊 <b>Sonuçlar</b>',
+    `🏆 TP3: ${tp3} · 🎯 TP2: ${tp2} · ✅ TP1: ${tp1}`,
+    `🛑 Stop: ${stops} · ⌛ Süresi dolan: ${expired} · ⏳ Hâlâ açık: ${openN}`,
+    `✅ TP1'e ulaşma: ${closedOrHit ? `%${((anyTp / closedOrHit) * 100).toFixed(0)}` : '-'} (sonuçlanan ${closedOrHit} sinyalde)`,
+    `⚖️ Sinyal başına ortalama: ${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R`,
+  ];
+  if (Object.keys(byTf).length) {
+    lines.push('', '🕒 <b>Türe göre</b>');
+    for (const [k, v] of Object.entries(byTf)) lines.push(`${k}: ${v.n} sinyal · TP1 %${((v.win / v.n) * 100).toFixed(0)} · ort ${(v.R / v.n >= 0 ? '+' : '')}${(v.R / v.n).toFixed(2)}R`);
+  }
+  if (best && worst && Rs.length > 1) {
+    lines.push('', `🥇 En iyi: #${best.s.symbol} ${TFL[best.s.tf]} ${best.r >= 0 ? '+' : ''}${best.r.toFixed(2)}R`, `🥉 En kötü: #${worst.s.symbol} ${TFL[worst.s.tf]} ${worst.r.toFixed(2)}R`);
+  }
+  lines.push('', '<i>R = stop mesafesi birimi. TP1/TP2/TP3 1/3 parça, TP1 sonrası stop girişte varsayılır.</i>');
+  await send(lines.join('\n'));
+  track.lastReport = today;
+}
+
+async function main() {
+  const track = loadJson('tracking.json', {});
+  const health = await healthCheck(track);
+  const signals = await trackSignals(track);
+  await dailyReport(signals, track, health, process.argv.includes('--rapor') || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
+  if (!config.dryRun) saveJson('tracking.json', track);
+  console.log(`Komutan: ${health.issues.length} sorun · ${signals.length} kayıtlı sinyal takip edildi`);
+  console.log(Object.values(health.info).join('\n'));
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

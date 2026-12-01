@@ -2,7 +2,7 @@ import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL
 import * as B from './binance.js';
 import { compute, evaluate, finalize } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle } from './telegram.js';
-import { loadSymbols, loadState, saveState } from './symbols.js';
+import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -107,7 +107,9 @@ async function main() {
     const t = tick.get(s.symbol);
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
     try {
-      await send(msg, channelFor(s));
+      const ch = channelFor(s);
+      const mid = await send(msg, ch);
+      recordSignal(s, ch, mid);
       state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
     } catch (e) {
       sendErrors++;
@@ -134,7 +136,11 @@ async function main() {
 
   console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
   for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}${s.supertrend ? ' [ST]' : ''}${s.confluence ? ' [ONAY]' : ''} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
-  if (!config.dryRun) saveState(state);
+  if (!config.dryRun) {
+    saveState(state);
+    // Komutan için kalp atışı: saatte bir değişir (her taramada commit olmasın diye saate yuvarlanır)
+    saveJson('health.json', { lastScanHour: new Date(Math.floor(Date.now() / 3600e3) * 3600e3).toISOString(), symbols: symbols.length });
+  }
 }
 
 main().catch((e) => {

@@ -82,6 +82,16 @@ Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece çekirdek 4/4 onay** olduğu
 EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 geç MACD kesişimi artık gelmez).
 Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
 
+## 🛡️ Komutan (kontrol sistemi)
+ her 15 dakikada 'i çalıştırır:
+- **Sağlık:** tarama işi çalışıyor mu / 6 saati aşıp takıldı mı / hata ile bitti mi, son tam tarama ne zaman (state/health.json),
+  Binance verisi geliyor mu, 4 Telegram kanalına erişilebiliyor mu. Sorun varsa ana sohbete "🛡️ KOMUTAN UYARISI" gönderir
+  (aynı sorun için en fazla 2 saatte bir). Tarama işi hiç çalışmıyorsa **kendisi yeniden başlatır**.
+- **Sinyal takibi:** gönderilen her sinyal (state/signals.json) için TP1/TP2/TP3/stop durumunu izler; olunca sinyal mesajının
+  **altına cevap** yazar ("✅ TP1 vuruldu · stopu girişe çek", "🛑 Stop oldu" ...). Takip süresi: 5dk 12 sa, 15dk 24 sa, 1sa 3 gün, 4sa 7 gün.
+- **Günlük rapor:** her gece 00:00'da (TR) son 24 saatin sinyal sayısı, TP/stop dağılımı, TP1'e ulaşma oranı, ortalama R ve
+  sistem durumu ana sohbete gelir. Actions'tan "SORBOT Komutan" → Run workflow ile istendiği an rapor alınır.
+
 ## Kurulum
 1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).
 2. Telegram'da @BotFather ile oluşturduğunuz botun **token**'ını alın.
