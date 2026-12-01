@@ -78,6 +78,7 @@ jobs:
             [ "$next" -ge "$end" ] && break
             sleep $(( next - now ))
             echo "===== $(date -u +%H:%M:%S) UTC tarama ====="
+            git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
             node src/index.js || true
             save_state
           done
