@@ -59,6 +59,8 @@ for (const { grp, k, ind } of data) {
 
 const FILTERS = [
   ['WT kesişim açıklığı ≥2', (s) => s.crossGap >= 2],
+  ['WT kesişim ≥2 VEYA şu anki ≥2', (s) => s.crossGap >= 2 || s.nowGap >= 2],
+  ['WT kesişim ≥2 VEYA şu anki ≥4', (s) => s.crossGap >= 2 || s.nowGap >= 4],
   ['WT kesişim açıklığı ≥4', (s) => s.crossGap >= 4],
   ['WT şu anki açıklık ≥3', (s) => s.nowGap >= 3],
   ['MACD histogramı yön tarafında', (s) => s.histSide],

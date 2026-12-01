@@ -53,7 +53,9 @@ export const config = {
   // Zayıf yuvarlak eleme: kesişim mumunda WT1 ile WT2 arası en az bu kadar açılmış olmalı (0 = kapalı).
   // ETH 01.12 16:00 LONG'da açıklık 1 puandı → stop. Testte (tools/yanlis-sinyal-test.mjs, 163 sembol) 15dk/1sa/4sa'in
   // üçünde de elenen sinyaller ortalamada zarardaydı (−0.086R / −0.021R / −0.044R, komisyon sonrası).
-  wtMinGap: num('WT_MIN_GAP', 2),
+  // Kullanıcı kararı (01.12 22:30): yeşil/kırmızı yuvarlak çıkınca sinyal gelsin, yuvarlağın gücüne göre eleme yok
+  // (BTC 21:30 LONG bu filtre yüzünden kaçmıştı). İstenirse WT_MIN_GAP=2 ile geri açılır.
+  wtMinGap: num('WT_MIN_GAP', 0),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
