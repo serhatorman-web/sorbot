@@ -44,7 +44,7 @@ export const config = {
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   confluenceVolMult: num('CONFLUENCE_VOL', 1.2), // çoklu onay mumunun hacmi ortalamanın en az katı
-  maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 5),
+  maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 0), // kanal başına taramada en fazla sinyal; 0 = sınırsız (işlem kaçmasın)
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   cooldownBars: num('COOLDOWN_BARS', 8), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
   triggerLookback: num('TRIGGER_LOOKBACK', 2), // tetik son kaç kapanmış mumda aranır (cron gecikmesine karşı)

@@ -298,10 +298,29 @@ export async function send(text, chatId = config.telegramChatId) {
     console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
     return;
   }
-  const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/sendMessage`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  });
-  if (!res.ok) throw new Error(`Telegram HTTP ${res.status}: ${await res.text()}`);
+  // Telegram hız sınırı: aynı kanala ~saniyede 1 / dakikada ~20 mesaj. Sınır olmadığı için çok sinyal birden gidebilir:
+  // aynı kanala mesajlar arası en az 3 sn bekle, 429 gelirse Telegram'ın söylediği süre kadar bekleyip tekrar dene.
+  const wait = (lastSent.get(chatId) || 0) + 3000 - Date.now();
+  if (wait > 0) await sleep(wait);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    });
+    lastSent.set(chatId, Date.now());
+    if (res.ok) return;
+    const body = await res.text();
+    if (res.status === 429) {
+      let after = 5;
+      try { after = Number(JSON.parse(body).parameters.retry_after) || 5; } catch { /* varsayılan 5 sn */ }
+      console.log(`⏳ Telegram hız sınırı, ${after} sn bekleniyor`);
+      await sleep((after + 1) * 1000);
+      continue;
+    }
+    throw new Error(`Telegram HTTP ${res.status}: ${body}`);
+  }
+  throw new Error('Telegram: hız sınırı nedeniyle gönderilemedi');
 }
+const lastSent = new Map();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

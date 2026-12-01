@@ -69,7 +69,7 @@ async function main() {
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));
       const ch = channelFor(s);
-      if ((used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
+      if (config.maxSignalsPerRun && (used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
       tick ||= await B.tickers24h().catch(() => new Map());
       const t = tick.get(h.sym);
       await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch);

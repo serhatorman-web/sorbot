@@ -94,7 +94,7 @@ async function main() {
   finals.sort((a, b) => (b.confluence + b.supertrend) - (a.confluence + a.supertrend) || b.score - a.score);
   // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
   const used = {};
-  const toSend = finals.filter((s) => { const c = channelFor(s); return (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
+  const toSend = finals.filter((s) => { const c = channelFor(s); return !config.maxSignalsPerRun || (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
 
   let sendErrors = 0;
   for (const s of toSend) {

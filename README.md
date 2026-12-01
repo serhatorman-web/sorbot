@@ -26,7 +26,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
    Stop mesafesi %5'ten büyükse (aşırı volatil) sinyal gönderilmez.
 6. Aynı sembol/yön/zaman dilimi için 8 mum boyunca tekrar sinyal gelmez (`state/sent.json`).
 7. Gruplar ayrı değerlendirilir: Kripto → BTC trendi, Nasdaq → QQQ trendi (SQQQ/SOXS/UVXY için ters),
-   Emtia → kıyas yok (nötr). `MAX_SIGNALS_PER_RUN` kotası her grup için ayrıdır.
+   Emtia → kıyas yok (nötr). Sinyal sayısında sınır yok (`MAX_SIGNALS_PER_RUN`=0); istenirse kanal başına sınır konabilir.
    Hacim eşiği: kripto 5M$, Nasdaq/Emtia 500K$ (24s). Tüm gruplar 7/24 taranır (hafta sonu dahil).
 8. Ani hareketler: ortalamanın 2 katı hacimle 20 mumun zirvesi/dibi kırılırsa "Hacimli kırılım" tetiği.
 9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
@@ -80,7 +80,7 @@ yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devral
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `MIN_SCORE` | 75 | Gönderilecek en düşük güven skoru |
-| `MAX_SIGNALS_PER_RUN` | 5 | Her taramada en fazla sinyal |
+| `MAX_SIGNALS_PER_RUN` | 0 | Kanal başına taramada en fazla sinyal (0 = sınırsız) |
 | `SYMBOL_GROUPS` | KRIPTO,NASDAQ,EMTIA | `symbols.txt` içindeki gruplar |
 | `ENTRY_TIMEFRAMES` | 15m,1h,4h | Giriş zaman dilimleri |
 | `STRICT_TREND` | true | Üst trend tersse sinyali ele |
@@ -120,4 +120,4 @@ Binance, ABD konumlu sunuculardan API erişimini engelleyebilir; GitHub'ın bar�
 | Emtia | SORBOT Emtia | `TELEGRAM_CHAT_EMTIA` |
 
 Tarama özeti ve hata uyarıları `TELEGRAM_CHAT_ID`'ye gider. Elle "Run workflow" yapınca özette her kanalın
-erişim durumu (✅ kanal adı / ❌) görünür. Kota (`MAX_SIGNALS_PER_RUN`) her kanal için ayrıdır.
+erişim durumu (✅ kanal adı / ❌) görünür. Aynı kanala mesajlar 3 sn arayla gider (Telegram hız sınırı).
