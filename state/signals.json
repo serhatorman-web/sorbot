@@ -3695,6 +3695,90 @@
    "sentAt": 1796135726179,
    "chatId": "-1005780435640",
    "messageId": 199
+  },
+  {
+   "id": "RKLBUSDT|15m|1|1796135779603",
+   "symbol": "RKLBUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 56.33,
+   "sl": 55.34159293178793,
+   "tps": [
+    57.31840706821207,
+    58.306814136424144,
+    59.29522120463621
+   ],
+   "stopPct": 1.7546725869200641,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796135779603,
+   "chatId": "-1005780435640",
+   "messageId": 200
+  },
+  {
+   "id": "MRNAUSDT|15m|1|1796135783334",
+   "symbol": "MRNAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 245.05,
+   "sl": 240.91070813576397,
+   "tps": [
+    249.18929186423605,
+    253.3285837284721,
+    257.46787559270814
+   ],
+   "stopPct": 1.689162156390958,
+   "score": 74,
+   "reversal": false,
+   "sentAt": 1796135783334,
+   "chatId": "-1005780435640",
+   "messageId": 201
+  },
+  {
+   "id": "CRMLUSDT|15m|1|1796135786715",
+   "symbol": "CRMLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.263,
+   "sl": 3.1591614502001137,
+   "tps": [
+    3.366838549799886,
+    3.470677099599772,
+    3.574515649399659
+   ],
+   "stopPct": 3.182303089178249,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796135786715,
+   "chatId": "-1005780435640",
+   "messageId": 202
+  },
+  {
+   "id": "ORCLUSDT|4h|-1|1796135790156",
+   "symbol": "ORCLUSDT",
+   "group": "NASDAQ",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 110.44,
+   "sl": 113.91640534915969,
+   "tps": [
+    106.9635946508403,
+    103.48718930168062,
+    100.01078395252092
+   ],
+   "stopPct": 3.147777389677373,
+   "score": 54,
+   "reversal": false,
+   "sentAt": 1796135790156,
+   "chatId": "-1005780435640",
+   "messageId": 203
   }
  ]
 }
