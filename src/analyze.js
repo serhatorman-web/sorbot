@@ -89,8 +89,15 @@ export function describe(ind, i, btcTrend, benchName) {
     VWAP: c > ind.vwap[i] ? 'Günlük ortalamanın üstünde, alıcılar kontrolde' : 'Günlük ortalamanın altında, satıcılar kontrolde',
     Hacim: vr >= 1.2 ? (k.c[i] >= k.o[i] ? 'Yüksek hacimli yeşil mum' : 'Yüksek hacimli kırmızı mum') : 'Hacim normal, onay yok',
     Ichimoku: ['Bulutun altında, düşüş bölgesi', 'Bulutun içinde, kararsız bölge', 'Bulutun üstünde, yükseliş bölgesi'][cloudPos(ind, i) + 1],
-    WaveTrend: w1 >= 60 ? 'Aşırı alım bölgesi' : w1 <= -60 ? 'Aşırı satım bölgesi' : w1 > w2 ? 'Yukarı kesişimde' : 'Aşağı kesişimde',
-    'QQE MOD': ind.qqe.bar[i] === 1 ? 'Alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Satış baskısı onaylı' : 'Net sinyal yok',
+    // Grafikteki gibi: yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT
+    WaveTrend: (() => {
+      const d = wtDot(ind, i);
+      if (!d.dir) return 'Yuvarlak yok';
+      const when = d.barsAgo === 0 ? 'bu mumda' : `${d.barsAgo} mum önce`;
+      const zone = w1 >= 60 ? ' · aşırı alım bölgesi' : w1 <= -60 ? ' · aşırı satım bölgesi' : '';
+      return `${d.dir === 1 ? 'Yeşil yuvarlak (LONG)' : 'Kırmızı yuvarlak (SHORT)'} · ${when}${zone}`;
+    })(),
+    'QQE MOD': ind.qqe.bar[i] === 1 ? 'Mavi · alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Pembe · satış baskısı onaylı' : 'Gri · net sinyal yok',
     'Fiyat/MA': (() => {
       const p = maPos(ind, i);
       return p.above === p.total ? `Fiyat tüm EMA/MA'ların üstünde (${p.total}/${p.total})`
@@ -98,8 +105,8 @@ export function describe(ind, i, btcTrend, benchName) {
           : `Fiyat ${p.total} ortalamanın ${p.above} tanesinin üstünde, karışık`;
     })(),
     DynaRange: ind.dyna[i] >= 0
-      ? (ind.dyna[i] >= ind.dyna[i - 1] ? 'Yükseliş momentumu güçleniyor' : 'Yükseliş momentumu zayıflıyor')
-      : (ind.dyna[i] <= ind.dyna[i - 1] ? 'Düşüş momentumu güçleniyor' : 'Düşüş momentumu zayıflıyor'),
+      ? (ind.dyna[i] >= ind.dyna[i - 1] ? 'Yeşil · yükseliş momentumu güçleniyor' : 'Açık yeşil · yükseliş momentumu zayıflıyor')
+      : (ind.dyna[i] <= ind.dyna[i - 1] ? 'Kırmızı · düşüş momentumu güçleniyor' : 'Açık kırmızı · düşüş momentumu zayıflıyor'),
   };
   if (benchName) d[benchName] = btcTrend === 1 ? `${benchName} yükselişte, piyasa destekliyor` : btcTrend === -1 ? `${benchName} düşüşte, piyasa baskılıyor` : `${benchName} yatay, piyasa nötr`;
   return d;
@@ -186,7 +193,7 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
   // Çekirdek 4'lü (kullanıcının kurulumu): WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte AL/SAT.
   // QQE MOD ve DynaRange genelde bunlardan sonra gelir; çekirdek tamamsa onları beklemeden sinyal verilir.
   const core = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'].every((n) => fresh.includes(n));
-  // Geç gelen onaylar: renk olarak (QQE MOD mavi/kırmızı çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
+  // Geç gelen onaylar: renk olarak (QQE MOD mavi/pembe çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
   const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0 };
   const k = ind.k;
   const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];

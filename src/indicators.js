@@ -242,7 +242,7 @@ function qqeLine(c, rsiLen, sf, factor) {
   return { rsiMa, line };
 }
 
-// QQE MOD (Mihkel00): bar = 1 yeşil (AL), -1 kırmızı (SAT), 0 gri. val: ikincil QQE (RsiMa-50)
+// QQE MOD (Mihkel00): bar = 1 mavi (AL), -1 pembe (SAT), 0 gri. val: ikincil QQE (RsiMa-50)
 export function qqeMod(c) {
   const p = qqeLine(c, 6, 5, 3);
   const s = qqeLine(c, 6, 5, 1.61);
