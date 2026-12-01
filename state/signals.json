@@ -11924,6 +11924,54 @@
    "live": true,
    "trigT": 1796151600000,
    "dot": true
+  },
+  {
+   "id": "GRAMUSDT|15m|-1|1796155215109",
+   "symbol": "GRAMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.987,
+   "sl": 0.9951617500998091,
+   "tps": [
+    0.9788382499001909,
+    0.9706764998003817,
+    0.9625147497005726
+   ],
+   "stopPct": 0.8269250354416544,
+   "score": 52,
+   "reversal": true,
+   "sentAt": 1796155215109,
+   "chatId": "-1005602567721",
+   "messageId": 726,
+   "live": false,
+   "trigT": 1796154300000,
+   "dot": true
+  },
+  {
+   "id": "IRENUSDT|15m|-1|1796155215718",
+   "symbol": "IRENUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 16.36,
+   "sl": 16.698027750620277,
+   "tps": [
+    16.021972249379722,
+    15.683944498759445,
+    15.345916748139167
+   ],
+   "stopPct": 2.0661842947449713,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796155215718,
+   "chatId": "-1005780435640",
+   "messageId": 496,
+   "live": false,
+   "trigT": 1796154300000,
+   "dot": true
   }
  ]
 }
