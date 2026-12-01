@@ -18658,6 +18658,126 @@
    "messageId": 1021,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "MSFTUSDT|15m|-1|1796165114885",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 475.95,
+   "sl": 477.94375981419665,
+   "tps": [
+    473.9562401858033,
+    471.96248037160666,
+    469.96872055741
+   ],
+   "stopPct": 0.4189011060398497,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796165114885,
+   "chatId": "-1005780435640",
+   "messageId": 699,
+   "live": false,
+   "trigT": 1796164200000,
+   "dot": true
+  },
+  {
+   "id": "MRNAUSDT|15m|-1|1796165118311",
+   "symbol": "MRNAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 238.29,
+   "sl": 242.22522723084427,
+   "tps": [
+    234.35477276915572,
+    230.41954553831144,
+    226.48431830746716
+   ],
+   "stopPct": 1.651444555308354,
+   "score": 54,
+   "reversal": true,
+   "sentAt": 1796165118311,
+   "chatId": "-1005780435640",
+   "messageId": 700,
+   "live": false,
+   "trigT": 1796164200000,
+   "dot": true
+  },
+  {
+   "id": "PROMUSDT|15m|-1|1796165118900",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 4.421,
+   "sl": 4.489266848616232,
+   "tps": [
+    4.352733151383768,
+    4.2844663027675365,
+    4.216199454151305
+   ],
+   "stopPct": 1.5441494823847972,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796165118900,
+   "chatId": "-1005602567721",
+   "messageId": 1022,
+   "live": false,
+   "trigT": 1796164200000,
+   "dot": true
+  },
+  {
+   "id": "XPDUSDT|15m|-1|1796165119169",
+   "symbol": "XPDUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 902.31,
+   "sl": 905.6821535344009,
+   "tps": [
+    898.937846465599,
+    895.5656929311981,
+    892.1935393967972
+   ],
+   "stopPct": 0.37372449982832096,
+   "score": 30,
+   "reversal": false,
+   "sentAt": 1796165119169,
+   "chatId": "-1005977705189",
+   "messageId": 73,
+   "live": false,
+   "trigT": 1796164200000,
+   "dot": true
+  },
+  {
+   "id": "PIEVERSEUSDT|15m|1|1796165122169",
+   "symbol": "PIEVERSEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 2.8777,
+   "sl": 2.8303786687405985,
+   "tps": [
+    2.9250213312594013,
+    2.9723426625188023,
+    3.0196639937782037
+   ],
+   "stopPct": 1.644415027952921,
+   "score": 19,
+   "reversal": true,
+   "sentAt": 1796165122169,
+   "chatId": "-1005602567721",
+   "messageId": 1023,
+   "live": false,
+   "trigT": 1796164200000,
+   "dot": true
   }
  ]
 }
