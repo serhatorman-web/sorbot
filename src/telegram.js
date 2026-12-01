@@ -1,5 +1,5 @@
 import { config, TF_LABEL, TREND_TFS, GROUP_LABEL, SYMBOL_NAMES } from './config.js';
-import { IND_GROUP } from './analyze.js';
+import { IND_GROUP, CORE } from './analyze.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -208,34 +208,24 @@ export function formatSignal(sig, meta) {
   if (ign) {
     lines.push(`⚡ Son 10 dk: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
   }
-  if (ign && ign.confirm) {
-    if (sig.fullConf) {
-      lines.push(`🎯 <b>ÇEKİRDEK ONAY 4/4</b> · 5dk · WaveTrend + RSI + StochRSI + MACD`);
-    } else {
-      lines.push(ign.confirm.length
-        ? `✅ 5dk onay (${ign.confirm.length}/6): ${esc(ign.confirm.join(', '))}`
-        : '⚠️ 5dk göstergeler henüz onaylamadı, erken giriş');
-    }
-    const lt = sig.confLate || {};
-    lines.push(`➕ Arkadan gelen onaylar (5dk): ${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'} · ${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`);
+  // Tüm sinyallerde aynı onay formatı: çekirdek 4'lü (WaveTrend, RSI, StochRSI, MACD) + arkadan gelen QQE MOD / DynaRange
+  const ms = sig.mstat;
+  if (ms) {
+    const onayTf = sig.confTf || tfText;
+    const side = long ? 'AL' : 'SAT';
+    const missing = CORE.filter((n) => !ms.core.includes(n));
+    lines.push(ms.core.length === 4
+      ? `🎯 <b>ÇEKİRDEK ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
+      : `🎯 <b>Çekirdek onay ${ms.core.length}/4</b> · ${onayTf} · ✅ ${esc(ms.core.join(', ') || '-')} · ⏳ ${esc(missing.join(', '))} bekleniyor`);
+    const lt = ms.late || {};
+    // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
+    const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
+    const dy = `${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`;
+    lines.push(`➕ Arkadan gelen onaylar (${onayTf}): ${q} · ${dy}`);
   }
-  if (sig.confluence) {
-    const c = sig.trigger.find((t) => t.startsWith('Çoklu onay'));
-    const n = c ? c.split(':')[1].split(',').length : 0;
-    if (sig.fullConf) {
-      lines.push(`🎯 <b>ÇEKİRDEK ONAY ${long ? 'AL' : 'SAT'} 4/4</b> · WaveTrend + RSI + StochRSI + MACD · ${TF_LABEL[sig.tf]} mum kapanışı`);
-      const lt = sig.confLate || {};
-      // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
-      const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
-      const dy = `${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`;
-      lines.push(`➕ Arkadan gelen onaylar: ${q} · ${dy}`);
-    } else {
-      lines.push(`🎯 <b>ÇOKLU ONAY ${long ? 'AL' : 'SAT'}</b> · ${n}/6 gösterge aynı anda döndü · ${TF_LABEL[sig.tf]} mum kapanışı`);
-    }
-    if (sig.reversal) {
-      const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
-      lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
-    }
+  if (sig.reversal) {
+    const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
+    lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
   }
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   if (sig.wtDot && sig.wtDot.dir) {

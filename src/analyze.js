@@ -171,7 +171,18 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
  * son 3 mum içinde aynı yöne "dönüş" yapmış ve son mumda hepsi o yöne bakıyor; mum yön yönünde ve hacimli
  * (Supertrend şartı yok, geç kaldığı için). Dönen: { names: [onaylayan göstergeler], aligned } veya null.
  */
-export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
+// Mesajlar için momentum durumu: çekirdek 4'lüden hangileri onayladı, QQE MOD / DynaRange rengi yön yönünde mi
+export const CORE = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'];
+export function momentumStatus(ind, i, dir) {
+  const c = confluenceAt(ind, i, dir, 0, true);
+  if (!c) return null;
+  // core: çekirdek göstergelerden şu an sinyal yönünü gösterenler (WaveTrend için son yuvarlak yön yönünde)
+  const d = wtDot(ind, i);
+  const core = CORE.filter((n) => (n === 'WaveTrend' ? d.dir === dir : c.alignedNames.includes(n)));
+  return { core, fresh: c.names, late: c.late };
+}
+
+export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin, statusOnly = false) {
   if (i < 5) return null;
   const up = dir === 1;
   const cross = (a, b, j) => (up ? a[j] > b[j] && a[j - 1] <= b[j - 1] : a[j] < b[j] && a[j - 1] >= b[j - 1]);
@@ -192,9 +203,10 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
   const aligned = checks.filter(([, , a]) => a).length;
   // Çekirdek 4'lü (kullanıcının kurulumu): WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte AL/SAT.
   // QQE MOD ve DynaRange genelde bunlardan sonra gelir; çekirdek tamamsa onları beklemeden sinyal verilir.
-  const core = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'].every((n) => fresh.includes(n));
+  const core = CORE.every((n) => fresh.includes(n));
   // Geç gelen onaylar: renk olarak (QQE MOD mavi/pembe çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
   const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0 };
+  if (statusOnly) return { names: fresh, aligned, core, late, alignedNames: checks.filter(([, , a]) => a).map(([n]) => n) };
   const k = ind.k;
   const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];
   const volOk = ind.volSma[i - 1] > 0 && k.v[i] >= config.confluenceVolMult * ind.volSma[i - 1];
@@ -347,6 +359,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot, confLate: conf?.late || null,
+    mstat: momentumStatus(ind, last, dir), // mesajdaki onay satırları için
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus } from './analyze.js';
 import { ignitionAt, atr5 } from './ignition.js';
 import { formatSignal, send, channelFor } from './telegram.js';
 import { loadSymbols, loadState, saveState } from './symbols.js';
@@ -75,7 +75,7 @@ async function main() {
       s.agree = s.votes.filter((x) => x.vote === g.dir).length;
       s.oppose = s.votes.filter((x) => x.vote === -g.dir).length;
       const c5 = confluenceAt(h.ind5, h.i, g.dir, 0);
-      Object.assign(s, { fullConf: !!c5?.core, confLate: c5?.late || null, confTf: '5dk' });
+      Object.assign(s, { fullConf: !!c5?.core, confLate: c5?.late || null, confTf: '5dk', mstat: momentumStatus(h.ind5, h.i, g.dir) });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));
