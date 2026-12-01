@@ -13316,6 +13316,54 @@
    "live": true,
    "trigT": 1796156100000,
    "dot": true
+  },
+  {
+   "id": "APPUSDT|15m|1|1796157074448",
+   "symbol": "APPUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 428.44,
+   "sl": 425.518164589065,
+   "tps": [
+    431.361835410935,
+    434.28367082187,
+    437.20550623280496
+   ],
+   "stopPct": 0.6819707335764609,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796157074448,
+   "chatId": "-1005780435640",
+   "messageId": 520,
+   "live": true,
+   "trigT": 1796157000000,
+   "dot": true
+  },
+  {
+   "id": "LINKUSDT|15m|-1|1796157075033",
+   "symbol": "LINKUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 9.102,
+   "sl": 9.181225514777324,
+   "tps": [
+    9.022774485222676,
+    8.943548970445352,
+    8.864323455668028
+   ],
+   "stopPct": 0.8704187516735221,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796157075033,
+   "chatId": "-1005602567721",
+   "messageId": 767,
+   "live": true,
+   "trigT": 1796157000000,
+   "dot": true
   }
  ]
 }
