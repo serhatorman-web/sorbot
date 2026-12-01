@@ -8004,6 +8004,52 @@
    "messageId": 413,
    "live": true,
    "trigT": 1796147100000
+  },
+  {
+   "id": "BNCUSDT|15m|-1|1796147898858",
+   "symbol": "BNCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3.033,
+   "sl": 3.0763242669835082,
+   "tps": [
+    2.9896757330164916,
+    2.9463514660329833,
+    2.903027199049475
+   ],
+   "stopPct": 1.4284295081934828,
+   "score": 34,
+   "reversal": false,
+   "sentAt": 1796147898858,
+   "chatId": "-1005780435640",
+   "messageId": 397,
+   "live": true,
+   "trigT": 1796147100000
+  },
+  {
+   "id": "MRNAUSDT|1h|-1|1796147902121",
+   "symbol": "MRNAUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 240.79,
+   "sl": 250.07911907634673,
+   "tps": [
+    231.50088092365326,
+    222.2117618473065,
+    212.92264277095975
+   ],
+   "stopPct": 3.8577677961488215,
+   "score": 18,
+   "reversal": true,
+   "sentAt": 1796147902121,
+   "chatId": "-1005780435640",
+   "messageId": 398,
+   "live": true,
+   "trigT": 1796144400000
   }
  ]
 }
