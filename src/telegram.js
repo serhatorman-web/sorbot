@@ -334,11 +334,62 @@ export function channelFor(sig) {
   return config.channels[key] || config.telegramChatId;
 }
 
+// ---------- Sinyal butonları: Grafik · Claude'a sor · Binance'te işleme gir ----------
+// Butonlar sadece bağlantı açar: Claude'a sor → Claude'da sinyal bilgisiyle hazır soru açılır (karar birlikte verilir),
+// Binance → ilgili vadeli işlem ekranı açılır; emri kullanıcı kendisi girer. Bot hiçbir emir göndermez.
+const n2 = (x) => (x >= 1000 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toPrecision(5));
+export function claudePrompt(sig) {
+  const long = sig.dir === 1;
+  const tf = sig.pump ? '5dk' : TF_LABEL[sig.tf];
+  const kind = sig.pump ? (long ? 'PUMP BAŞLIYOR (LONG)' : 'DUMP BAŞLIYOR (SHORT)') : long ? 'LONG' : 'SHORT';
+  const pc = (x) => `${(((x - sig.entry) / sig.entry) * 100 * sig.dir).toFixed(2)}%`;
+  const L = [];
+  L.push('SORBOT sinyalini benimle değerlendir. Karar ver: GİR / BEKLE / GİRME. Gerekçeni, riskleri ve dikkat etmem gereken seviyeleri kısaca yaz. İşlemi ben kendim açacağım.');
+  L.push('');
+  L.push(`Sinyal: ${kind} ${sig.symbol} · ${tf} · gönderim ${new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date())} (TR)`);
+  L.push(`Giriş ${n2(sig.entry)} · Stop ${n2(sig.sl)} (-${sig.stopPct.toFixed(2)}%) · ${sig.tps.map((t, i) => `TP${i + 1} ${n2(t)} (+${pc(t)})`).join(' · ')} · önerilen maks. kaldıraç ${sig.leverage}x`);
+  const ev = sig.events || [];
+  if (ev.length) L.push(`Çekirdek onay ${ev.length}/4: ${ev.map((e) => `${e.text} [${hhmm(e.t)}]`).join('; ')}`);
+  const lt = sig.mstat?.late;
+  if (lt) L.push(`Arkadan gelen: QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'} · DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`);
+  const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');
+  if (sig.trends) L.push(`Trend: ${TREND_TFS.map((t) => `${TF_LABEL[t]} ${tr(sig.trends[t])}`).join(', ')}${sig.reversal ? ' (trend dönüşü denemesi)' : ''}`);
+  const v = (n) => sig.votes?.find((x) => x.name === n);
+  const pick = ['RSI', 'StochRSI', 'WaveTrend', 'QQE MOD', 'DynaRange', 'Fiyat/MA', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
+  if (pick.length) L.push(`Göstergeler: ${pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}${/\d/.test(x.text) ? ` (${x.text})` : ''}`).join(', ')}`);
+  const ex = sig.extras || {};
+  const fx = [`mum hacmi ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker alım %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`];
+  if (ex.funding != null) fx.push(`funding ${(ex.funding * 100).toFixed(4)}%`);
+  if (ex.oiChangePct != null) fx.push(`OI değişimi ${ex.oiChangePct.toFixed(2)}%`);
+  if (ex.longShort != null) fx.push(`L/S ${ex.longShort.toFixed(2)}`);
+  L.push(`Hacim/vadeli: ${fx.join(' · ')}`);
+  L.push('Yöntemim: WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönünce giriş; QQE MOD ve DynaRange sonradan teyit.');
+  return L.join('\n');
+}
+
+export function signalButtons(sig) {
+  const tfi = sig.pump ? '5' : { '15m': '15', '1h': '60', '4h': '240' }[sig.tf] || '60';
+  const chart = `https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(`BINANCE:${sig.symbol}.P`)}&interval=${tfi}`;
+  // Telegram buton bağlantısını kısa tut: sığmazsa sondan satır atılır (en önemli bilgiler başta)
+  const lines = claudePrompt(sig).split('\n');
+  let claude = `https://claude.ai/new?q=${encodeURIComponent(lines.join('\n'))}`;
+  while (claude.length > 2000 && lines.length > 4) {
+    lines.splice(lines.length - 2, 1);
+    claude = `https://claude.ai/new?q=${encodeURIComponent(lines.join('\n'))}`;
+  }
+  const binance = `https://www.binance.com/tr/futures/${sig.symbol}`;
+  return [
+    [{ text: '📈 Grafiği aç', url: chart }, { text: "🤖 Claude'a sor", url: claude }],
+    [{ text: "💹 Binance'te işleme gir", url: binance }],
+  ];
+}
+
 // Mesajı gönderir, Telegram mesaj numarasını döner (komutan takip mesajlarını bu mesajın altına cevap olarak yazar).
-// replyTo: cevap verilecek mesaj numarası (opsiyonel)
-export async function send(text, chatId = config.telegramChatId, replyTo = null) {
+// replyTo: cevap verilecek mesaj numarası (opsiyonel) · buttons: mesajın altındaki bağlantı butonları (opsiyonel)
+export async function send(text, chatId = config.telegramChatId, replyTo = null, buttons = null) {
   if (config.dryRun || !config.telegramToken || !chatId) {
-    console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId}${replyTo ? ` (cevap: ${replyTo})` : ''} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
+    console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId}${replyTo ? ` (cevap: ${replyTo})` : ''} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n'
+      + (buttons ? buttons.map((row) => row.map((b) => `[ ${b.text} ]`).join(' ')).join('\n') + '\n' : ''));
     return null;
   }
   // Telegram hız sınırı: aynı kanala ~saniyede 1 / dakikada ~20 mesaj. Sınır olmadığı için çok sinyal birden gidebilir:
@@ -352,6 +403,7 @@ export async function send(text, chatId = config.telegramChatId, replyTo = null)
       body: JSON.stringify({
         chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true,
         ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}),
+        ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
       }),
     });
     lastSent.set(chatId, Date.now());

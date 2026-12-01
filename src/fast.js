@@ -4,7 +4,7 @@ import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js
 import * as B from './binance.js';
 import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents } from './analyze.js';
 import { ignitionAt, atr5 } from './ignition.js';
-import { formatSignal, send, channelFor } from './telegram.js';
+import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
 
 async function loadAll(symbol) {
@@ -83,7 +83,7 @@ async function main() {
       if (config.maxSignalsPerRun && (used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
       tick ||= await B.tickers24h().catch(() => new Map());
       const t = tick.get(h.sym);
-      const mid = await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch);
+      const mid = await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch, null, signalButtons(s));
       recordSignal(s, ch, mid);
       state.sent[`${h.sym}|${h.kind}`] = Date.now();
       sent++;

@@ -82,6 +82,13 @@ Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece çekirdek 4/4 onay** olduğu
 EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 geç MACD kesişimi artık gelmez).
 Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
 
+## Sinyal butonları
+Her sinyalin altında üç buton var (sadece bağlantı açarlar, bot hiçbir emir göndermez):
+- **📈 Grafiği aç**: TradingView (Türkçe) sinyalin zaman diliminde
+- **🤖 Claude'a sor**: claude.ai'da sinyalin tüm bilgisiyle hazır bir soru açar (giriş/stop/TP, çekirdek onay olayları ve saatleri,
+  QQE MOD/DynaRange durumu, trend, göstergeler, hacim). Gönder'e basınca Claude GİR / BEKLE / GİRME diye değerlendirir.
+- **💹 Binance'te işleme gir**: Binance vadeli işlem ekranını o sembolde açar; emri kullanıcı kendisi girer.
+
 ## 🛡️ Komutan (kontrol sistemi)
 `.github/workflows/komutan.yml` her 15 dakikada `src/commander.js`'i çalıştırır:
 - **Sağlık:** tarama işi çalışıyor mu / 6 saati aşıp takıldı mı / hata ile bitti mi, son tam tarama ne zaman (state/health.json),

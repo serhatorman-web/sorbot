@@ -1,7 +1,7 @@
 import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
 import { compute, evaluate, finalize } from './analyze.js';
-import { formatSignal, send, channelFor, chatTitle } from './telegram.js';
+import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 
 async function loadAll(symbol) {
@@ -108,7 +108,7 @@ async function main() {
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
     try {
       const ch = channelFor(s);
-      const mid = await send(msg, ch);
+      const mid = await send(msg, ch, null, signalButtons(s));
       recordSignal(s, ch, mid);
       state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
     } catch (e) {
