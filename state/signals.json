@@ -19424,6 +19424,30 @@
    "messageId": 1224,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "EWYUSDT|15m|1|1796167694463",
+   "symbol": "EWYUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 148.72,
+   "sl": 147.22678893043852,
+   "tps": [
+    150.21321106956148,
+    151.70642213912296,
+    153.19963320868445
+   ],
+   "stopPct": 1.0040418703345078,
+   "score": 56,
+   "reversal": false,
+   "sentAt": 1796167694463,
+   "chatId": "-1005780435640",
+   "messageId": 773,
+   "live": true,
+   "trigT": 1796166900000,
+   "dot": true
   }
  ]
 }
