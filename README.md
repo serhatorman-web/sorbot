@@ -42,7 +42,7 @@ Her 15dk mum kapanışında son mumda (veya son 1 saatte) ani ve hacimli hareket
 | Emtia | ≥ %1.5 (1 saatte ≥ %3) | ≥ 3x |
 
 Alarmlar puan/trend filtresine takılmaz, "🚀 PUMP ALARMI" / "💣 DUMP ALARMI" başlığıyla grubun kanalına gider.
-Aynı sembol/yön için 60 dk tekrar gelmez. Kapatmak için ; eşikler ,  vb.
+Aynı sembol/yön için 60 dk tekrar gelmez. Kapatmak için `PUMP_ALERTS=false`; eşikler `PUMP_PCT_KRIPTO`, `PUMP_VOL_KRIPTO` (NASDAQ/EMTIA için de aynı) değişkenleriyle değişir.
 
 ## Zamanlama
 Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her 15dk mum kapanışından 4 sn sonra tarar
