@@ -14224,6 +14224,54 @@
    "messageId": 551,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "VELVETUSDT|15m|-1|1796158574793",
+   "symbol": "VELVETUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.09978,
+   "sl": 0.10156864956520843,
+   "tps": [
+    0.09799135043479155,
+    0.09620270086958312,
+    0.09441405130437468
+   ],
+   "stopPct": 1.7925932704033265,
+   "score": 38,
+   "reversal": true,
+   "sentAt": 1796158574793,
+   "chatId": "-1005602567721",
+   "messageId": 797,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
+  },
+  {
+   "id": "MUUSDT|15m|-1|1796158575454",
+   "symbol": "MUUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 731.98,
+   "sl": 740.0838265248861,
+   "tps": [
+    723.8761734751139,
+    715.7723469502278,
+    707.6685204253416
+   ],
+   "stopPct": 1.1071103752679212,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796158575454,
+   "chatId": "-1005780435640",
+   "messageId": 552,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
   }
  ]
 }
