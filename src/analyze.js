@@ -253,7 +253,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const trends = Object.fromEntries(Object.entries(inds).map(([k2, x]) => [k2, x ? trendOf(x) : 0]));
   const entryTrend = trends[tf];
   const uppers = UPPER_TF[tf].map((u) => ({ tf: u, trend: trends[u] }));
-  if (!forced && config.strictTrend && uppers.some((u) => u.trend === -dir)) return null;
+  // Güçlü çoklu onay (6 göstergeden ≥5'i döndü) trend dönüşünün başı olabilir (ör. ETH 01.12 05:00):
+  // üst trendlerden en fazla biri tersse sinyal elenmez, mesajda "dönüş" uyarısı çıkar.
+  const strongConf = trig.confluence && confluenceAt(ind, trig.i, dir)?.names.length >= 5;
+  const against = uppers.filter((u) => u.trend === -dir).length;
+  const reversal = strongConf && against > 0 && against <= 1;
+  if (!forced && config.strictTrend && against > 0 && !reversal) return null;
 
   // ---- Puanlama (vadeli verileri hariç en fazla 85) ----
   const parts = {};
@@ -289,11 +294,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const tps = config.tpR.map((R) => entry + dir * dist * R);
   const stopPct = (dist / entry) * 100;
   if (!forced && stopPct > config.maxStopPct) return null;
-  const leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
+  let leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
+  if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')),
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf: !!strongConf, reversal,
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

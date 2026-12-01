@@ -33,8 +33,10 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
    Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
 10. **Çoklu onay** (15dk/1sa/4sa): RSI (kendi ortalamasını kesme), StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend'den
     en az 4'ü son 3 mumda aynı yöne döner, son mumda hepsi o yöne bakar, mum hacimli ve yön yönündedir, Supertrend
-    aynı yöndedir (6'dan 5'i döndüyse Supertrend beklenmez). Öncelikli tetiktir; normal 75 barajı ve üst trend filtresi
-    uygulanır. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
+    aynı yöndedir (6'dan 5'i döndüyse Supertrend beklenmez). Öncelikli tetiktir; normalde 75 barajı ve üst trend filtresi
+    uygulanır. **Güçlü onayda** (≥5/6) trend dönüşünün başını yakalamak için baraj `CONF_MIN_SCORE` (55) ve üst
+    trendlerden biri ters olsa da sinyal gider (ör. ETH 01.12 05:00); mesajda "🔄 Trend dönüşü denemesi" uyarısı çıkar ve
+    kaldıraç yarıya iner. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
     DynaRange = EMA10(ohlc4) − EMA18(ohlc4) (kullanıcının TradingView göstergesi).
 
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)

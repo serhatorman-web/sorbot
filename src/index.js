@@ -77,7 +77,10 @@ async function main() {
     return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
   });
   // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
-  const minOf = (s) => (s.supertrend ? Math.min(config.stMinScore, config.minScore) : config.minScore);
+  // Güçlü çoklu onay (≥5/6 gösterge birden) trend dönüşünün başında olabilir → ayrı baraj (CONF_MIN_SCORE)
+  const minOf = (s) => Math.min(config.minScore,
+    s.strongConf ? config.confMinScore : Infinity,
+    s.supertrend ? config.stMinScore : Infinity);
   fresh.forEach((s) => finalize(s, null));
   const pre = fresh.filter((s) => s.score + 6 >= minOf(s));
 
