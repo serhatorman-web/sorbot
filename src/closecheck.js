@@ -36,7 +36,13 @@ export async function closeCheck(now = Date.now()) {
       const missing = CORE.filter((x) => !core.includes(x));
       const bar = hhmm(trigT);
       let text; let result;
-      if (core.length === 4 && !weak) {
+      if (s.dot) {
+        // Yuvarlak sinyali: kapanışta yuvarlak o mumda duruyor mu?
+        const keep = dot.dir === s.dir && dot.barsAgo === 0;
+        result = keep ? 'korundu' : 'bozuldu';
+        text = `⚠️ <b>Mum kapandı, ${s.dir === 1 ? 'yeşil' : 'kırmızı'} yuvarlak kayboldu</b> · ${head}\n`
+          + `👀 WT1 kapanışta WT2'yi geri kesti, grafikte ${bar} mumunda yuvarlak görünmez. Sinyal mum içinde oluşmuştu, kapanışta bozuldu.`;
+      } else if (core.length === 4 && !weak) {
         result = 'korundu';
         text = `✅ <b>Mum kapandı, 4/4 onay korundu</b> · ${head}\n📈 Grafikte ${bar} mumunda da 4/4 görünür`;
       } else if (core.length === 4) {

@@ -325,6 +325,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
     // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
+    // Yuvarlak modu: tetik sadece bu mumda çıkan yeşil/kırmızı WaveTrend yuvarlağı
+    if (config.dotOnly) {
+      const d = wtDot(ind, i);
+      if (d.dir && d.barsAgo === 0) { trig = { i, dir: d.dir, names: [`WaveTrend ${d.dir === 1 ? 'yeşil' : 'kırmızı'} yuvarlak`], dot: true }; break; }
+      continue;
+    }
     // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
     const st = ind.st.dir;
     const stNames = st[i] && st[i - 1] === -st[i] ? triggerAt(ind, i, st[i]) : null;
@@ -363,7 +369,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // 6/6 tam onay (WaveTrend yuvarlağı + RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden): trend ne olursa olsun
   // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
   const conf = trig.names.some((t) => t.startsWith('Çoklu onay')) ? confluenceAt(ind, trig.i, dir) : null;
-  const fullConf = !!conf?.core; // çekirdek 4/4: WaveTrend + RSI + StochRSI + MACD
+  // çekirdek 4/4 (WaveTrend + RSI + StochRSI + MACD) ya da yuvarlak modu: ikisi de puan/trend barajına takılmaz
+  const fullConf = !!conf?.core || !!trig.dot;
   // Sadece çekirdek onaylı sinyaller (kullanıcının yöntemi). Tek başına MACD/EMA/Supertrend vb. tetikler gönderilmez
   // (ör. ZEC 01.12 14:00: çekirdek onay 13:30'daydı, 14:00'teki geç MACD kesişimi ayrı sinyal olarak gitmişti).
   if (!forced && config.coreOnly && !fullConf) return null;
@@ -413,7 +420,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot, confLate: conf?.late || null,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
     events: coreEvents(ind, trig.i, dir),

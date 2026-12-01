@@ -284,7 +284,11 @@ export function formatSignal(sig, meta) {
     lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
   }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
-  if (sig.fullConf && sig.score < 75) {
+  if (sig.dotSig) {
+    // Yuvarlak modu: sinyal yuvarlak çıktığı an gider; diğer onaylar yukarıdaki "Sinyal onay N/4" satırında
+    lines.push(`${long ? '🟢' : '🔴'} <b>YUVARLAK SİNYALİ</b> → WaveTrend ${long ? 'yeşil' : 'kırmızı'} yuvarlak çıktı, onaylar: ${sig.mstat?.core.length ?? '-'}/4`);
+    lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : sig.score < 65 ? 'trend kısmen destekliyor' : 'trend destekliyor'}`);
+  } else if (sig.fullConf && sig.score < 75) {
     // Çekirdek 4/4: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
     lines.push(`🎯 <b>SİNYAL ONAY 4/4</b> ⭐⭐⭐⭐⭐ → WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte`);
     lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
