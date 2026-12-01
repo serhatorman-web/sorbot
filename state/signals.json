@@ -15974,6 +15974,54 @@
    "live": true,
    "trigT": 1796158800000,
    "dot": true
+  },
+  {
+   "id": "AAVEUSDT|1h|-1|1796159595096",
+   "symbol": "AAVEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 98.05,
+   "sl": 99.37913361449725,
+   "tps": [
+    96.72086638550275,
+    95.3917327710055,
+    94.06259915650824
+   ],
+   "stopPct": 1.355567174398013,
+   "score": 32,
+   "reversal": false,
+   "sentAt": 1796159595096,
+   "chatId": "-1005602567721",
+   "messageId": 844,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "SAMSUNGUSDT|15m|-1|1796159595657",
+   "symbol": "SAMSUNGUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 148.98,
+   "sl": 150.45238928401764,
+   "tps": [
+    147.50761071598234,
+    146.0352214319647,
+    144.56283214794703
+   ],
+   "stopPct": 0.9883133870436649,
+   "score": 20,
+   "reversal": true,
+   "sentAt": 1796159595657,
+   "chatId": "-1005780435640",
+   "messageId": 608,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
   }
  ]
 }
