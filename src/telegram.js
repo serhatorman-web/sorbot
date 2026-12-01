@@ -299,8 +299,7 @@ export function formatSignal(sig, meta) {
   lines.push('');
   lines.push(...indicatorSection(sig));
   lines.push('');
-  lines.push(...triggerSection(sig));
-  lines.push('');
+  // "Sinyali Ne Tetikledi?" bölümü kullanıcı isteğiyle kaldırıldı (01.12 22:50); triggerSection() duruyor, gerekirse geri eklenir
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
   // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 / 240 dk)
   const tvInterval = ign ? '5' : { '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
