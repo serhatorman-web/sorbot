@@ -166,7 +166,7 @@ function indicatorSection(sig) {
   const groups = [['mom', '🔁 Momentum ve Güç'], ['trend', '📐 Trend Göstergeleri'], ['flow', '💰 Para ve Hacim Akışı'], ['bench', '🌍 Piyasa Yönü']];
   const total = sig.votes.length;
   const neutral = total - sig.agree - sig.oppose;
-  L.push(`🔬 <b>İndikatörler</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`);
+  L.push(`🔬 <b>İndikatörler (${sig.confTf || TF_LABEL[sig.tf]})</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`);
   for (const [g, title] of groups) {
     const vs = sig.votes.filter((v) => (IND_GROUP[v.name] || 'bench') === g);
     if (!vs.length) continue;
@@ -209,9 +209,15 @@ export function formatSignal(sig, meta) {
     lines.push(`⚡ Son 10 dk: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
   }
   if (ign && ign.confirm) {
-    lines.push(ign.confirm.length
-      ? `✅ 5dk onay (${ign.confirm.length}/6): ${esc(ign.confirm.join(', '))}`
-      : '⚠️ 5dk göstergeler henüz onaylamadı, erken giriş');
+    if (sig.fullConf) {
+      lines.push(`🎯 <b>ÇEKİRDEK ONAY 4/4</b> · 5dk · WaveTrend + RSI + StochRSI + MACD`);
+    } else {
+      lines.push(ign.confirm.length
+        ? `✅ 5dk onay (${ign.confirm.length}/6): ${esc(ign.confirm.join(', '))}`
+        : '⚠️ 5dk göstergeler henüz onaylamadı, erken giriş');
+    }
+    const lt = sig.confLate || {};
+    lines.push(`➕ Arkadan gelen onaylar (5dk): ${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'} · ${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`);
   }
   if (sig.confluence) {
     const c = sig.trigger.find((t) => t.startsWith('Çoklu onay'));

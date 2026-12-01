@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, wtDot } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt } from './analyze.js';
 import { ignitionAt, atr5 } from './ignition.js';
 import { formatSignal, send, channelFor } from './telegram.js';
 import { loadSymbols, loadState, saveState } from './symbols.js';
@@ -42,7 +42,7 @@ async function main() {
         const kind = ign.dir === 1 ? 'pump' : 'dump';
         const last = state.sent[`${sym}|${kind}`];
         if (last && Date.now() - last < config.pumpCooldownMin * 60e3) break;
-        hits.push({ sym, group, ign, kind });
+        hits.push({ sym, group, ign, kind, ind5, i });
         break;
       }
     } catch { /* sembol yok / geçici hata: atla */ }
@@ -68,6 +68,14 @@ async function main() {
       // Seviyeler erken tespit planından
       // Hacim bölümü de 5dk ateşleme verisini göstersin (15dk mumu değil)
       Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir, wtDot: g.wtDot, wtTf: '5dk' });
+      // İndikatör tablosu ve çekirdek onay 5dk grafikten (sinyalin ve grafik linkinin zaman dilimi)
+      const benchVote = s.votes.find((x) => x.name === (b ? b.name : null));
+      s.votes = votes(h.ind5, h.i, benchVote ? benchVote.vote : 0, b ? b.name : null);
+      s.desc = describe(h.ind5, h.i, benchVote ? benchVote.vote : 0, b ? b.name : null);
+      s.agree = s.votes.filter((x) => x.vote === g.dir).length;
+      s.oppose = s.votes.filter((x) => x.vote === -g.dir).length;
+      const c5 = confluenceAt(h.ind5, h.i, g.dir, 0);
+      Object.assign(s, { fullConf: !!c5?.core, confLate: c5?.late || null, confTf: '5dk' });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));
