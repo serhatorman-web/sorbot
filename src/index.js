@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
 import { compute, evaluate, finalize } from './analyze.js';
-import { formatSignal, send } from './telegram.js';
+import { formatSignal, send, channelFor, chatTitle } from './telegram.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const statePath = path.join(root, 'state', 'sent.json');
@@ -123,14 +123,14 @@ async function main() {
   finals.sort((a, b) => b.supertrend - a.supertrend || b.score - a.score);
   // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
   const used = {};
-  const toSend = finals.filter((s) => (used[s.group] = (used[s.group] || 0) + 1) <= config.maxSignalsPerRun);
+  const toSend = finals.filter((s) => { const c = channelFor(s); return (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
 
   let sendErrors = 0;
   for (const s of toSend) {
     const t = tick.get(s.symbol);
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
     try {
-      await send(msg);
+      await send(msg, channelFor(s));
       state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
     } catch (e) {
       sendErrors++;
@@ -140,6 +140,8 @@ async function main() {
 
   // Elle başlatılan çalıştırmada (Run workflow) Telegram'a durum özeti gönder
   if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    const chans = [];
+    for (const [k, id] of Object.entries(config.channels)) chans.push(`${k}: ${(await chatTitle(id)) ?? '❌ erişilemedi'}`);
     const best = [...fresh].sort((a, b) => b.score - a.score).slice(0, 3)
       .map((s) => `${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'} (${s.score})`).join(', ');
     await send(
@@ -147,7 +149,8 @@ async function main() {
       `Taranan sembol: ${symbols.length} / ${wanted.length} (${Object.entries(perGroup).map(([g, n]) => `${GROUP_LABEL[g] || g} ${n}`).join(' · ')})\n` +
       `Tetikli aday: ${candidates.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length - sendErrors}\n` +
       (best ? `En yüksek adaylar: ${best}\n` : '') +
-      `Binance bağlantısı ✅ · Telegram bağlantısı ✅`,
+      `Binance bağlantısı ✅ · Telegram bağlantısı ✅\n` +
+      `Kanallar: ${chans.join(' · ')}`,
     );
   }
   if (sendErrors) process.exitCode = 1;

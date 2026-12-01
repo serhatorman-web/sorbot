@@ -82,3 +82,14 @@ Binance, ABD konumlu sunuculardan API erişimini engelleyebilir; GitHub'ın bar�
   tetikleri kontrol eder ve fiyat tetikten 1 ATR'den fazla kaçtıysa sinyali atlar.
 - 60 gün boyunca repoda hiçbir aktivite olmazsa GitHub zamanlanmış görevleri durdurabilir.
 - **Bu bot yatırım tavsiyesi vermez.** Kaldıraçlı işlemler yüksek risk içerir; kendi risk yönetiminizi uygulayın.
+
+## Kanallar
+| Sinyal | Kanal | Değiştirmek için (secret/variable) |
+|---|---|---|
+| BTCUSDT, ETHUSDT | SORBOT BTC-ETH | `TELEGRAM_CHAT_BTCETH` |
+| Diğer kripto | SORBOT Kripto | `TELEGRAM_CHAT_KRIPTO` |
+| Nasdaq | SORBOT Nasdaq | `TELEGRAM_CHAT_NASDAQ` |
+| Emtia | SORBOT Emtia | `TELEGRAM_CHAT_EMTIA` |
+
+Tarama özeti ve hata uyarıları `TELEGRAM_CHAT_ID`'ye gider. Elle "Run workflow" yapınca özette her kanalın
+erişim durumu (✅ kanal adı / ❌) görünür. Kota (`MAX_SIGNALS_PER_RUN`) her kanal için ayrıdır.

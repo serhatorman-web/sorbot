@@ -6,7 +6,14 @@ const bool = (k, d) => (env[k] ? ['1', 'true', 'yes', 'evet'].includes(env[k].to
 
 export const config = {
   telegramToken: env.TELEGRAM_BOT_TOKEN || '',
-  telegramChatId: env.TELEGRAM_CHAT_ID || '',
+  telegramChatId: env.TELEGRAM_CHAT_ID || '', // özet ve hata uyarıları buraya
+  // Sinyal kanalları (bot her kanalda yönetici). Bot API kanal kimliği: -100 + kanal no.
+  channels: {
+    BTCETH: env.TELEGRAM_CHAT_BTCETH || '-1005750386742', // SORBOT BTC-ETH
+    KRIPTO: env.TELEGRAM_CHAT_KRIPTO || '-1005602567721', // SORBOT Kripto
+    NASDAQ: env.TELEGRAM_CHAT_NASDAQ || '-1005780435640', // SORBOT Nasdaq
+    EMTIA: env.TELEGRAM_CHAT_EMTIA || '-1005977705189', // SORBOT Emtia
+  },
   dryRun: process.argv.includes('--dry') || bool('DRY_RUN', false),
 
   // Binance USDⓈ-M uç noktaları (sırayla denenir). fapi.binance.com GitHub (ABD) sunucularını 451 ile engelliyor,

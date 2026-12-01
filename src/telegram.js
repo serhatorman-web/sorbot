@@ -66,15 +66,31 @@ export function formatSignal(sig, meta) {
   return lines.join('\n');
 }
 
-export async function send(text) {
-  if (config.dryRun || !config.telegramToken || !config.telegramChatId) {
-    console.log('\n----- [DRY RUN] Telegram mesajı -----\n' + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
+// Kanal erişim kontrolü (mesaj atmadan): kanal adını döner, erişim yoksa null
+export async function chatTitle(chatId) {
+  if (!config.telegramToken) return null;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/getChat?chat_id=${encodeURIComponent(chatId)}`);
+    const j = await res.json();
+    return j.ok ? `✅ ${esc(j.result.title)}` : null;
+  } catch { return null; }
+}
+
+// Sinyalin gideceği kanal: BTC/ETH → BTC-ETH kanalı, diğerleri grubunun kanalı
+export function channelFor(sig) {
+  const key = ['BTCUSDT', 'ETHUSDT'].includes(sig.symbol) ? 'BTCETH' : sig.group;
+  return config.channels[key] || config.telegramChatId;
+}
+
+export async function send(text, chatId = config.telegramChatId) {
+  if (config.dryRun || !config.telegramToken || !chatId) {
+    console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n');
     return;
   }
   const res = await fetch(`https://api.telegram.org/bot${config.telegramToken}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: config.telegramChatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
   });
   if (!res.ok) throw new Error(`Telegram HTTP ${res.status}: ${await res.text()}`);
 }
