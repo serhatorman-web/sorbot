@@ -183,11 +183,17 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
   ];
   const fresh = checks.filter(([, f, a]) => f && a).map(([n]) => n);
   const aligned = checks.filter(([, , a]) => a).length;
+  // Çekirdek 4'lü (kullanıcının kurulumu): WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte AL/SAT.
+  // QQE MOD ve DynaRange genelde bunlardan sonra gelir; çekirdek tamamsa onları beklemeden sinyal verilir.
+  const core = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'].every((n) => fresh.includes(n));
+  // Geç gelen onaylar: renk olarak (QQE MOD mavi/kırmızı çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
+  const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0 };
   const k = ind.k;
   const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];
   const volOk = ind.volSma[i - 1] > 0 && k.v[i] >= config.confluenceVolMult * ind.volSma[i - 1];
   // Supertrend'e bakılmaz: Supertrend al-sat'ı geç verir, momentum göstergeleri dönüşü daha erken yakalar
-  if (fresh.length >= minFresh && aligned >= minFresh + 1 && candleOk && volOk) return { names: fresh, aligned };
+  if (!candleOk || !volOk) return null;
+  if (core || (fresh.length >= minFresh && aligned >= minFresh + 1)) return { names: fresh, aligned, core, late };
   return null;
 }
 
@@ -287,9 +293,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // üst trendlerden en fazla biri tersse sinyal elenmez, mesajda "dönüş" uyarısı çıkar.
   // 6/6 tam onay (WaveTrend yuvarlağı + RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden): trend ne olursa olsun
   // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
-  const confN = trig.confluence ? confluenceAt(ind, trig.i, dir)?.names.length || 0 : 0;
-  const strongConf = confN >= 5;
-  const fullConf = confN >= 6;
+  const conf = trig.names.some((t) => t.startsWith('Çoklu onay')) ? confluenceAt(ind, trig.i, dir) : null;
+  const fullConf = !!conf?.core; // çekirdek 4/4: WaveTrend + RSI + StochRSI + MACD
+  const strongConf = fullConf || (conf?.names.length || 0) >= 5;
   const against = uppers.filter((u) => u.trend === -dir).length;
   const reversal = strongConf && against > 0 && (fullConf || against <= 1);
   if (!forced && config.strictTrend && against > 0 && !reversal) return null;
@@ -333,7 +339,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot, confLate: conf?.late || null,
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

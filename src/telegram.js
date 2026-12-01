@@ -216,7 +216,15 @@ export function formatSignal(sig, meta) {
   if (sig.confluence) {
     const c = sig.trigger.find((t) => t.startsWith('Çoklu onay'));
     const n = c ? c.split(':')[1].split(',').length : 0;
-    lines.push(`🎯 <b>ÇOKLU ONAY ${long ? 'AL' : 'SAT'}</b> · ${n}/6 gösterge aynı anda döndü · ${TF_LABEL[sig.tf]} mum kapanışı`);
+    if (sig.fullConf) {
+      lines.push(`🎯 <b>ÇEKİRDEK ONAY ${long ? 'AL' : 'SAT'} 4/4</b> · WaveTrend + RSI + StochRSI + MACD · ${TF_LABEL[sig.tf]} mum kapanışı`);
+      const lt = sig.confLate || {};
+      const q = lt.qqe ? `✅ QQE MOD ${long ? 'mavi' : 'kırmızı'}` : '⏳ QQE MOD bekleniyor';
+      const dy = lt.dyna ? `✅ DynaRange ${long ? 'yeşil' : 'kırmızı'}` : '⏳ DynaRange bekleniyor';
+      lines.push(`➕ Arkadan gelen onaylar: ${q} · ${dy}`);
+    } else {
+      lines.push(`🎯 <b>ÇOKLU ONAY ${long ? 'AL' : 'SAT'}</b> · ${n}/6 gösterge aynı anda döndü · ${TF_LABEL[sig.tf]} mum kapanışı`);
+    }
     if (sig.reversal) {
       const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
       lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
@@ -230,8 +238,8 @@ export function formatSignal(sig, meta) {
   }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
   if (sig.fullConf && sig.score < 75) {
-    // 6/6 tam onay: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
-    lines.push(`🎯 <b>Onay: 6/6 gösterge</b> ⭐⭐⭐⭐⭐ → tam momentum onayı`);
+    // Çekirdek 4/4: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
+    lines.push(`🎯 <b>Onay: çekirdek 4/4</b> ⭐⭐⭐⭐⭐ → WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte`);
     lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
   } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
