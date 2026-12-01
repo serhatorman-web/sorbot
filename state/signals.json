@@ -18778,6 +18778,78 @@
    "live": false,
    "trigT": 1796164200000,
    "dot": true
+  },
+  {
+   "id": "CYBERUSDT|1h|-1|1796165174422",
+   "symbol": "CYBERUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1919,
+   "sl": 0.1960853386369452,
+   "tps": [
+    0.18771466136305479,
+    0.18352932272610958,
+    0.17934398408916438
+   ],
+   "stopPct": 2.180999810810423,
+   "score": 55,
+   "reversal": false,
+   "sentAt": 1796165174422,
+   "chatId": "-1005602567721",
+   "messageId": 1024,
+   "live": true,
+   "trigT": 1796162400000,
+   "dot": true
+  },
+  {
+   "id": "LRCXUSDT|1h|-1|1796165175020",
+   "symbol": "LRCXUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 204.27,
+   "sl": 209.3092722809324,
+   "tps": [
+    199.23072771906763,
+    194.19145543813525,
+    189.15218315720287
+   ],
+   "stopPct": 2.4669664076625937,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796165175020,
+   "chatId": "-1005780435640",
+   "messageId": 701,
+   "live": true,
+   "trigT": 1796162400000,
+   "dot": true
+  },
+  {
+   "id": "SQQQUSDT|1h|1|1796165178304",
+   "symbol": "SQQQUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 42.55,
+   "sl": 41.56831482661887,
+   "tps": [
+    43.53168517338113,
+    44.51337034676226,
+    45.49505552014339
+   ],
+   "stopPct": 2.3071331924350895,
+   "score": 13,
+   "reversal": false,
+   "sentAt": 1796165178304,
+   "chatId": "-1005780435640",
+   "messageId": 702,
+   "live": true,
+   "trigT": 1796162400000,
+   "dot": true
   }
  ]
 }
