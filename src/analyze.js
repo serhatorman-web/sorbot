@@ -53,6 +53,45 @@ function cloudPos(ind, i) {
   return c > Math.max(a, b) ? 1 : c < Math.min(a, b) ? -1 : 0;
 }
 
+// Her indikatörün sade Türkçe anlamı ve kategorisi (sadece mesaj için)
+export const IND_GROUP = {
+  RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', WaveTrend: 'mom', 'QQE MOD': 'mom',
+  'EMA50/200': 'trend', 'MA50/200': 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
+  OBV: 'flow', CMF: 'flow', Hacim: 'flow',
+};
+export function describe(ind, i, btcTrend, benchName) {
+  const { k } = ind;
+  const c = k.c[i];
+  const r = ind.rsi[i];
+  const sk = ind.stoch.k[i]; const sd = ind.stoch.d[i];
+  const h = ind.macd.hist[i]; const hp = ind.macd.hist[i - 1];
+  const cci = ind.cci[i]; const cmf = ind.cmf[i];
+  const w1 = ind.wt.wt1[i]; const w2 = ind.wt.wt2[i];
+  const obvEma = I.ema(ind.obv.slice(0, i + 1), 20)[i];
+  const vr = ind.volSma[i] > 0 ? k.v[i] / ind.volSma[i] : 0;
+  const cross = (f, s) => (!ok(s) ? 'Veri yetersiz' : f > s ? 'Altın kesişim bölgesi, uzun vade yükseliş' : 'Ölüm kesişimi bölgesi, uzun vade düşüş');
+  const d = {
+    RSI: r >= 70 ? 'Aşırı alım, düzeltme gelebilir' : r >= 55 ? 'Alıcılar güçlü' : r > 45 ? 'Kararsız bölge' : r > 30 ? 'Satıcılar güçlü' : 'Aşırı satım, tepki gelebilir',
+    StochRSI: sk >= 80 ? 'Tepede, yorulma riski' : sk <= 20 ? (sk > sd ? 'Dipten dönüyor' : 'Dipte, dönüş bekleniyor') : sk > sd ? 'Yukarı dönüyor' : 'Aşağı dönüyor',
+    MACD: h > 0 ? (h > hp ? 'Yükseliş ivmesi güçleniyor' : 'Yükseliş ivmesi zayıflıyor') : (h < hp ? 'Düşüş ivmesi güçleniyor' : 'Düşüş ivmesi zayıflıyor'),
+    'EMA50/200': cross(ind.ema50[i], ind.ema200[i]),
+    'MA50/200': cross(ind.sma50[i], ind.sma200[i]),
+    Supertrend: ind.st.dir[i] === 1 ? 'Trend yukarı, destek çizgisi altta' : 'Trend aşağı, direnç çizgisi üstte',
+    OBV: ind.obv[i] > obvEma ? 'Hacim alımı destekliyor' : 'Hacim satışı destekliyor',
+    CCI: cci > 100 ? 'Güçlü yükseliş' : cci > 50 ? 'Yükseliş' : cci < -100 ? 'Güçlü düşüş' : cci < -50 ? 'Düşüş' : 'Kararsız',
+    CMF: cmf > 0.05 ? 'Para girişi var' : cmf < -0.05 ? 'Para çıkışı var' : 'Para akışı dengeli',
+    EWO: ind.ewo[i] > 0 ? 'Yükseliş dalgasında' : 'Düşüş dalgasında',
+    Momentum: ind.mom[i] > 0 ? 'Fiyat 10 mum öncesinin üstünde' : 'Fiyat 10 mum öncesinin altında',
+    VWAP: c > ind.vwap[i] ? 'Günlük ortalamanın üstünde, alıcılar kontrolde' : 'Günlük ortalamanın altında, satıcılar kontrolde',
+    Hacim: vr >= 1.2 ? (k.c[i] >= k.o[i] ? 'Yüksek hacimli yeşil mum' : 'Yüksek hacimli kırmızı mum') : 'Hacim normal, onay yok',
+    Ichimoku: ['Bulutun altında, düşüş bölgesi', 'Bulutun içinde, kararsız bölge', 'Bulutun üstünde, yükseliş bölgesi'][cloudPos(ind, i) + 1],
+    WaveTrend: w1 >= 60 ? 'Aşırı alım bölgesi' : w1 <= -60 ? 'Aşırı satım bölgesi' : w1 > w2 ? 'Yukarı kesişimde' : 'Aşağı kesişimde',
+    'QQE MOD': ind.qqe.bar[i] === 1 ? 'Alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Satış baskısı onaylı' : 'Net sinyal yok',
+  };
+  if (benchName) d[benchName] = btcTrend === 1 ? `${benchName} yükselişte, piyasa destekliyor` : btcTrend === -1 ? `${benchName} düşüşte, piyasa baskılıyor` : `${benchName} yatay, piyasa nötr`;
+  return d;
+}
+
 // Her indikatör için AL(1) / SAT(-1) / NÖTR(0)
 export function votes(ind, i, btcTrend, benchName = 'BTC') {
   const { k } = ind;
@@ -200,7 +239,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
     entry, sl, tps, stopPct, leverage, atr: a,
-    votes: v, agree, oppose,
+    votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),
     trends, entryTrend, uppers,
     volRatio, takerBuy, rsi: r,
     candleDir: sgn(ind.k.c[last] - ind.k.o[last]),

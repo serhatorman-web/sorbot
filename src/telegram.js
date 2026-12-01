@@ -1,4 +1,5 @@
 import { config, TF_LABEL, TREND_TFS, GROUP_LABEL, SYMBOL_NAMES } from './config.js';
+import { IND_GROUP } from './analyze.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -89,6 +90,70 @@ function volumeSection(sig, meta, ex) {
   return L;
 }
 
+const TF_ICON = { '15m': '⏱️', '1h': '🕐', '4h': '🕓', '1d': '📅' };
+const TF_LONG = { '15m': '15 dakika', '1h': '1 saat', '4h': '4 saat', '1d': '1 gün' };
+
+// Trend: her zaman dilimi tek satır + işleme göre yorum + özet
+function trendSection(sig) {
+  const L = ['📈 <b>Trend Durumu</b>'];
+  const dirWord = sig.dir === 1 ? 'yükseliş' : 'düşüş';
+  for (const t of TREND_TFS) {
+    const tr = sig.trends[t];
+    const state = tr === 1 ? '🟢 Yükseliş' : tr === -1 ? '🔴 Düşüş' : '⚪ Yatay';
+    const fit = tr === sig.dir ? '✅' : tr === 0 ? '➖' : '❌';
+    L.push(`${TF_ICON[t]} ${TF_LONG[t]}: <b>${state}</b> ${fit}`);
+  }
+  const et = sig.entryTrend;
+  L.push(et === sig.dir ? `🎯 İşlem ${TF_LABEL[sig.tf]} trendiyle <b>aynı yönde</b>`
+    : et === 0 ? `🎯 ${TF_LABEL[sig.tf]} trendi yatay, işlem yeni ${dirWord} başlangıcını yakalıyor`
+      : `🎯 İşlem ${TF_LABEL[sig.tf]} trendine <b>ters</b>, dönüş denemesi`);
+  const upOk = sig.uppers.filter((u) => u.trend === sig.dir).length;
+  const upTxt = sig.uppers.map((u) => TF_LABEL[u.tf]).join(' + ');
+  L.push(upOk === sig.uppers.length ? `🏔️ Büyük resim (${upTxt}) <b>${dirWord} yönünü destekliyor</b>`
+    : upOk > 0 ? `🏔️ Büyük resim (${upTxt}) kısmen destekliyor`
+      : `🏔️ Büyük resim (${upTxt}) yatay, destek zayıf`);
+  const n = TREND_TFS.filter((t) => sig.trends[t] === sig.dir).length;
+  const opp = TREND_TFS.filter((t) => sig.trends[t] === -sig.dir).length;
+  const sum = n === 4 ? `🚀 <b>Tüm zaman dilimleri ${dirWord} yönünde, güçlü trend</b>`
+    : n === 3 ? `💪 <b>Trend büyük ölçüde ${dirWord} yönünü destekliyor</b>`
+      : opp >= 2 ? '⚠️ <b>Trende karşı işlem, risk yüksek</b>'
+        : '⚖️ <b>Trend karışık, temkinli ol</b>';
+  L.push(`🧭 Özet: ${sum}`);
+  return L;
+}
+
+const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim']);
+// İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
+function indicatorSection(sig) {
+  const L = [];
+  const icon = (v) => (v === 1 ? '🟢' : v === -1 ? '🔴' : '⚪');
+  const groups = [['mom', '🔁 Momentum ve Güç'], ['trend', '📐 Trend Göstergeleri'], ['flow', '💰 Para ve Hacim Akışı'], ['bench', '🌍 Piyasa Yönü']];
+  const total = sig.votes.length;
+  const neutral = total - sig.agree - sig.oppose;
+  L.push(`🔬 <b>İndikatörler</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`);
+  for (const [g, title] of groups) {
+    const vs = sig.votes.filter((v) => (IND_GROUP[v.name] || 'bench') === g);
+    if (!vs.length) continue;
+    const ok = vs.filter((v) => v.vote === sig.dir).length;
+    L.push('');
+    L.push(`<b>${title}</b> (${ok}/${vs.length} lehte)`);
+    for (const v of vs) {
+      const num = NUMERIC.has(v.name) && v.text !== '-' ? v.text.split(' ').pop() : '';
+      const val = num ? ` <code>${esc(num)}</code>` : '';
+      L.push(`${icon(v.vote)} <b>${esc(v.name)}</b>${val} · ${esc((sig.desc && sig.desc[v.name]) || v.text)}`);
+    }
+  }
+  const net = (sig.agree - sig.oppose) / total;
+  const side = sig.dir === 1 ? 'LONG' : 'SHORT';
+  const sum = net >= 0.6 ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
+    : net >= 0.3 ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
+      : net > 0 ? `↗️ İndikatörler ${side} yönüne hafif eğilimli`
+        : '⚠️ <b>İndikatörler bu yönü desteklemiyor</b>';
+  L.push('');
+  L.push(`🧭 Özet: ${sum}`);
+  return L;
+}
+
 export function formatSignal(sig, meta) {
   const d = decimals(meta.tickSize, sig.entry);
   const f = (x) => x.toFixed(d);
@@ -113,17 +178,10 @@ export function formatSignal(sig, meta) {
   lines.push(...volumeSection(sig, meta, ex));
   lines.push('');
 
-  lines.push('📈 <b>Trend Tablosu</b>');
-  lines.push('<pre>' + TREND_TFS.map((t) => `${pad(TF_LABEL[t], 5)} ${trendTxt(sig.trends[t])}`).join('\n') + '</pre>');
-  const inTrend = sig.entryTrend === sig.dir;
-  lines.push(`${inTrend ? '✅' : '⚠️'} İşlem ${TF_LABEL[sig.tf]} trend yönünde${inTrend ? '' : ' <b>değil</b>'}`);
-  const upAll = sig.uppers.every((u) => u.trend === sig.dir);
-  const upTxt = sig.uppers.map((u) => `${TF_LABEL[u.tf]} ${u.trend === 1 ? '↑' : u.trend === -1 ? '↓' : '→'}`).join(' · ');
-  lines.push(`${upAll ? '✅' : '⚠️'} Üst trend: ${upTxt} ${upAll ? '(uyumlu)' : '(kısmen uyumlu)'}`);
+  lines.push(...trendSection(sig));
   lines.push('');
-
-  lines.push(`🧭 <b>İndikatörler</b> (${sig.agree} lehte / ${sig.oppose} aleyhte / ${sig.votes.length - sig.agree - sig.oppose} nötr)`);
-  lines.push('<pre>' + sig.votes.map((v) => `${pad(v.name, 10)} ${esc(pad(v.text, 11))} ${voteTxt(v.vote)}`).join('\n') + '</pre>');
+  lines.push(...indicatorSection(sig));
+  lines.push('');
 
   lines.push(`⚡ Tetik: ${esc(sig.trigger.join(', '))}`);
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
