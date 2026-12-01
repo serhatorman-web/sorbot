@@ -4115,6 +4115,132 @@
    "sentAt": 1796136439564,
    "chatId": "-1005602567721",
    "messageId": 186
+  },
+  {
+   "id": "SKDDUSDT|15m|-1|1796136500367",
+   "symbol": "SKDDUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 7.467,
+   "sl": 7.789233581402212,
+   "tps": [
+    7.144766418597787,
+    6.822532837195575,
+    6.5002992557933625
+   ],
+   "stopPct": 4.315435668972978,
+   "score": 77,
+   "reversal": false,
+   "sentAt": 1796136500367,
+   "chatId": "-1005780435640",
+   "messageId": 234
+  },
+  {
+   "id": "SKHYUSDT|15m|1|1796136503592",
+   "symbol": "SKHYUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 132.83,
+   "sl": 130.24235642676985,
+   "tps": [
+    135.41764357323018,
+    138.00528714646038,
+    140.59293071969054
+   ],
+   "stopPct": 1.948086707242476,
+   "score": 63,
+   "reversal": false,
+   "sentAt": 1796136503592,
+   "chatId": "-1005780435640",
+   "messageId": 235
+  },
+  {
+   "id": "VVVUSDT|15m|1|1796136504189",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 25.389,
+   "sl": 24.8341955135761,
+   "tps": [
+    25.9438044864239,
+    26.4986089728478,
+    27.053413459271702
+   ],
+   "stopPct": 2.1852159849694788,
+   "score": 38,
+   "reversal": false,
+   "sentAt": 1796136504189,
+   "chatId": "-1005602567721",
+   "messageId": 187
+  },
+  {
+   "id": "AVAXUSDT|15m|1|1796136507476",
+   "symbol": "AVAXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 6.603,
+   "sl": 6.5301306256574,
+   "tps": [
+    6.675869374342599,
+    6.7487387486851995,
+    6.821608123027799
+   ],
+   "stopPct": 1.103579802250488,
+   "score": 30,
+   "reversal": false,
+   "sentAt": 1796136507476,
+   "chatId": "-1005602567721",
+   "messageId": 188
+  },
+  {
+   "id": "LINKUSDT|15m|1|1796136510757",
+   "symbol": "LINKUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 9.184,
+   "sl": 9.07142317365981,
+   "tps": [
+    9.29657682634019,
+    9.40915365268038,
+    9.52173047902057
+   ],
+   "stopPct": 1.2257929697320402,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796136510757,
+   "chatId": "-1005602567721",
+   "messageId": 189
+  },
+  {
+   "id": "BNBUSDT|15m|1|1796136513982",
+   "symbol": "BNBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 563.17,
+   "sl": 558.2034826540498,
+   "tps": [
+    568.1365173459501,
+    573.1030346919002,
+    578.0695520378503
+   ],
+   "stopPct": 0.8818859928529779,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796136513982,
+   "chatId": "-1005602567721",
+   "messageId": 190
   }
  ]
 }
