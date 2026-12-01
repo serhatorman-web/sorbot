@@ -63,7 +63,9 @@ export const config = {
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
   // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
-  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 1),
+  // Test (tools/canli-yuvarlak-test.mjs, 40 sembol, 15dk): eşik 1 → kapanışta duran %85 (MSFT 00:33 kayboldu),
+  // 2 → %91, 3 → %95, 4 → %99 (yine ort. kapanıştan ~10 dk önce), 5 → %100. 4'e ulaşmayan yuvarlak kapanışta gelir.
+  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 4),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
