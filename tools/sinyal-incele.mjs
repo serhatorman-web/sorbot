@@ -1,6 +1,7 @@
 // Gönderilmiş bir sinyalin o anki gösterge durumunu yeniden hesaplar (grafikte neden görünmüyor sorusu için).
 // Kullanım: node tools/sinyal-incele.mjs ETHUSDT 15m 2026-12-01T12:45Z [1|-1]
 import * as B from '../src/binance.js';
+import { config } from '../src/config.js';
 import { compute, wtDot, confluenceAt, coreEvents } from '../src/analyze.js';
 
 const [symbol, tf, barIso, dirArg = '1'] = process.argv.slice(2);
@@ -18,4 +19,6 @@ for (let i = idx - 6; i <= idx; i++) {
 }
 const st = confluenceAt(ind, idx, dir, 0, true);
 console.log('\nonaylayan:', st.names.join(', '), '| çekirdek 4/4:', st.core);
+const d = wtDot(ind, idx);
+console.log(`WT kesişim açıklığı: ${d.gap.toFixed(1)} (en az ${config.wtMinGap}) → ${d.gap >= config.wtMinGap ? 'geçer' : 'ELENİR'}`);
 for (const e of coreEvents(ind, idx, dir)) console.log(` - ${tr(e.t)} ${e.text}`);

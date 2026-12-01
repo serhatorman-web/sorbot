@@ -117,10 +117,11 @@ export function wtDot(ind, i) {
   const { wt1, wt2 } = ind.wt;
   for (let j = i; j > 0 && j > i - 300; j--) {
     if (!ok(wt1[j]) || !ok(wt2[j - 1])) break;
-    if (wt1[j] > wt2[j] && wt1[j - 1] <= wt2[j - 1]) return { dir: 1, barsAgo: i - j, level: wt1[j] };
-    if (wt1[j] < wt2[j] && wt1[j - 1] >= wt2[j - 1]) return { dir: -1, barsAgo: i - j, level: wt1[j] };
+    // gap: kesişim mumunda WT1 ile WT2 arasındaki açıklık (1 puanlık "yapışık" kesişimler zayıf)
+    if (wt1[j] > wt2[j] && wt1[j - 1] <= wt2[j - 1]) return { dir: 1, barsAgo: i - j, level: wt1[j], gap: wt1[j] - wt2[j] };
+    if (wt1[j] < wt2[j] && wt1[j - 1] >= wt2[j - 1]) return { dir: -1, barsAgo: i - j, level: wt1[j], gap: wt2[j] - wt1[j] };
   }
-  return { dir: 0, barsAgo: -1, level: NaN };
+  return { dir: 0, barsAgo: -1, level: NaN, gap: 0 };
 }
 
 // Fiyatın EMA/MA'lara göre konumu: { above, total }
@@ -354,6 +355,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // Sadece çekirdek onaylı sinyaller (kullanıcının yöntemi). Tek başına MACD/EMA/Supertrend vb. tetikler gönderilmez
   // (ör. ZEC 01.12 14:00: çekirdek onay 13:30'daydı, 14:00'teki geç MACD kesişimi ayrı sinyal olarak gitmişti).
   if (!forced && config.coreOnly && !fullConf) return null;
+  // Zayıf (yapışık) WaveTrend kesişimi: ETH 01.12 16:00 tipi yanlış sinyal
+  if (!forced && config.wtMinGap > 0 && dot.gap < config.wtMinGap) return null;
   const strongConf = fullConf || (conf?.names.length || 0) >= 5;
   const against = uppers.filter((u) => u.trend === -dir).length;
   const reversal = strongConf && against > 0 && (fullConf || against <= 1);

@@ -66,6 +66,7 @@ jobs:
           MAX_LEVERAGE: ${{ vars.MAX_LEVERAGE }}
           COOLDOWN_BARS: ${{ vars.COOLDOWN_BARS }}
           ST_MIN_SCORE: ${{ vars.ST_MIN_SCORE }}
+          WT_MIN_GAP: ${{ vars.WT_MIN_GAP }}
         run: |
           git config user.name "sorbot"
           git config user.email "sorbot@users.noreply.github.com"
