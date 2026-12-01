@@ -251,10 +251,6 @@ export function formatSignal(sig, meta) {
   const tfText = ign ? '5dk' : TF_LABEL[sig.tf];
   const head = ign ? (long ? '🚀 <b>PUMP BAŞLIYOR · LONG</b>' : '💣 <b>DUMP BAŞLIYOR · SHORT</b>') : long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>';
   lines.push(`${head} · <b>#${esc(sig.symbol)}${trName}</b> · ${tfText} · #${GROUP_LABEL[sig.group] || sig.group}`);
-  if (sig.live) {
-    const left = Math.max(0, Math.ceil((sig.triggerBarTime + TF_MS[sig.tf] - Date.now()) / 60e3));
-    lines.push(`⚡ <b>ERKEN UYARI</b> · ${TF_LABEL[sig.tf]} mum henüz kapanmadı · kapanışa ~${left} dk · onay mum kapanışına kadar değişebilir`);
-  }
   if (ign) {
     if (ign.burst) lines.push(`⚡ <b>1dk HACİM PATLAMASI</b> · hareketin ilk dakikası`);
     lines.push(`⚡ ${ign.burst ? 'Son 1 dk' : 'Son 10 dk'}: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
