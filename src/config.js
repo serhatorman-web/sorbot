@@ -37,6 +37,13 @@ export const config = {
     NASDAQ: { atrMult: num('IGN_ATR_NASDAQ', 2.5), minPct: num('IGN_MINPCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 3), taker: num('IGN_TAKER_NASDAQ', 0.6), confirm: num('IGN_CONFIRM_NASDAQ', 0), minStop: 0.3, maxStop: 3 },
     EMTIA: { atrMult: num('IGN_ATR_EMTIA', 2.5), minPct: num('IGN_MINPCT_EMTIA', 0.4), vol: num('IGN_VOL_EMTIA', 4), taker: num('IGN_TAKER_EMTIA', 0.6), confirm: num('IGN_CONFIRM_EMTIA', 0), minStop: 0.2, maxStop: 2 },
   },
+  // 1dk hacim patlaması (sadece kripto, her dakika): pump/dump'ın ilk dakikasında sinyal
+  burst1m: {
+    enabled: bool('BURST_1M', true),
+    vol: num('BURST_VOL', 20), // 1dk hacmi son 30 dk ortalamasının en az katı
+    minPct: num('BURST_MINPCT', 0.3), // 1dk mum hareketi en az %
+    taker: num('BURST_TAKER', 0.65),
+  },
   ignitionRangeBars: 24, // 24 × 5dk = 2 saatlik zirve/dip
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
@@ -45,7 +52,11 @@ export const config = {
   wtFilter: bool('WT_FILTER', true), // WaveTrend son yuvarlağı yeşilse sadece LONG, kırmızıysa sadece SHORT sinyali
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
-  confluenceVolMult: num('CONFLUENCE_VOL', 1.2), // çoklu onay mumunun hacmi ortalamanın en az katı
+  // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
+  // elenmişti). İstenirse CONFLUENCE_VOL ile ortalama hacmin katı olarak geri açılabilir.
+  confluenceVolMult: num('CONFLUENCE_VOL', 0),
+  confluenceCandle: bool('CONFLUENCE_CANDLE', false), // sinyal mumu yön renginde olmalı mı
+  fiveMinSignals: bool('FIVE_MIN_SIGNALS', true), // 5dk grafikte de sinyal onay 4/4 sinyali gönder (her 5dk kapanışında)
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 0), // kanal başına taramada en fazla sinyal; 0 = sınırsız (işlem kaçmasın)
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   // Sadece çekirdek onaylı sinyaller gittiği için kısa tutuldu: geri çekilmeden sonra gelen yeni çekirdek onay da gelsin
@@ -70,10 +81,10 @@ export const config = {
   timezone: env.TZ_DISPLAY || 'Europe/Istanbul',
 };
 
-export const TF_MS = { '15m': 15 * 60e3, '1h': 60 * 60e3, '4h': 4 * 60 * 60e3, '1d': 24 * 60 * 60e3 };
-export const TF_LABEL = { '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': '1gün' };
+export const TF_MS = { '5m': 5 * 60e3, '15m': 15 * 60e3, '1h': 60 * 60e3, '4h': 4 * 60 * 60e3, '1d': 24 * 60 * 60e3 };
+export const TF_LABEL = { '5m': '5dk', '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': '1gün' };
 // Her giriş zaman dilimi için bakılacak üst trendler
-export const UPPER_TF = { '15m': ['1h', '4h'], '1h': ['4h', '1d'], '4h': ['1d'] };
+export const UPPER_TF = { '5m': ['15m', '1h'], '15m': ['1h', '4h'], '1h': ['4h', '1d'], '4h': ['1d'] };
 export const TREND_TFS = ['15m', '1h', '4h', '1d'];
 
 // Her grup için kıyas (piyasa yönü) sembolü. null → kıyas yok (nötr puan).

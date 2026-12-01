@@ -207,7 +207,8 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin, statu
   const late = { qqe: qqe.bar[i] === dir, dyna: up ? dyna[i] > 0 : dyna[i] < 0 };
   if (statusOnly) return { names: fresh, aligned, core, late, alignedNames: checks.filter(([, , a]) => a).map(([n]) => n) };
   const k = ind.k;
-  const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];
+  // Mum rengi şartı da varsayılan kapalı (kullanıcı: "sinyal onay olunca zamanında gelsin"); CONFLUENCE_CANDLE=true ile açılır
+  const candleOk = !config.confluenceCandle || (up ? k.c[i] > k.o[i] : k.c[i] < k.o[i]);
   const volOk = ind.volSma[i - 1] > 0 && k.v[i] >= config.confluenceVolMult * ind.volSma[i - 1];
   // Supertrend'e bakılmaz: Supertrend al-sat'ı geç verir, momentum göstergeleri dönüşü daha erken yakalar
   if (!candleOk || !volOk) return null;

@@ -50,6 +50,15 @@ yuvarlağa bakılır. Her mesajda "🟢 WaveTrend yeşil yuvarlak (LONG) · 2 mu
 Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olarak yazılır). Çoklu onayda WaveTrend, yuvarlak son
 6 mum içinde çıktıysa onay sayılır: önce yuvarlak, ardından diğer 5 göstergenin onayı (ETH 01.12 05:00, GRAM 11:30).
 
+## Zamanında sinyal: 5dk sinyal onay, hacim/mum şartı yok, 1dk hacim patlaması
+- **5dk sinyal onay 4/4**: her 5dk mum kapanışında (fast.js) WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönerse sinyal
+  gider (ör. DUSK 15:50, PEPE 16:05 — pump/dump başlamadan önce). Kapatmak için `FIVE_MIN_SIGNALS=false`.
+- Sinyal onayında **hacim ve mum rengi şartı yok** (BTC 15dk 14:45 onayı 0.6x hacimle elenmişti). Geri açmak için
+  `CONFLUENCE_VOL=1.2`, `CONFLUENCE_CANDLE=true`.
+- **1dk hacim patlaması** (sadece kripto): 1dk hacim son 30 dk ortalamasının ≥20 katı, hareket ≥%0.3, alıcı/satıcı ≥%65,
+  1 saatlik zirve/dip kırılımı → pump/dump sinyali hareketin ilk dakikasında (DUSK: 15:59 yerine 15:57). `BURST_1M=false` ile kapanır.
+- Uyarı: 5dk sinyal onayı çok sık oluşur (01.12 15:00-16:45 arası kriptoda 173 kez); test: `node tools/onay5-test.mjs`.
+
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
 `src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /
 "💣 DUMP BAŞLIYOR · SHORT" sinyali hemen giriş planıyla gönderilir:

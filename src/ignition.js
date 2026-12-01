@@ -58,6 +58,41 @@ export function ignitionAt(k, i, group, atr) {
   };
 }
 
+/**
+ * 1 dakikalık hacim patlaması (sadece kripto): hareketin İLK dakikasında yakalar (ör. DUSK 15:56, 5dk kuralı 15:59'da yakalamıştı).
+ * k: 1dk mumlar (kapanmış), i: son kapanan mum. Koşullar: hacim son 30 dk ortalamasının ≥ vol katı, mum hareketi ≥ minPct ve
+ * ≥ 2 ATR(1dk), alıcı (dump'ta satıcı) payı ≥ taker, son 1 saatin zirvesi/dibi kırılmış.
+ * Test (tools/hacim-patlama-test.mjs, ~25 saat): kriptoda günde ~48, TP1 %52, ort +0.29R; Nasdaq/Emtia'da eksi.
+ */
+export function burst1mAt(k, i, atr1) {
+  const T = config.burst1m;
+  if (i < 125) return null;
+  let vs = 0;
+  for (let j = i - 31; j <= i - 2; j++) vs += k.v[j];
+  const avg = vs / 30;
+  if (!(avg > 0)) return null;
+  const volX = k.v[i] / avg;
+  if (volX < T.vol) return null;
+  const mv = ((k.c[i] - k.o[i]) / k.o[i]) * 100;
+  const dir = sgn(mv);
+  if (!dir || Math.abs(mv) < T.minPct || Math.abs(k.c[i] - k.o[i]) < 2 * atr1[i - 1]) return null;
+  const taker = k.v[i] > 0 ? k.tbv[i] / k.v[i] : 0.5;
+  if (dir === 1 ? taker < T.taker : taker > 1 - T.taker) return null;
+  const rangeHi = Math.max(...k.h.slice(i - 61, i));
+  const rangeLo = Math.min(...k.l.slice(i - 61, i));
+  if (dir === 1 ? k.c[i] <= rangeHi : k.c[i] >= rangeLo) return null;
+  const a = atr1[i];
+  const entry = k.c[i];
+  const swing = dir === 1 ? Math.min(...k.l.slice(i - 4, i + 1)) - 0.2 * a : Math.max(...k.h.slice(i - 4, i + 1)) + 0.2 * a;
+  let dist = Math.abs(entry - swing);
+  dist = Math.min(Math.max(dist, 0.004 * entry), 0.03 * entry);
+  return {
+    dir, mv, mvAtr: Math.abs(k.c[i] - k.o[i]) / atr1[i - 1], volX, taker, rangeHi, rangeLo, breakLevel: dir === 1 ? rangeHi : rangeLo,
+    entry, sl: entry - dir * dist, tps: config.tpR.map((R) => entry + dir * dist * R), stopPct: (dist / entry) * 100,
+    chaseLimit: entry + dir * dist * 0.3, burst: true,
+  };
+}
+
 export function atr5(k) {
   return I.atr(k.h, k.l, k.c, 14);
 }

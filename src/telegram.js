@@ -142,10 +142,15 @@ function triggerText(t, dir) {
   if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
   if (t.startsWith('QQE MOD')) return up ? '🟦 <b>QQE MOD maviye döndü:</b> alım baskısı onaylandı' : '🟪 <b>QQE MOD pembeye döndü:</b> satış baskısı onaylandı';
   if (t.startsWith('Çoklu onay:')) return `🎯 <b>Çoklu onay:</b> ${esc(t.slice(11).trim())} aynı anda ${up ? 'yukarı' : 'aşağı'} döndü; hacimli ${up ? 'yeşil' : 'kırmızı'} mum`;
-  const pm = t.match(/^(Pump|Dump) başlangıcı: ([+-][\d.]+%), ([\d.]+)x hacim$/);
-  if (pm) return pm[1] === 'Pump'
-    ? `🚀 <b>Pump başlıyor:</b> son 10 dk'da ${pm[2]}, ortalamanın ${pm[3]} katı hacimle 2 saatlik zirve kırıldı`
-    : `💣 <b>Dump başlıyor:</b> son 10 dk'da ${pm[2]}, ortalamanın ${pm[3]} katı hacimle 2 saatlik dip kırıldı`;
+  const pm = t.match(/^(Pump|Dump) başlangıcı( \(1dk\))?: ([+-][\d.]+%), ([\d.]+)x hacim$/);
+  if (pm) {
+    const one = !!pm[2];
+    const win = one ? "son 1 dk'da" : "son 10 dk'da";
+    const lvl = one ? '1 saatlik' : '2 saatlik';
+    return pm[1] === 'Pump'
+      ? `🚀 <b>Pump başlıyor:</b> ${win} ${pm[3]}, ortalamanın ${pm[4]} katı hacimle ${lvl} zirve kırıldı`
+      : `💣 <b>Dump başlıyor:</b> ${win} ${pm[3]}, ortalamanın ${pm[4]} katı hacimle ${lvl} dip kırıldı`;
+  }
   return `⚡ ${esc(t)}`;
 }
 
@@ -233,7 +238,8 @@ export function formatSignal(sig, meta) {
   const head = ign ? (long ? '🚀 <b>PUMP BAŞLIYOR · LONG</b>' : '💣 <b>DUMP BAŞLIYOR · SHORT</b>') : long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>';
   lines.push(`${head} · <b>#${esc(sig.symbol)}${trName}</b> · ${tfText} · #${GROUP_LABEL[sig.group] || sig.group}`);
   if (ign) {
-    lines.push(`⚡ Son 10 dk: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
+    if (ign.burst) lines.push(`⚡ <b>1dk HACİM PATLAMASI</b> · hareketin ilk dakikası`);
+    lines.push(`⚡ ${ign.burst ? 'Son 1 dk' : 'Son 10 dk'}: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
   }
   // Tüm sinyallerde aynı onay formatı: çekirdek 4'lü (WaveTrend, RSI, StochRSI, MACD) + arkadan gelen QQE MOD / DynaRange
   const ms = sig.mstat;
@@ -280,7 +286,7 @@ export function formatSignal(sig, meta) {
   lines.push('');
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
   // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 / 240 dk)
-  const tvInterval = ign ? '5' : { '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
+  const tvInterval = ign ? '5' : { '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
   lines.push(`🕒 ${time} · 📈 <a href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&amp;interval=${tvInterval}">Grafiği ${tfText} TradingView'da aç</a>`);
   lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
   return lines.join('\n');
@@ -295,7 +301,7 @@ function ignitionPlan(sig, f, pct, long) {
   L.push(`🧾 <b>Hemen Giriş Planı (${long ? 'LONG' : 'SHORT'})</b>`, HR);
   L.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şimdi (piyasa emri)`);
   L.push(`🏃 En fazla <code>${f(g.chaseLimit)}</code> seviyesine kadar gir; fiyat bunu geçtiyse geç kaldın, girme`);
-  L.push(`📍 Kırılan seviye: <code>${f(g.breakLevel)}</code> (2 saatlik ${long ? 'zirve' : 'dip'})`);
+  L.push(`📍 Kırılan seviye: <code>${f(g.breakLevel)}</code> (${g.burst ? '1 saatlik' : '2 saatlik'} ${long ? 'zirve' : 'dip'})`);
   L.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · kırılan seviyenin ${long ? 'altı' : 'üstü'}; fiyat geri dönerse hareket başarısız`);
   const notes = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
   sig.tps.forEach((tp, i) => L.push(`${NUMS[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${notes[i] ? ` · ${notes[i]}` : ''}`));
@@ -370,7 +376,7 @@ export function claudePrompt(sig) {
 }
 
 export function signalButtons(sig) {
-  const tfi = sig.pump ? '5' : { '15m': '15', '1h': '60', '4h': '240' }[sig.tf] || '60';
+  const tfi = sig.pump ? '5' : { '5m': '5', '15m': '15', '1h': '60', '4h': '240' }[sig.tf] || '60';
   const chart = `https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(`BINANCE:${sig.symbol}.P`)}&interval=${tfi}`;
   // Telegram buton bağlantısını kısa tut: sığmazsa sondan satır atılır (en önemli bilgiler başta)
   const lines = claudePrompt(sig).split('\n');

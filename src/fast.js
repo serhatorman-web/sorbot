@@ -3,7 +3,7 @@
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
 import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents } from './analyze.js';
-import { ignitionAt, atr5 } from './ignition.js';
+import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
 
@@ -20,14 +20,41 @@ async function main() {
   state.sent ||= {};
   const groupOf = loadSymbols();
   const hits = [];
+  const five = []; // 5dk kapanışında sinyal onay kontrolü yapılacak semboller
 
   await B.pool([...groupOf.keys()], config.concurrency, async (sym) => {
     try {
       const group = groupOf.get(sym);
-      const k = await B.klines(sym, '5m', 150, true); // açık mum dahil
+      const k = await B.klines(sym, '5m', 300, true); // açık mum dahil (5dk sinyal onayı için en az 210 mum gerekir)
       const atr = atr5(k);
       const n = k.c.length;
       let ind5 = null;
+
+      // 0) 5dk sinyal onay 4/4 (WaveTrend yuvarlak + RSI + StochRSI + MACD): 5dk mum kapanır kapanmaz
+      //    (ör. DUSK 15:50, PEPE 16:05 — pump/dump hareketi başlamadan önce)
+      if (config.fiveMinSignals && n >= 3 && Date.now() - k.t[n - 1] < 55e3) { // açık mum yeni başladı = 5dk mum az önce kapandı
+        const kc = { ...k };
+        for (const f of ['t', 'o', 'h', 'l', 'c', 'v', 'qv', 'tbv']) kc[f] = k[f].slice(0, n - 1); // sadece kapanmış mumlar
+        kc.livePrice = k.c[n - 1];
+        five.push({ sym, group, ind5c: compute(kc) });
+      }
+
+      // 1) Kripto: 1dk hacim patlaması (hareketin ilk dakikası) — 5dk kuralından önce bakılır
+      if (group === 'KRIPTO' && config.burst1m.enabled) {
+        const k1 = await B.klines(sym, '1m', 130); // sadece kapanmış 1dk mumlar
+        const b = burst1mAt(k1, k1.c.length - 1, atr5(k1));
+        if (b) {
+          const kind = b.dir === 1 ? 'pump' : 'dump';
+          const last = state.sent[`${sym}|${kind}`];
+          if (!(last && Date.now() - last < config.pumpCooldownMin * 60e3)) {
+            ind5 = compute(k);
+            b.confirm = confirmCount(ind5, n - 1, b.dir);
+            b.wtDot = wtDot(ind5, n - 1);
+            hits.push({ sym, group, ign: b, kind, ind5, i: n - 1 });
+            return;
+          }
+        }
+      }
       // Önce açık mum (en erken), yoksa az önce kapanan mum
       for (const i of [n - 1, n - 2]) {
         const ign = ignitionAt(k, i, group, atr);
@@ -59,7 +86,7 @@ async function main() {
       if (b && !benchCache[b.symbol]) benchCache[b.symbol] = await loadAll(b.symbol);
       const inds = await loadAll(h.sym);
       const g = h.ign;
-      const label = `${g.dir === 1 ? 'Pump' : 'Dump'} başlangıcı: ${g.mv >= 0 ? '+' : ''}${g.mv.toFixed(2)}%, ${g.volX.toFixed(1)}x hacim`;
+      const label = `${g.dir === 1 ? 'Pump' : 'Dump'} başlangıcı${g.burst ? ' (1dk)' : ''}: ${g.mv >= 0 ? '+' : ''}${g.mv.toFixed(2)}%, ${g.volX.toFixed(1)}x hacim`;
       const s = evaluate(h.sym, '15m', inds, b ? benchCache[b.symbol] : null, {
         group: h.group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(h.sym), isBench: !!b && b.symbol === h.sym,
         forced: { dir: g.dir, kind: h.kind, names: [label], ign: g },
@@ -92,7 +119,38 @@ async function main() {
       console.log(`${h.sym}: ${e.message}`);
     }
   }
-  console.log(`Hızlı tarama: ${groupOf.size} sembol · erken pump/dump: ${hits.length} · gönderilen: ${sent} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
+  // ---- 5dk sinyal onay 4/4 sinyalleri (5dk mum kapanışında) ----
+  let sent5 = 0;
+  for (const f of five) {
+    try {
+      const li = f.ind5c.k.c.length - 1;
+      const dirs = [1, -1].filter((d) => confluenceAt(f.ind5c, li, d)?.core && wtDot(f.ind5c, li).dir === d);
+      if (!dirs.length) continue;
+      const b = GROUP_BENCHMARK[f.group];
+      if (b && !benchCache[b.symbol]) benchCache[b.symbol] = await loadAll(b.symbol);
+      const inds = { ...(await loadAll(f.sym)), '5m': f.ind5c };
+      const bench = b ? { ...benchCache[b.symbol] } : null;
+      if (bench && !bench['5m']) bench['5m'] = compute(await B.klines(b.symbol, '5m', 300));
+      const s = evaluate(f.sym, '5m', inds, bench, { group: f.group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(f.sym), isBench: !!b && b.symbol === f.sym });
+      if (!s || !s.fullConf) continue;
+      const key = `${f.sym}|5m|${s.dir}`;
+      if (state.sent[key] && s.triggerBarTime - state.sent[key] < config.cooldownBars * 5 * 60e3) continue;
+      finalize(s, await B.futuresExtras(f.sym, '5m'));
+      const ch = channelFor(s);
+      tick ||= await B.tickers24h().catch(() => new Map());
+      const t = tick.get(f.sym);
+      const mid = await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch, null, signalButtons(s));
+      recordSignal(s, ch, mid);
+      state.sent[key] = s.triggerBarTime;
+      sent5++;
+      console.log(`  [${f.group}] ${f.sym} 5m ${s.dir === 1 ? 'LONG' : 'SHORT'} sinyal onay 4/4`);
+    } catch (e) {
+      console.log(`${f.sym} 5dk: ${e.message}`);
+    }
+  }
+  sent += sent5;
+
+  console.log(`Hızlı tarama: ${groupOf.size} sembol · 5dk sinyal onay: ${sent5} · erken pump/dump: ${hits.length} · gönderilen: ${sent} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
   if (sent && !config.dryRun) saveState(state);
 }
 
