@@ -63,14 +63,19 @@ export const IND_GROUP = {
   EMA50: 'trend', MA50: 'trend', EMA200: 'trend', MA200: 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
   OBV: 'flow', CMF: 'flow', Hacim: 'flow',
 };
-// Fiyat tek bir ortalamaya göre: üstünde AL (1), altında SAT (−1), çok yakınında (0.2 ATR içinde) NÖTR (0)
+// Fiyat tek bir ortalamaya göre: üstünde AL (1), altında SAT (−1), kararsızsa NÖTR (0).
+// Kararsız (kullanıcının grafiği, WLFI 01.12 14:45–17:00): fiyat ortalamanın 0.2 ATR yakınında, ya da son 10 mumda
+// ortalamanın içinden en az 2 kez geçip gelmiş ve ondan hâlâ 1 ATR'den az uzakta (çizgilerin arasında yatay gidiyor).
 export const MA_LINES = [['EMA50', 'ema50'], ['MA50', 'sma50'], ['EMA200', 'ema200'], ['MA200', 'sma200']];
 export function maVote(ind, i, key) {
-  const m = ind[key][i]; const c = ind.k.c[i];
-  if (!ok(m)) return { vote: 0, pct: NaN };
-  const pct = ((c - m) / m) * 100;
-  const vote = Math.abs(c - m) <= 0.2 * (ind.atr[i] || 0) ? 0 : sgn(c - m);
-  return { vote, pct };
+  const m = ind[key]; const c = ind.k.c; const a = ind.atr[i] || 0;
+  if (!ok(m[i])) return { vote: 0, pct: NaN };
+  const d = c[i] - m[i];
+  const pct = (d / m[i]) * 100;
+  if (Math.abs(d) <= 0.2 * a) return { vote: 0, pct };
+  let crosses = 0;
+  for (let j = Math.max(1, i - 9); j <= i; j++) if (ok(m[j - 1]) && sgn(c[j] - m[j]) !== sgn(c[j - 1] - m[j - 1])) crosses++;
+  return { vote: crosses >= 2 && Math.abs(d) < a ? 0 : sgn(d), pct };
 }
 
 export function describe(ind, i, btcTrend, benchName) {
@@ -86,7 +91,7 @@ export function describe(ind, i, btcTrend, benchName) {
   const maTxt = (name, key) => {
     const { vote, pct } = maVote(ind, i, key);
     if (!ok(pct)) return 'Veri yetersiz';
-    return vote === 1 ? `Fiyat ${name} üstünde → AL` : vote === -1 ? `Fiyat ${name} altında → SAT` : `Fiyat ${name} çok yakınında → nötr`;
+    return vote === 1 ? `Fiyat ${name} üstünde → AL` : vote === -1 ? `Fiyat ${name} altında → SAT` : `Fiyat ${name} etrafında gidip geliyor, kararsız → nötr`;
   };
   const d = {
     RSI: r >= 70 ? 'Aşırı alım, düzeltme gelebilir' : r >= 55 ? 'Alıcılar güçlü' : r > 45 ? 'Kararsız bölge' : r > 30 ? 'Satıcılar güçlü' : 'Aşırı satım, tepki gelebilir',
