@@ -170,7 +170,8 @@ function triggerSection(sig) {
     L.push(`🕯️ Sinyal mumu <b>${hhmm(b.t)}</b>: ${b.chg >= 0 ? '+' : ''}${b.chg.toFixed(2)}% ${b.chg >= 0 ? 'yeşil' : 'kırmızı'} · hacim ortalamanın ${b.vol.toFixed(1)} katı`);
   }
   // Aynı mumda gerçekleşen diğer olaylar (sinyali tek başına üretmezler, bilgi amaçlı)
-  const extras = sig.trigger.filter((t) => !t.startsWith('Çoklu onay') && !t.startsWith('WaveTrend') && !t.startsWith('StochRSI') && t !== pumpLabel);
+  // (çekirdekte zaten yazan WaveTrend/StochRSI/MACD olayları tekrar edilmez)
+  const extras = sig.trigger.filter((t) => !t.startsWith('Çoklu onay') && !t.startsWith('WaveTrend') && !t.startsWith('StochRSI') && t !== 'MACD kesişimi' && t !== pumpLabel);
   if (extras.length) {
     L.push('➕ Aynı mumda ayrıca:');
     for (const t of extras) L.push(triggerText(t, sig.dir));

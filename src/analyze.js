@@ -1,5 +1,5 @@
 import * as I from './indicators.js';
-import { config, UPPER_TF } from './config.js';
+import { config, UPPER_TF, TF_MS } from './config.js';
 
 const ok = Number.isFinite;
 const sgn = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
@@ -305,8 +305,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // Tetik son N kapanmış mumda (en yenisi öncelikli). forced: erken pump/dump sinyali (tetik ve filtreler atlanır, seviyeler ignition.js'den gelir)
   const forced = opts.forced || null;
   let trig = forced ? { i: last, dir: forced.dir, names: forced.names } : null;
+  const now = opts.now ?? Date.now();
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
+    // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
+    // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
+    if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
     // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
     const st = ind.st.dir;
     const stNames = st[i] && st[i - 1] === -st[i] ? triggerAt(ind, i, st[i]) : null;
@@ -394,7 +398,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot, confLate: conf?.late || null,
-    mstat: momentumStatus(ind, last, dir), // mesajdaki onay satırları için
+    mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
     events: coreEvents(ind, trig.i, dir),
     sigBar: { t: ind.k.t[trig.i], chg: ((ind.k.c[trig.i] - ind.k.o[trig.i]) / ind.k.o[trig.i]) * 100, vol: ind.volSma[trig.i - 1] > 0 ? ind.k.v[trig.i] / ind.volSma[trig.i - 1] : 0 },

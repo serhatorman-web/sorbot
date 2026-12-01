@@ -51,7 +51,8 @@ export const config = {
   // Sadece çekirdek onaylı sinyaller gittiği için kısa tutuldu: geri çekilmeden sonra gelen yeni çekirdek onay da gelsin
   // (ör. ZEC 12:00 sinyalinden 6 mum sonra 13:30'da yeni çekirdek onay vardı)
   cooldownBars: num('COOLDOWN_BARS', 4), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
-  triggerLookback: num('TRIGGER_LOOKBACK', 2), // tetik son kaç kapanmış mumda aranır (cron gecikmesine karşı)
+  triggerLookback: num('TRIGGER_LOOKBACK', 2),
+  maxSignalAgeMin: num('MAX_SIGNAL_AGE_MIN', 20), // tetik mumu bundan daha önce kapandıysa sinyal gönderilmez (bayat) // tetik son kaç kapanmış mumda aranır (cron gecikmesine karşı)
 
   tpR: list('TP_R', '1,2,3').map(Number), // TP'ler risk (R) katı olarak
   slAtrMin: num('SL_ATR_MIN', 1.0),
