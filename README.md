@@ -76,6 +76,12 @@ Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her dakika erken 
 kapanışından 4 sn sonra tam sinyal taraması (1sa/4sa kapanışları da buna denk gelir). `*/30` cron'u
 yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devralır.
 
+## Sadece çekirdek onaylı sinyaller (CORE_ONLY)
+Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece çekirdek 4/4 onay** olduğunda gider: WaveTrend yeşil/kırmızı yuvarlak
++ RSI + StochRSI + MACD son 3 mumda birlikte AL/SAT vermiş, mum yön yönünde ve hacimli. Tek başına MACD kesişimi,
+EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 geç MACD kesişimi artık gelmez).
+Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
+
 ## Kurulum
 1. Bu klasördeki dosyaları GitHub reponuza yükleyin (`.github/workflows/sorbot.yml` dahil).
 2. Telegram'da @BotFather ile oluşturduğunuz botun **token**'ını alın.
@@ -97,7 +103,7 @@ yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devral
 | `STRICT_TREND` | true | Üst trend tersse sinyali ele |
 | `TP_R` | 1,2,3 | TP'lerin risk katları |
 | `MAX_LEVERAGE` | 20 | Kaldıraç önerisi üst sınırı |
-| `COOLDOWN_BARS` | 8 | Tekrar sinyal için beklenecek mum |
+| `COOLDOWN_BARS` | 4 | Tekrar sinyal için beklenecek mum |
 
 Diğerleri (`MAX_STOP_PCT`, `MIN_QUOTE_VOLUME_24H`, `SL_ATR_MIN/MAX`, `MAX_MARGIN_LOSS_PCT`) `src/config.js` içinde.
 Sembol eklemek/çıkarmak için `symbols.txt` dosyasını düzenleyin.

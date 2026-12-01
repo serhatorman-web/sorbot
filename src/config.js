@@ -41,13 +41,16 @@ export const config = {
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
+  coreOnly: bool('CORE_ONLY', true), // sadece çekirdek 4/4 onaylı (WaveTrend + RSI + StochRSI + MACD) sinyaller
   wtFilter: bool('WT_FILTER', true), // WaveTrend son yuvarlağı yeşilse sadece LONG, kırmızıysa sadece SHORT sinyali
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   confluenceVolMult: num('CONFLUENCE_VOL', 1.2), // çoklu onay mumunun hacmi ortalamanın en az katı
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 0), // kanal başına taramada en fazla sinyal; 0 = sınırsız (işlem kaçmasın)
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
-  cooldownBars: num('COOLDOWN_BARS', 8), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
+  // Sadece çekirdek onaylı sinyaller gittiği için kısa tutuldu: geri çekilmeden sonra gelen yeni çekirdek onay da gelsin
+  // (ör. ZEC 12:00 sinyalinden 6 mum sonra 13:30'da yeni çekirdek onay vardı)
+  cooldownBars: num('COOLDOWN_BARS', 4), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı
   triggerLookback: num('TRIGGER_LOOKBACK', 2), // tetik son kaç kapanmış mumda aranır (cron gecikmesine karşı)
 
   tpR: list('TP_R', '1,2,3').map(Number), // TP'ler risk (R) katı olarak

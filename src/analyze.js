@@ -176,9 +176,8 @@ export const CORE = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'];
 export function momentumStatus(ind, i, dir) {
   const c = confluenceAt(ind, i, dir, 0, true);
   if (!c) return null;
-  // core: çekirdek göstergelerden şu an sinyal yönünü gösterenler (WaveTrend için son yuvarlak yön yönünde)
-  const d = wtDot(ind, i);
-  const core = CORE.filter((n) => (n === 'WaveTrend' ? d.dir === dir : c.alignedNames.includes(n)));
+  // core: çekirdek göstergelerden son 3 mumda gerçekten yön yönüne DÖNENLER (sadece durumu değil, taze onay)
+  const core = CORE.filter((n) => c.names.includes(n));
   return { core, fresh: c.names, late: c.late };
 }
 
@@ -280,13 +279,16 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     const i = last - back;
     // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
     const st = ind.st.dir;
-    if (st[i] && st[i - 1] === -st[i]) {
-      trig = { i, dir: st[i], names: triggerAt(ind, i, st[i]), supertrend: true };
+    const stNames = st[i] && st[i - 1] === -st[i] ? triggerAt(ind, i, st[i]) : null;
+    // Sadece çekirdek modunda Supertrend dönüşü ancak aynı mumda çoklu onay da varsa tetik olur
+    if (stNames && (!config.coreOnly || stNames.some((t) => t.startsWith('Çoklu onay')))) {
+      trig = { i, dir: st[i], names: stNames, supertrend: true };
       break;
     }
     // Çoklu momentum onayı da önceliklidir (yön: onayın yönü)
     const cd = confluenceAt(ind, i, 1) ? 1 : confluenceAt(ind, i, -1) ? -1 : 0;
     if (cd) { trig = { i, dir: cd, names: triggerAt(ind, i, cd), confluence: true }; break; }
+    if (config.coreOnly) continue; // tek başına MACD/EMA/VWAP vb. tetikler kullanılmaz
     const preVotes = votes(ind, i, btcTrend, benchName);
     const buy = preVotes.filter((x) => x.vote === 1).length;
     const sell = preVotes.filter((x) => x.vote === -1).length;
@@ -314,6 +316,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
   const conf = trig.names.some((t) => t.startsWith('Çoklu onay')) ? confluenceAt(ind, trig.i, dir) : null;
   const fullConf = !!conf?.core; // çekirdek 4/4: WaveTrend + RSI + StochRSI + MACD
+  // Sadece çekirdek onaylı sinyaller (kullanıcının yöntemi). Tek başına MACD/EMA/Supertrend vb. tetikler gönderilmez
+  // (ör. ZEC 01.12 14:00: çekirdek onay 13:30'daydı, 14:00'teki geç MACD kesişimi ayrı sinyal olarak gitmişti).
+  if (!forced && config.coreOnly && !fullConf) return null;
   const strongConf = fullConf || (conf?.names.length || 0) >= 5;
   const against = uppers.filter((u) => u.trend === -dir).length;
   const reversal = strongConf && against > 0 && (fullConf || against <= 1);
