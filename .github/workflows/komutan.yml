@@ -1,10 +1,18 @@
 name: SORBOT Komutan
 
 # Sistemin başında duran kontrol: sağlık kontrolü + kendini onarma, sinyal TP/SL takibi, günlük rapor.
+# GitHub'ın 15 dakikalık zamanlayıcısı sık sık atlandığı için komutan da tarayıcı gibi ~6 saat açık kalan
+# bir döngüdür: her 15 dakikada (xx:07, :22, :37, :52 UTC) kontrol yapar, süresi dolunca kendi devamını başlatır.
+# Tarayıcı da her 15 dakikada komutanın yaşadığını kontrol eder; ikisi birbirini ayakta tutar.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *' # her 15 dk (tarama kapanışlarıyla çakışmasın diye kaydırıldı)
-  workflow_dispatch: {} # elle çalıştırınca hemen durum raporu gönderir
+    - cron: '7 */2 * * *' # yedek: döngü bir şekilde koparsa yeniden başlatır
+  workflow_dispatch:
+    inputs:
+      otomatik:
+        description: 'Bekçi tarafından başlatıldı (rapor gönderme)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write # takip kaydını (state/tracking.json) repoya yazar
@@ -17,27 +25,47 @@ concurrency:
 jobs:
   komutan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Komutan kontrolü
+      - name: Komutan döngüsü
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HTTPS_PROXY: ${{ secrets.BINANCE_PROXY }}
           NODE_USE_ENV_PROXY: ${{ secrets.BINANCE_PROXY != '' && '1' || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node src/commander.js
-      - name: Takip kaydını kaydet
-        if: always()
+          OTOMATIK: ${{ inputs.otomatik }}
         run: |
           git config user.name "sorbot-komutan"
           git config user.email "sorbot@users.noreply.github.com"
-          git add state/tracking.json
-          git diff --cached --quiet && exit 0
-          git commit -q -m "komutan: takip kaydı [skip ci]"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
-          echo "⚠️ takip kaydı gönderilemedi"
+          save_track() {
+            git add state/tracking.json
+            git diff --cached --quiet && return 0
+            git commit -q -m "komutan: takip kaydı [skip ci]"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && return 0; sleep 5; done
+            echo "⚠️ takip kaydı gönderilemedi"
+          }
+          # Elle "Run workflow" → ilk turda durum raporu gider. Cron ya da bekçi başlattıysa rapor gitmez.
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] || [ "$OTOMATIK" = "true" ]; then export GITHUB_EVENT_NAME=loop; fi
+          end=$(( $(date +%s) + 350*60 ))
+          git pull -q --rebase || true
+          node src/commander.js || true
+          save_track
+          export GITHUB_EVENT_NAME=loop
+          while :; do
+            now=$(date +%s)
+            # sonraki xx:07 / :22 / :37 / :52 (UTC)
+            next=$(( ((now - 420) / 900 + 1) * 900 + 420 ))
+            [ "$next" -ge "$end" ] && break
+            sleep $(( next - now ))
+            echo "===== $(date -u +%H:%M:%S) UTC komutan ====="
+            git pull -q --rebase || true   # tarayıcının yazdığı yeni sinyalleri al
+            node src/commander.js || true
+            save_track
+          done
+          # Süre doldu: devamını sıraya koy (bu iş biter bitmez başlar)
+          node src/watchdog.js komutan.yml --sessiz || true

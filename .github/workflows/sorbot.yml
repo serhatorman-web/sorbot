@@ -6,10 +6,16 @@ on:
     # Bu zamanlama sadece işi yeniden başlatır; çalışan iş varken gelen tetik sırada bekler ve
     # önceki iş biter bitmez devralır (GitHub cron gecikmeleri sinyalleri geciktirmez).
     - cron: '*/30 * * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      otomatik:
+        description: 'Bekçi tarafından başlatıldı (özet mesajı gönderme)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write # komutan durmuşsa yeniden başlatır
 
 concurrency:
   group: sorbot
@@ -45,6 +51,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OTOMATIK: ${{ inputs.otomatik }}
           # Binance GitHub (ABD) sunucularını engellerse: proxy adresini secret olarak ekleyin
           HTTPS_PROXY: ${{ secrets.BINANCE_PROXY }}
           NODE_USE_ENV_PROXY: ${{ secrets.BINANCE_PROXY != '' && '1' || '' }}
@@ -69,7 +77,8 @@ jobs:
             git pull -q --rebase && git push -q || echo "⚠️ state kaydedilemedi"
           }
           end=$(( $(date +%s) + 350*60 ))   # GitHub iş sınırı 6 sa
-          # İlk tarama hemen (elle başlatıldıysa özet mesajı bunda gider)
+          # İlk tarama hemen (elle başlatıldıysa özet mesajı bunda gider; bekçi başlattıysa gitmez)
+          if [ "$OTOMATIK" = "true" ]; then export GITHUB_EVENT_NAME=loop; fi
           node src/index.js || true
           save_state
           export GITHUB_EVENT_NAME=loop
@@ -83,7 +92,10 @@ jobs:
               echo "===== $(date -u +%H:%M:%S) UTC tam tarama ====="
               git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
               node src/index.js || true
+              node src/watchdog.js komutan.yml || true   # komutan durmuşsa başlat
             fi
             node src/fast.js || true
             save_state
           done
+          # Süre doldu: devamını sıraya koy (GitHub zamanlayıcısı gecikse bile kesinti olmaz)
+          node src/watchdog.js sorbot.yml --sessiz || true
