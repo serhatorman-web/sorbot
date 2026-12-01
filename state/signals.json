@@ -1,0 +1,109 @@
+{
+ "signals": [
+  {
+   "id": "NATGASUSDT|15m|1|1796128219583",
+   "symbol": "NATGASUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.465,
+   "sl": 3.436476884299045,
+   "tps": [
+    3.4935231157009548,
+    3.5220462314019096,
+    3.5505693471028645
+   ],
+   "stopPct": 0.8231779423075021,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796128219583,
+   "chatId": "-1005977705189",
+   "messageId": 21
+  },
+  {
+   "id": "BNCUSDT|15m|-1|1796128220052",
+   "symbol": "BNCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3.063,
+   "sl": 3.0910865587929477,
+   "tps": [
+    3.0349134412070526,
+    3.006826882414105,
+    2.9787403236211576
+   ],
+   "stopPct": 0.9169624157018453,
+   "score": 34,
+   "reversal": false,
+   "sentAt": 1796128220052,
+   "chatId": "-1005780435640",
+   "messageId": 97
+  },
+  {
+   "id": "XPTUSDT|15m|-1|1796128222814",
+   "symbol": "XPTUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1343.72,
+   "sl": 1349.7611791956404,
+   "tps": [
+    1337.6788208043597,
+    1331.6376416087194,
+    1325.596462413079
+   ],
+   "stopPct": 0.4495861634596735,
+   "score": 30,
+   "reversal": false,
+   "sentAt": 1796128222814,
+   "chatId": "-1005977705189",
+   "messageId": 22
+  },
+  {
+   "id": "HOODUSDT|15m|-1|1796128223300",
+   "symbol": "HOODUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 74.28,
+   "sl": 75.26742082362512,
+   "tps": [
+    73.29257917637489,
+    72.30515835274977,
+    71.31773752912464
+   ],
+   "stopPct": 1.3293225950795882,
+   "score": 20,
+   "reversal": true,
+   "sentAt": 1796128223300,
+   "chatId": "-1005780435640",
+   "messageId": 98
+  },
+  {
+   "id": "IRENUSDT|15m|-1|1796128226502",
+   "symbol": "IRENUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 15.77,
+   "sl": 16.01651352277249,
+   "tps": [
+    15.523486477227507,
+    15.276972954455015,
+    15.030459431682523
+   ],
+   "stopPct": 1.5631802331800393,
+   "score": 19,
+   "reversal": true,
+   "sentAt": 1796128226502,
+   "chatId": "-1005780435640",
+   "messageId": 99
+  }
+ ]
+}
