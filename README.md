@@ -83,7 +83,7 @@ EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 ge�
 Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
 
 ## 🛡️ Komutan (kontrol sistemi)
- her 15 dakikada 'i çalıştırır:
+`.github/workflows/komutan.yml` her 15 dakikada `src/commander.js`'i çalıştırır:
 - **Sağlık:** tarama işi çalışıyor mu / 6 saati aşıp takıldı mı / hata ile bitti mi, son tam tarama ne zaman (state/health.json),
   Binance verisi geliyor mu, 4 Telegram kanalına erişilebiliyor mu. Sorun varsa ana sohbete "🛡️ KOMUTAN UYARISI" gönderir
   (aynı sorun için en fazla 2 saatte bir). Tarama işi hiç çalışmıyorsa **kendisi yeniden başlatır**.
