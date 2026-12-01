@@ -159,7 +159,7 @@ function triggerSection(sig) {
 
   const ev = sig.events || [];
   if (ev.length) {
-    L.push(`🎯 <b>Çekirdek onay ${ev.length}/4</b> (${tf} grafik):`);
+    L.push(`🎯 <b>Sinyal onay ${ev.length}/4</b> (${tf} grafik):`);
     const icon = { WaveTrend: up ? '🟢' : '🔴', RSI: up ? '📈' : '📉', StochRSI: '🔄', MACD: '📊' };
     for (const e of ev) L.push(`${icon[e.name]} ${esc(e.text)} · <b>${hhmm(e.t)}</b> mumu`);
     const missing = CORE.filter((n) => !ev.some((e) => e.name === n));
@@ -176,9 +176,9 @@ function triggerSection(sig) {
     L.push('➕ Aynı mumda ayrıca:');
     for (const t of extras) L.push(triggerText(t, sig.dir));
   }
-  const sum = ev.length === 4 ? `✅ <b>Çekirdek 4 gösterge birlikte onayladı</b>${extras.length ? ` + ${extras.length} ek olay` : ''}`
-    : pumpLabel ? `☝️ Hareket başlıyor; çekirdek ${ev.length}/4, eksikleri grafikte takip et`
-      : `☝️ Çekirdek ${ev.length}/4, diğer bölümlerle birlikte değerlendir`;
+  const sum = ev.length === 4 ? `✅ <b>Sinyal onay 4/4: 4 gösterge birlikte onayladı</b>${extras.length ? ` + ${extras.length} ek olay` : ''}`
+    : pumpLabel ? `☝️ Hareket başlıyor; sinyal onay ${ev.length}/4, eksikleri grafikte takip et`
+      : `☝️ Sinyal onay ${ev.length}/4, diğer bölümlerle birlikte değerlendir`;
   L.push(`🧭 Özet: ${sum}`);
   return L;
 }
@@ -240,8 +240,8 @@ export function formatSignal(sig, meta) {
     const side = long ? 'AL' : 'SAT';
     const missing = CORE.filter((n) => !ms.core.includes(n));
     lines.push(ms.core.length === 4
-      ? `🎯 <b>ÇEKİRDEK ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
-      : `🎯 <b>Çekirdek onay ${ms.core.length}/4</b> · ${onayTf} · ✅ ${esc(ms.core.join(', ') || '-')} · ⏳ ${esc(missing.join(', '))} bekleniyor`);
+      ? `🎯 <b>SİNYAL ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
+      : `🎯 <b>Sinyal onay ${ms.core.length}/4</b> · ${onayTf} · ✅ ${esc(ms.core.join(', ') || '-')} · ⏳ ${esc(missing.join(', '))} bekleniyor`);
     const lt = ms.late || {};
     // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
     const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
@@ -261,7 +261,7 @@ export function formatSignal(sig, meta) {
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
   if (sig.fullConf && sig.score < 75) {
     // Çekirdek 4/4: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
-    lines.push(`🎯 <b>Onay: çekirdek 4/4</b> ⭐⭐⭐⭐⭐ → WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte`);
+    lines.push(`🎯 <b>SİNYAL ONAY 4/4</b> ⭐⭐⭐⭐⭐ → WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte`);
     lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
   } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
@@ -349,7 +349,7 @@ export function claudePrompt(sig) {
   L.push(`Sinyal: ${kind} ${sig.symbol} · ${tf} · gönderim ${new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date())} (TR)`);
   L.push(`Giriş ${n2(sig.entry)} · Stop ${n2(sig.sl)} (-${sig.stopPct.toFixed(2)}%) · ${sig.tps.map((t, i) => `TP${i + 1} ${n2(t)} (+${pc(t)})`).join(' · ')} · önerilen maks. kaldıraç ${sig.leverage}x`);
   const ev = sig.events || [];
-  if (ev.length) L.push(`Çekirdek onay ${ev.length}/4: ${ev.map((e) => `${e.text} [${hhmm(e.t)}]`).join('; ')}`);
+  if (ev.length) L.push(`Sinyal onay ${ev.length}/4: ${ev.map((e) => `${e.text} [${hhmm(e.t)}]`).join('; ')}`);
   const lt = sig.mstat?.late;
   if (lt) L.push(`Arkadan gelen: QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'} · DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`);
   const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');

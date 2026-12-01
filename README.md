@@ -37,7 +37,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
     şartı yoktur (Supertrend al-sat'ı geç verir). Öncelikli tetiktir; normalde 75 barajı ve üst trend filtresi
     uygulanır. **Güçlü onayda** (≥5/6) trend dönüşünün başını yakalamak için baraj `CONF_MIN_SCORE` (55) ve üst
     trendlerden biri ters olsa da sinyal gider (ör. ETH 01.12 05:00); mesajda "🔄 Trend dönüşü denemesi" uyarısı çıkar ve
-    kaldıraç yarıya iner. **Çekirdek 4/4 onayda** (WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte; QQE MOD ve DynaRange
+    kaldıraç yarıya iner. **Sinyal onay 4/4da** (WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte; QQE MOD ve DynaRange
     genelde sonradan gelir, beklenmez, mesajda "arkadan gelen onaylar" olarak gösterilir)
     trend ve puan filtresi yoktur (ör. ETH 30.11 23:30, tüm trendler düşüşteyken). Aynı coinde ters yönlü diğer sinyaller
     o taramada gönderilmez. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
@@ -77,7 +77,7 @@ kapanışından 4 sn sonra tam sinyal taraması (1sa/4sa kapanışları da buna 
 yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devralır.
 
 ## Sadece çekirdek onaylı sinyaller (CORE_ONLY)
-Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece çekirdek 4/4 onay** olduğunda gider: WaveTrend yeşil/kırmızı yuvarlak
+Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece sinyal onay 4/4** olduğunda gider: WaveTrend yeşil/kırmızı yuvarlak
 + RSI + StochRSI + MACD son 3 mumda birlikte AL/SAT vermiş, mum yön yönünde ve hacimli. Tek başına MACD kesişimi,
 EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 geç MACD kesişimi artık gelmez).
 Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
