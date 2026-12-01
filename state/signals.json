@@ -7412,6 +7412,98 @@
    "sentAt": 1796146099576,
    "chatId": "-1005602567721",
    "messageId": 370
+  },
+  {
+   "id": "DEXEUSDT|15m|1|1796146278540",
+   "symbol": "DEXEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.186,
+   "sl": 1.1673145931837574,
+   "tps": [
+    1.2046854068162425,
+    1.223370813632485,
+    1.2420562204487275
+   ],
+   "stopPct": 1.575498045214379,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796146278540,
+   "chatId": "-1005602567721",
+   "messageId": 371,
+   "live": true,
+   "trigT": 1796146200000
+  },
+  {
+   "id": "1000SHIBUSDT|15m|-1|1796146281810",
+   "symbol": "1000SHIBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.003689,
+   "sl": 0.003730834360568574,
+   "tps": [
+    0.003647165639431426,
+    0.0036053312788628528,
+    0.003563496918294279
+   ],
+   "stopPct": 1.1340298337916423,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796146281810,
+   "chatId": "-1005602567721",
+   "messageId": 372,
+   "live": true,
+   "trigT": 1796146200000
+  },
+  {
+   "id": "BTCUSDT|15m|-1|1796146282314",
+   "symbol": "BTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 60626.7,
+   "sl": 61195.19364798515,
+   "tps": [
+    60058.206352014844,
+    59489.71270402969,
+    58921.21905604454
+   ],
+   "stopPct": 0.9376951870795427,
+   "score": 35,
+   "reversal": false,
+   "sentAt": 1796146282314,
+   "chatId": "-1005750386742",
+   "messageId": 23,
+   "live": true,
+   "trigT": 1796146200000
+  },
+  {
+   "id": "RENDERUSDT|15m|1|1796146285156",
+   "symbol": "RENDERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.312,
+   "sl": 1.2923478125716663,
+   "tps": [
+    1.3316521874283338,
+    1.3513043748566675,
+    1.3709565622850013
+   ],
+   "stopPct": 1.497880139354706,
+   "score": 26,
+   "reversal": true,
+   "sentAt": 1796146285156,
+   "chatId": "-1005602567721",
+   "messageId": 373,
+   "live": true,
+   "trigT": 1796146200000
   }
  ]
 }
