@@ -31,14 +31,18 @@ export const config = {
   ignition: {
     // atrMult: son 10 dk hareketi kaç ATR(5dk) olmalı · minPct: komisyonu karşılayacak en küçük % · vol: hacim katı
     // taker: piyasa emirlerinin en az bu kadarı hareket yönünde olmalı
-    KRIPTO: { atrMult: num('IGN_ATR_KRIPTO', 2.5), minPct: num('IGN_MINPCT_KRIPTO', 0.7), vol: num('IGN_VOL_KRIPTO', 3), taker: num('IGN_TAKER_KRIPTO', 0.7), minStop: 0.4, maxStop: 4 },
-    NASDAQ: { atrMult: num('IGN_ATR_NASDAQ', 2.5), minPct: num('IGN_MINPCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 3), taker: num('IGN_TAKER_NASDAQ', 0.6), minStop: 0.3, maxStop: 3 },
-    EMTIA: { atrMult: num('IGN_ATR_EMTIA', 2.5), minPct: num('IGN_MINPCT_EMTIA', 0.4), vol: num('IGN_VOL_EMTIA', 4), taker: num('IGN_TAKER_EMTIA', 0.6), minStop: 0.2, maxStop: 2 },
+    // confirm: 5dk'da en az kaç göstergenin (RSI, StochRSI, MACD, DynaRange, QQE MOD, WaveTrend) aynı yöne dönmesi gerekir.
+    // Testte kriptoda onay şartı sonucu iyileştirdi (%63→%70 TP1), Nasdaq'ta kötüleştirdi → sadece kriptoda zorunlu.
+    KRIPTO: { atrMult: num('IGN_ATR_KRIPTO', 2.5), minPct: num('IGN_MINPCT_KRIPTO', 0.7), vol: num('IGN_VOL_KRIPTO', 3), taker: num('IGN_TAKER_KRIPTO', 0.7), confirm: num('IGN_CONFIRM_KRIPTO', 4), minStop: 0.4, maxStop: 4 },
+    NASDAQ: { atrMult: num('IGN_ATR_NASDAQ', 2.5), minPct: num('IGN_MINPCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 3), taker: num('IGN_TAKER_NASDAQ', 0.6), confirm: num('IGN_CONFIRM_NASDAQ', 0), minStop: 0.3, maxStop: 3 },
+    EMTIA: { atrMult: num('IGN_ATR_EMTIA', 2.5), minPct: num('IGN_MINPCT_EMTIA', 0.4), vol: num('IGN_VOL_EMTIA', 4), taker: num('IGN_TAKER_EMTIA', 0.6), confirm: num('IGN_CONFIRM_EMTIA', 0), minStop: 0.2, maxStop: 2 },
   },
   ignitionRangeBars: 24, // 24 × 5dk = 2 saatlik zirve/dip
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
+  confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
+  confluenceVolMult: num('CONFLUENCE_VOL', 1.2), // çoklu onay mumunun hacmi ortalamanın en az katı
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 5),
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   cooldownBars: num('COOLDOWN_BARS', 8), // aynı yön/zaman diliminde tekrar sinyal için beklenecek mum sayısı

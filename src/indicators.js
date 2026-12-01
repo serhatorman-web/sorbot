@@ -184,6 +184,14 @@ export function stdev(src, len) {
   });
 }
 
+// DynaRange Oscillator (kullanıcının TradingView göstergesi): EMA10(ohlc4) − EMA18(ohlc4)
+export function dynaRange(o, h, l, c) {
+  const src = c.map((x, i) => (o[i] + h[i] + l[i] + x) / 4);
+  const f = ema(src, 10);
+  const s = ema(src, 18);
+  return f.map((x, i) => x - s[i]);
+}
+
 // Ichimoku bulutu (9/26/52, 26 mum ileri kaydırma). spanA/spanB: o mumdaki bulut sınırları
 export function ichimoku(h, l, c, conv = 9, base = 26, spanLen = 52, shift = 26) {
   const hi = (len) => highest(h, len);

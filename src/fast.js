@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount } from './analyze.js';
 import { ignitionAt, atr5 } from './ignition.js';
 import { formatSignal, send, channelFor } from './telegram.js';
 import { loadSymbols, loadState, saveState } from './symbols.js';
@@ -24,13 +24,18 @@ async function main() {
   await B.pool([...groupOf.keys()], config.concurrency, async (sym) => {
     try {
       const group = groupOf.get(sym);
-      const k = await B.klines(sym, '5m', 60, true); // açık mum dahil
+      const k = await B.klines(sym, '5m', 150, true); // açık mum dahil
       const atr = atr5(k);
       const n = k.c.length;
+      let ind5 = null;
       // Önce açık mum (en erken), yoksa az önce kapanan mum
       for (const i of [n - 1, n - 2]) {
         const ign = ignitionAt(k, i, group, atr);
         if (!ign) continue;
+        // 5dk çoklu onay (RSI, StochRSI, MACD, DynaRange, QQE MOD, WaveTrend)
+        ind5 ||= compute(k);
+        ign.confirm = confirmCount(ind5, i, ign.dir);
+        if (ign.confirm.length < (config.ignition[group] || config.ignition.KRIPTO).confirm) continue;
         const kind = ign.dir === 1 ? 'pump' : 'dump';
         const last = state.sent[`${sym}|${kind}`];
         if (last && Date.now() - last < config.pumpCooldownMin * 60e3) break;

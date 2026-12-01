@@ -137,6 +137,7 @@ function triggerText(t, dir) {
   if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
   if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
   if (t.startsWith('QQE MOD')) return up ? '🟩 <b>QQE MOD yeşile döndü:</b> alım baskısı onaylandı' : '🟥 <b>QQE MOD kırmızıya döndü:</b> satış baskısı onaylandı';
+  if (t.startsWith('Çoklu onay:')) return `🎯 <b>Çoklu onay:</b> ${esc(t.slice(11).trim())} aynı anda ${up ? 'yukarı' : 'aşağı'} döndü; hacimli ${up ? 'yeşil' : 'kırmızı'} mum`;
   const pm = t.match(/^(Pump|Dump) başlangıcı: ([+-][\d.]+%), ([\d.]+)x hacim$/);
   if (pm) return pm[1] === 'Pump'
     ? `🚀 <b>Pump başlıyor:</b> son 10 dk'da ${pm[2]}, ortalamanın ${pm[3]} katı hacimle 2 saatlik zirve kırıldı`
@@ -155,7 +156,7 @@ function triggerSection(sig) {
   return L;
 }
 
-const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim']);
+const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
 function indicatorSection(sig) {
   const L = [];
@@ -204,6 +205,16 @@ export function formatSignal(sig, meta) {
   lines.push(`${head} · <b>#${esc(sig.symbol)}${trName}</b> · ${tfText} · #${GROUP_LABEL[sig.group] || sig.group}`);
   if (ign) {
     lines.push(`⚡ Son 10 dk: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
+  }
+  if (ign && ign.confirm) {
+    lines.push(ign.confirm.length
+      ? `✅ 5dk onay (${ign.confirm.length}/6): ${esc(ign.confirm.join(', '))}`
+      : '⚠️ 5dk göstergeler henüz onaylamadı, erken giriş');
+  }
+  if (sig.confluence) {
+    const c = sig.trigger.find((t) => t.startsWith('Çoklu onay'));
+    const n = c ? c.split(':')[1].split(',').length : 0;
+    lines.push(`🎯 <b>ÇOKLU ONAY ${long ? 'AL' : 'SAT'}</b> · ${n}/6 gösterge aynı anda döndü · ${TF_LABEL[sig.tf]} mum kapanışı`);
   }
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   const grade = ign ? (sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';

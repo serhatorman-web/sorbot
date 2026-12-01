@@ -30,6 +30,8 @@ export function compute(k) {
     ichi: I.ichimoku(h, l, c),
     wt: I.waveTrend(h, l, c),
     qqe: I.qqeMod(c),
+    dyna: I.dynaRange(k.o, h, l, c),
+    rsiMa: I.sma(I.rsi(c, 14), 14), // RSI'nin hareketli ortalaması (TradingView RSI göstergesindeki mor çizgi)
   };
 }
 
@@ -55,7 +57,7 @@ function cloudPos(ind, i) {
 
 // Her indikatörün sade Türkçe anlamı ve kategorisi (sadece mesaj için)
 export const IND_GROUP = {
-  RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', WaveTrend: 'mom', 'QQE MOD': 'mom',
+  RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', WaveTrend: 'mom', 'QQE MOD': 'mom', DynaRange: 'mom',
   'EMA50/200': 'trend', 'MA50/200': 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
   OBV: 'flow', CMF: 'flow', Hacim: 'flow',
 };
@@ -87,6 +89,9 @@ export function describe(ind, i, btcTrend, benchName) {
     Ichimoku: ['Bulutun altında, düşüş bölgesi', 'Bulutun içinde, kararsız bölge', 'Bulutun üstünde, yükseliş bölgesi'][cloudPos(ind, i) + 1],
     WaveTrend: w1 >= 60 ? 'Aşırı alım bölgesi' : w1 <= -60 ? 'Aşırı satım bölgesi' : w1 > w2 ? 'Yukarı kesişimde' : 'Aşağı kesişimde',
     'QQE MOD': ind.qqe.bar[i] === 1 ? 'Alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Satış baskısı onaylı' : 'Net sinyal yok',
+    DynaRange: ind.dyna[i] >= 0
+      ? (ind.dyna[i] >= ind.dyna[i - 1] ? 'Yükseliş momentumu güçleniyor' : 'Yükseliş momentumu zayıflıyor')
+      : (ind.dyna[i] <= ind.dyna[i - 1] ? 'Düşüş momentumu güçleniyor' : 'Düşüş momentumu zayıflıyor'),
   };
   if (benchName) d[benchName] = btcTrend === 1 ? `${benchName} yükselişte, piyasa destekliyor` : btcTrend === -1 ? `${benchName} düşüşte, piyasa baskılıyor` : `${benchName} yatay, piyasa nötr`;
   return d;
@@ -117,6 +122,7 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['Ichimoku', null, cloudPos(ind, i), () => ['bulut altı', 'bulut içi', 'bulut üstü'][cloudPos(ind, i) + 1]],
     ['WaveTrend', ind.wt.wt1[i], ok(ind.wt.wt2[i]) ? sgn(ind.wt.wt1[i] - ind.wt.wt2[i]) : 0, (x) => x.toFixed(0)],
     ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'yeşil' : ind.qqe.bar[i] === -1 ? 'kırmızı' : 'gri') + ' ' + x.toFixed(0)],
+    ['DynaRange', ind.dyna[i], sgn(ind.dyna[i]), (x) => ((x / c) * 100).toFixed(2) + '%'],
   ];
   if (benchName) list.push([benchName, null, btcTrend, () => (btcTrend === 1 ? 'yükseliş' : btcTrend === -1 ? 'düşüş' : 'yatay')]);
   return list.map(([name, val, vote, fmt]) => ({
@@ -127,8 +133,52 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
 }
 
 // Son kapanmış mumlarda taze tetik olayı arar
+/**
+ * Çoklu momentum onayı (kullanıcının grafikteki kurulumu): RSI, StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend
+ * son 3 mum içinde aynı yöne "dönüş" yapmış ve son mumda hepsi o yöne bakıyor; mum yön yönünde ve hacimli,
+ * fiyat Supertrend'in doğru tarafında. Dönen: { names: [onaylayan göstergeler], aligned } veya null.
+ */
+export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
+  if (i < 5) return null;
+  const up = dir === 1;
+  const cross = (a, b, j) => (up ? a[j] > b[j] && a[j - 1] <= b[j - 1] : a[j] < b[j] && a[j - 1] >= b[j - 1]);
+  const turn = (a, j) => (up ? a[j] > a[j - 1] && a[j - 1] <= a[j - 2] : a[j] < a[j - 1] && a[j - 1] >= a[j - 2]);
+  const sideOk = (x) => (up ? x : -x) > 0;
+  const W = [i, i - 1, i - 2];
+  const { macd, stoch, wt, qqe, dyna, rsi, rsiMa } = ind;
+  const checks = [
+    ['RSI', W.some((j) => cross(rsi, rsiMa, j) || (up ? rsi[j] > 50 && rsi[j - 1] <= 50 : rsi[j] < 50 && rsi[j - 1] >= 50)), sideOk(rsi[i] - rsiMa[i])],
+    ['StochRSI', W.some((j) => cross(stoch.k, stoch.d, j)) && (up ? stoch.k[i] < 85 : stoch.k[i] > 15), sideOk(stoch.k[i] - stoch.d[i])],
+    ['MACD', W.some((j) => cross(macd.line, macd.signal, j) || turn(macd.hist, j)), sideOk(macd.hist[i] - macd.hist[i - 1])],
+    ['DynaRange', W.some((j) => turn(dyna, j) || (up ? dyna[j] > 0 && dyna[j - 1] <= 0 : dyna[j] < 0 && dyna[j - 1] >= 0)), sideOk(dyna[i] - dyna[i - 1])],
+    ['QQE MOD', W.some((j) => turn(qqe.val, j) || (qqe.bar[j] === dir && qqe.bar[j - 1] !== dir)), sideOk(qqe.val[i] - qqe.val[i - 1])],
+    ['WaveTrend', W.some((j) => cross(wt.wt1, wt.wt2, j)) && (up ? wt.wt1[i] < 60 : wt.wt1[i] > -60), sideOk(wt.wt1[i] - wt.wt2[i])],
+  ];
+  const fresh = checks.filter(([, f, a]) => f && a).map(([n]) => n);
+  const aligned = checks.filter(([, , a]) => a).length;
+  const k = ind.k;
+  const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];
+  const volOk = ind.volSma[i - 1] > 0 && k.v[i] >= config.confluenceVolMult * ind.volSma[i - 1];
+  // Supertrend aynı yönde olmalı; 6 göstergeden en az 5'i birden döndüyse Supertrend'i beklemeden erken sinyal (ör. GRAM 11:30)
+  const stOk = ind.st.dir[i] === dir || fresh.length >= 5;
+  if (fresh.length >= minFresh && aligned >= minFresh + 1 && candleOk && volOk && stOk) return { names: fresh, aligned };
+  return null;
+}
+
+// Pump onayı: son 3 mumdaki en güçlü çoklu onay (kaç gösterge aynı yöne döndü)
+export function confirmCount(ind, i, dir) {
+  let best = [];
+  for (let j = i - 2; j <= i; j++) {
+    const c = confluenceAt(ind, j, dir, 0);
+    if (c && c.names.length > best.length) best = c.names;
+  }
+  return best;
+}
+
 export function triggerAt(ind, i, dir) {
   const out = [];
+  const conf = confluenceAt(ind, i, dir);
+  if (conf) out.push(`Çoklu onay: ${conf.names.join(', ')}`);
   const st = ind.st.dir;
   if (st[i] === dir && st[i - 1] === -dir) out.push('Supertrend dönüşü');
   const h = ind.macd.hist;
@@ -182,6 +232,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
       trig = { i, dir: st[i], names: triggerAt(ind, i, st[i]), supertrend: true };
       break;
     }
+    // Çoklu momentum onayı da önceliklidir (yön: onayın yönü)
+    const cd = confluenceAt(ind, i, 1) ? 1 : confluenceAt(ind, i, -1) ? -1 : 0;
+    if (cd) { trig = { i, dir: cd, names: triggerAt(ind, i, cd), confluence: true }; break; }
     const preVotes = votes(ind, i, btcTrend, benchName);
     const buy = preVotes.filter((x) => x.vote === 1).length;
     const sell = preVotes.filter((x) => x.vote === -1).length;
@@ -240,6 +293,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')),
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

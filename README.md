@@ -11,7 +11,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 - **Trend tablosu**: 15dk · 1sa · 4sa · 1gün (Yükseliş / Düşüş / Yatay)
 - İşlemin **trend yönünde** olup olmadığı ve **üst trend** uyumu (15dk → 1sa+4sa, 1sa → 4sa+1gün)
 - **İndikatör AL/SAT tablosu**: RSI, StochRSI, MACD, EMA50/200, MA50/200, Supertrend, OBV, CCI,
-  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, WaveTrend [WT], QQE MOD, BTC trendi
+  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, WaveTrend [WT], QQE MOD, DynaRange, BTC trendi
 - Sinyali tetikleyen olay ve TradingView grafik linki
 
 ## Sinyal nasıl üretilir?
@@ -31,6 +31,11 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 8. Ani hareketler: ortalamanın 2 katı hacimle 20 mumun zirvesi/dibi kırılırsa "Hacimli kırılım" tetiği.
 9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
    Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
+10. **Çoklu onay** (15dk/1sa/4sa): RSI (kendi ortalamasını kesme), StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend'den
+    en az 4'ü son 3 mumda aynı yöne döner, son mumda hepsi o yöne bakar, mum hacimli ve yön yönündedir, Supertrend
+    aynı yöndedir (6'dan 5'i döndüyse Supertrend beklenmez). Öncelikli tetiktir; normal 75 barajı ve üst trend filtresi
+    uygulanır. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
+    DynaRange = EMA10(ohlc4) − EMA18(ohlc4) (kullanıcının TradingView göstergesi).
 
 ## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
 `src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /
@@ -40,6 +45,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 - Hacim önceki 20 mum ortalamasının ≥ N katı, piyasa emirlerinin ≥ taker oranı hareket yönünde
 - Son 2 saatin zirvesi (pump) / dibi (dump) kırılmış
 - Hareket taze: son ~70 dk'da benzer büyüklükte hareket olmamış
+- Kriptoda ayrıca 5dk çoklu onay: 6 göstergeden en az 4'ü aynı yöne dönmüş (Nasdaq/Emtia'da sadece mesajda gösterilir)
 
 | Grup | Hareket | En az % | Hacim | Taker | Stop aralığı |
 |---|---|---|---|---|---|

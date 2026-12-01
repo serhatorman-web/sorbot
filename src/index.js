@@ -76,6 +76,7 @@ async function main() {
     const last = state.sent[key];
     return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
   });
+  // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
   const minOf = (s) => (s.supertrend ? Math.min(config.stMinScore, config.minScore) : config.minScore);
   fresh.forEach((s) => finalize(s, null));
   const pre = fresh.filter((s) => s.score + 6 >= minOf(s));
@@ -86,8 +87,8 @@ async function main() {
     finalize(s, ex);
     if (s.score >= minOf(s)) finals.push(s);
   });
-  // Supertrend dönüşleri önce, sonra puana göre
-  finals.sort((a, b) => b.supertrend - a.supertrend || b.score - a.score);
+  // Çoklu onay ve Supertrend dönüşleri önce, sonra puana göre
+  finals.sort((a, b) => (b.confluence + b.supertrend) - (a.confluence + a.supertrend) || b.score - a.score);
   // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
   const used = {};
   const toSend = finals.filter((s) => { const c = channelFor(s); return (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
@@ -123,7 +124,7 @@ async function main() {
   if (sendErrors) process.exitCode = 1;
 
   console.log(`Aday: ${candidates.length} · Taze: ${fresh.length} · Puan≥${config.minScore}: ${finals.length} · Gönderilen: ${toSend.length} · ${((Date.now() - started) / 1000).toFixed(1)} sn`);
-  for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}${s.supertrend ? ' [ST]' : ''} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
+  for (const s of finals) console.log(`  [${s.group}] ${s.symbol} ${s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}${s.supertrend ? ' [ST]' : ''}${s.confluence ? ' [ONAY]' : ''} skor=${s.score} ${JSON.stringify(s.parts)} ceza=${s.penalty}`);
   if (!config.dryRun) saveState(state);
 }
 
