@@ -182,7 +182,11 @@ export function detectPump(ind, group) {
   const dir = sgn(hit.ch);
   const kind = dir === 1 ? 'pump' : 'dump';
   const label = `${dir === 1 ? 'Pump' : 'Dump'}: ${hit.win === '15dk' ? "15dk'da" : '1 saatte'} ${hit.ch >= 0 ? '+' : ''}${hit.ch.toFixed(2)}%, ${hit.vr.toFixed(1)}x hacim`;
-  return { dir, kind, change: hit.ch, window: hit.win, volX: hit.vr, names: [label] };
+  // Pump aralığı (işlem planı için): hareketin başladığı mumdan itibaren en düşük / en yüksek
+  const from = hit.win === '15dk' ? i : i - 3;
+  const lo = Math.min(...k.l.slice(from, i + 1), k.livePrice ?? Infinity);
+  const hi = Math.max(...k.h.slice(from, i + 1), k.livePrice ?? -Infinity);
+  return { dir, kind, change: hit.ch, window: hit.win, volX: hit.vr, names: [label], lo, hi };
 }
 
 /**

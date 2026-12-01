@@ -198,19 +198,98 @@ export function formatSignal(sig, meta) {
 
   const lines = [];
   const trName = SYMBOL_NAMES[sig.symbol] ? `-${esc(SYMBOL_NAMES[sig.symbol])}` : '';
-  lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}${trName}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
+  const head = sig.pump ? (sig.pump.dir === 1 ? '🚀 <b>PUMP</b>' : '💣 <b>DUMP</b>') : long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>';
+  lines.push(`${head} · <b>#${esc(sig.symbol)}${trName}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
   if (sig.pump) {
     const p = sig.pump;
     const win = p.window === '15dk' ? "15dk'da" : '1 saatte';
     lines.push(p.dir === 1
       ? `🚀🚀 <b>PUMP ALARMI</b> · ${win} <b>+${p.change.toFixed(2)}%</b> · ${p.volX.toFixed(1)}x hacim`
       : `💣💣 <b>DUMP ALARMI</b> · ${win} <b>${p.change.toFixed(2)}%</b> · ${p.volX.toFixed(1)}x hacim`);
-    lines.push('⚠️ <i>Ani hareketlerde sert geri çekilme sık olur; kovalama, kademeli gir ve stopu mutlaka koy.</i>');
   }
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   const grade = sig.pump ? '📣 Alarm (puan filtresi uygulanmaz, sadece bilgi)' : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
   lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
+  if (sig.pump) lines.push(...pumpPlan(sig, f));
+  else lines.push(...standardPlan(sig, f, pct, long));
+  lines.push('');
+  lines.push(...volumeSection(sig, meta, ex));
+  lines.push('');
+  lines.push(...trendSection(sig));
+  lines.push('');
+  lines.push(...indicatorSection(sig));
+  lines.push('');
+  lines.push(...triggerSection(sig));
+  lines.push('');
+  const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
+  // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 / 240 dk)
+  const tvInterval = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
+  lines.push(`🕒 ${time} · 📈 <a href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&amp;interval=${tvInterval}">Grafiği ${TF_LABEL[sig.tf]} TradingView'da aç</a>`);
+  lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
+  return lines.join('\n');
+}
+
+const NUMS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
+const levTxt = (stopPct) => Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
+
+// Pump/Dump için iki senaryolu plan: A = hareketin yönünde geri çekilmeden giriş, B = ters tepki işlemi
+function pumpPlan(sig, f) {
+  const p = sig.pump;
+  const d = p.dir;
+  const R = p.hi - p.lo;
+  const ext = d === 1 ? p.hi : p.lo; // hareketin uç noktası (zirve / dip)
+  const at = (x) => ext - d * x * R; // x: geri çekilme oranı (0 = uç, 1 = başlangıç, negatif = uçun ötesi)
+  const price = sig.entry;
+  const L = [];
+  L.push(`🧾 <b>İşlem Planı (${d === 1 ? 'Pump' : 'Dump'})</b>`);
+  L.push(`📏 Hareket aralığı: <code>${f(d === 1 ? p.lo : p.hi)}</code> → <code>${f(ext)}</code> (${d === 1 ? '+' : '-'}${((R / (d === 1 ? p.lo : p.hi)) * 100).toFixed(2)}%)`);
+  L.push(`💰 Şu anki fiyat: <code>${f(price)}</code>`);
+
+  const block = (title, tdir, zone, stop, tps, tpNotes, cond) => {
+    const mid = (zone[0] + zone[1]) / 2;
+    const risk = Math.abs(mid - stop);
+    const sp = (risk / mid) * 100;
+    const pc = (x) => (((x - mid) / mid) * 100 * tdir).toFixed(2);
+    const rr = Math.abs(tps[tps.length - 1] - mid) / risk;
+    const out = ['', title, cond];
+    out.push(`💰 Giriş bölgesi: <code>${f(Math.min(...zone))} – ${f(Math.max(...zone))}</code> (kademeli)`);
+    out.push(`🛑 Stop: <code>${f(stop)}</code> <b>(-${sp.toFixed(2)}%)</b>`);
+    tps.forEach((tp, i) => out.push(`${NUMS[i]} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pc(tp)}%)</b>${tpNotes[i] ? ` · ${tpNotes[i]}` : ''}`));
+    out.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> · 🔧 Maks. kaldıraç: <b>${levTxt(sp)}x</b>`);
+    return out;
+  };
+
+  // Hangi plan öncelikli? Üst trend hareketin tersine değilse ve RSI aşırı uçta değilse devam (A), aksi halde tepki (B)
+  const upAgainst = sig.uppers.some((u) => u.trend === -d);
+  const exhausted = d === 1 ? sig.rsi >= 80 : sig.rsi <= 20;
+  const preferA = !upAgainst && !exhausted;
+  const why = preferA ? 'üst trend destekliyor, RSI aşırı uçta değil' : exhausted ? `RSI ${sig.rsi.toFixed(0)} ile aşırı ${d === 1 ? 'alımda' : 'satımda'}` : 'üst trend harekete ters';
+
+  const aZone = [at(0.382), at(0.5)];
+  const A = block(
+    `🅰️ <b>Plan A · Devam (${d === 1 ? 'LONG' : 'SHORT'})</b>${preferA ? ' ⭐ öncelikli' : ''}`, d, aZone, at(0.786),
+    [at(0), at(-0.272), at(-0.618)],
+    [d === 1 ? 'zirve testi' : 'dip testi', 'yeni ' + (d === 1 ? 'zirve' : 'dip'), 'uzama hedefi'],
+    `⏳ Kovalama, ${d === 1 ? 'geri çekilmeyi' : 'tepki yükselişini'} bekle (hareketin %38–50'si)`,
+  );
+  const inZone = d === 1 ? price <= Math.max(...aZone) : price >= Math.min(...aZone);
+  A.splice(3, 0, inZone ? '✅ Fiyat şu an giriş bölgesinde' : `⌛ Fiyat henüz bölgeye gelmedi, limit emirle bekle`);
+
+  const B = block(
+    `🅱️ <b>Plan B · Tepki (${d === 1 ? 'SHORT' : 'LONG'})</b>${!preferA ? ' ⭐ öncelikli' : ''}`, -d, [at(0), at(0.1)], at(-0.236),
+    [at(0.382), at(0.618)], d === 1 ? ['ilk geri çekilme hedefi', 'derin geri çekilme'] : ['ilk tepki hedefi', 'güçlü tepki'],
+    `☝️ Sadece 15dk mum ${d === 1 ? 'zirvenin altında zayıf' : 'dibin üstünde güçlü'} kapanırsa ve hacim düşerse`,
+  );
+  L.push(...(preferA ? [...A, ...B] : [...B, ...A]));
+  L.push('');
+  L.push(`🧭 Özet: ${preferA ? '🅰️ Devam planı öncelikli' : '🅱️ Tepki planı öncelikli'} (${why})`);
+  L.push('⚠️ <i>Ani hareketlerde fitil ve sert geri çekilme sık olur; tam giriş yerine kademeli gir, stopu mutlaka koy.</i>');
+  return L;
+}
+
+function standardPlan(sig, f, pct, long) {
+  const lines = [];
   lines.push('🧾 <b>İşlem Planı</b>');
   lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şu anki fiyat`);
   const tpNote = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
@@ -221,24 +300,7 @@ export function formatSignal(sig, meta) {
   lines.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> → 1 birim riske ${rr.toFixed(1)} birim kazanç hedefi`);
   const lossAtStop = sig.stopPct * sig.leverage;
   lines.push(`🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın yaklaşık %${lossAtStop.toFixed(0)} kadarı gider`);
-  lines.push('');
-
-  lines.push(...volumeSection(sig, meta, ex));
-  lines.push('');
-
-  lines.push(...trendSection(sig));
-  lines.push('');
-  lines.push(...indicatorSection(sig));
-  lines.push('');
-
-  lines.push(...triggerSection(sig));
-  lines.push('');
-  const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
-  // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 dk)
-  const tvInterval = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
-  lines.push(`🕒 ${time} · 📈 <a href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&amp;interval=${tvInterval}">Grafiği ${TF_LABEL[sig.tf]} TradingView'da aç</a>`);
-  lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
-  return lines.join('\n');
+  return lines;
 }
 
 // Kanal erişim kontrolü (mesaj atmadan): kanal adını döner, erişim yoksa null
