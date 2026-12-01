@@ -17506,6 +17506,54 @@
    "live": false,
    "trigT": 1796162400000,
    "dot": true
+  },
+  {
+   "id": "TRXUSDT|15m|-1|1796163374782",
+   "symbol": "TRXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.28956,
+   "sl": 0.29054094317303486,
+   "tps": [
+    0.2885790568269651,
+    0.28759811365393023,
+    0.28661717048089536
+   ],
+   "stopPct": 0.3387702628245877,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796163374782,
+   "chatId": "-1005602567721",
+   "messageId": 945,
+   "live": true,
+   "trigT": 1796163300000,
+   "dot": true
+  },
+  {
+   "id": "MMTUSDT|15m|-1|1796163378080",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1188,
+   "sl": 0.1207043352152573,
+   "tps": [
+    0.11689566478474271,
+    0.11499132956948542,
+    0.11308699435422813
+   ],
+   "stopPct": 1.6029757704185952,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796163378080,
+   "chatId": "-1005602567721",
+   "messageId": 946,
+   "live": true,
+   "trigT": 1796163300000,
+   "dot": true
   }
  ]
 }
