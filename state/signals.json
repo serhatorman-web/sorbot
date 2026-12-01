@@ -10134,6 +10134,52 @@
    "messageId": 665,
    "live": true,
    "trigT": 1796153400000
+  },
+  {
+   "id": "AEROUSDT|15m|1|1796153654685",
+   "symbol": "AEROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.4035,
+   "sl": 0.3995613991989157,
+   "tps": [
+    0.40743860080108435,
+    0.4113772016021687,
+    0.415315802403253
+   ],
+   "stopPct": 0.9761092443827322,
+   "score": 53,
+   "reversal": false,
+   "sentAt": 1796153654685,
+   "chatId": "-1005602567721",
+   "messageId": 666,
+   "live": true,
+   "trigT": 1796153400000
+  },
+  {
+   "id": "CLUSDT|15m|-1|1796153655368",
+   "symbol": "CLUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 86.27,
+   "sl": 86.61399912596139,
+   "tps": [
+    85.9260008740386,
+    85.58200174807722,
+    85.23800262211583
+   ],
+   "stopPct": 0.39874710323564283,
+   "score": 18,
+   "reversal": true,
+   "sentAt": 1796153655368,
+   "chatId": "-1005977705189",
+   "messageId": 52,
+   "live": true,
+   "trigT": 1796153400000
   }
  ]
 }
