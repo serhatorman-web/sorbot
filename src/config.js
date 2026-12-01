@@ -60,6 +60,10 @@ export const config = {
   // RSI/StochRSI/MACD onayı beklenmez, mesajda "onay N/4 · ⏳ … bekleniyor" olarak yazılır.
   // (ZEC 1sa: yuvarlak 20:00, 4/4 ancak 21:00'de → çok geç.) DOT_ONLY=false ile eski 4/4 kuralına dönülür.
   dotOnly: bool('DOT_ONLY', true),
+  // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
+  // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
+  // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
+  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 1),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
