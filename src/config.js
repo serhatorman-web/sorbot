@@ -56,4 +56,15 @@ export const TREND_TFS = ['15m', '1h', '4h', '1d'];
 export const GROUP_BENCHMARK = { KRIPTO: { symbol: 'BTCUSDT', name: 'BTC' }, NASDAQ: { symbol: 'QQQUSDT', name: 'QQQ' }, EMTIA: null };
 // Kıyas endeksinin tersine hareket eden enstrümanlar (ters ETF / volatilite)
 export const INVERSE_SYMBOLS = new Set(['SQQQUSDT', 'SOXSUSDT', 'UVXYUSDT']);
-export const GROUP_LABEL = { KRIPTO: 'Kripto', NASDAQ: 'Nasdaq', EMTIA: 'Emtia' };
+// Sinyal başlığında sembolün yanında gösterilen Türkçe ad
+export const SYMBOL_NAMES = {
+  XAUUSDT: 'SPOT ALTIN',
+  XAGUSDT: 'SPOT GÜMÜŞ',
+  XPTUSDT: 'SPOT PLATİN',
+  XPDUSDT: 'SPOT PALADYUM',
+  BZUSDT: 'BRENT PETROL',
+  CLUSDT: 'HAM PETROL (WTI)',
+  NATGASUSDT: 'DOĞALGAZ',
+  COPPERUSDT: 'BAKIR',
+};
+export const GROUP_LABEL ={ KRIPTO: 'Kripto', NASDAQ: 'Nasdaq', EMTIA: 'Emtia' };

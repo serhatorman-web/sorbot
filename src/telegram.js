@@ -1,4 +1,4 @@
-import { config, TF_LABEL, TREND_TFS, GROUP_LABEL } from './config.js';
+import { config, TF_LABEL, TREND_TFS, GROUP_LABEL, SYMBOL_NAMES } from './config.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -27,7 +27,8 @@ export function formatSignal(sig, meta) {
   const ex = sig.extras || {};
 
   const lines = [];
-  lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
+  const trName = SYMBOL_NAMES[sig.symbol] ? `-${esc(SYMBOL_NAMES[sig.symbol])}` : '';
+  lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}${trName}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars}`);
   lines.push('');
