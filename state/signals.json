@@ -18517,6 +18517,77 @@
    "messageId": 1016,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "XMRUSDT|1h|-1|1796164874807",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 382.58,
+   "sl": 397.6997591074619,
+   "tps": [
+    367.4602408925381,
+    352.3404817850762,
+    337.2207226776143
+   ],
+   "stopPct": 3.9520516251403377,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796164874807,
+   "chatId": "-1005602567721",
+   "messageId": 1017,
+   "live": true,
+   "trigT": 1796162400000,
+   "dot": true
+  },
+  {
+   "id": "MEUSDT|15m|-1|1796164878085",
+   "symbol": "MEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.03353,
+   "sl": 0.03403229906389071,
+   "tps": [
+    0.03302770093610929,
+    0.03252540187221858,
+    0.03202310280832787
+   ],
+   "stopPct": 1.4980586456627196,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796164878085,
+   "chatId": "-1005602567721",
+   "messageId": 1018,
+   "live": true,
+   "trigT": 1796164200000,
+   "dot": true
+  },
+  {
+   "id": "INJUSDT|5m|-1|1796164884672",
+   "symbol": "INJUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 6.044,
+   "sl": 6.135278349503485,
+   "tps": [
+    5.952721650496514,
+    5.861443300993028,
+    5.770164951489543
+   ],
+   "stopPct": 1.5102307991973145,
+   "score": 60,
+   "reversal": false,
+   "sentAt": 1796164884672,
+   "chatId": "-1005602567721",
+   "messageId": 1019,
+   "live": false,
+   "dot": false
   }
  ]
 }
