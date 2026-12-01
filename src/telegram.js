@@ -122,6 +122,35 @@ function trendSection(sig) {
   return L;
 }
 
+// Tetik olaylarının sade Türkçe açıklaması
+function triggerText(t, dir) {
+  const up = dir === 1;
+  if (t === 'Supertrend dönüşü') return up ? '🔔 <b>Supertrend AL\'a döndü:</b> trend yukarı çevirdi' : '🔔 <b>Supertrend SAT\'a döndü:</b> trend aşağı çevirdi';
+  if (t === 'MACD kesişimi') return up ? '📊 <b>MACD yukarı kesti:</b> yükseliş ivmesi başladı' : '📊 <b>MACD aşağı kesti:</b> düşüş ivmesi başladı';
+  if (t === 'EMA9/21 kesişimi') return up ? '✂️ <b>Hızlı ortalama yavaşı yukarı kesti</b> (EMA9/21): kısa vade yükselişe döndü' : '✂️ <b>Hızlı ortalama yavaşı aşağı kesti</b> (EMA9/21): kısa vade düşüşe döndü';
+  if (t.startsWith('StochRSI dipten')) return '🔄 <b>StochRSI dipten döndü:</b> aşırı satımdan tepki başlıyor';
+  if (t.startsWith('StochRSI tepeden')) return '🔄 <b>StochRSI tepeden döndü:</b> aşırı alımdan geri çekilme başlıyor';
+  if (t === 'Hacimli VWAP kırılımı') return up ? '📍 <b>Fiyat hacimle günlük ortalamanın (VWAP) üstüne çıktı:</b> alıcılar kontrolü aldı' : '📍 <b>Fiyat hacimle günlük ortalamanın (VWAP) altına indi:</b> satıcılar kontrolü aldı';
+  const m = t.match(/^Hacimli kırılım \((\d+) mum (zirvesi|dibi), ([\d.]+)x hacim\)$/);
+  if (m) return up ? `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun zirvesi kırıldı:</b> yükseliş gelebilir` : `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun dibi kırıldı:</b> düşüş gelebilir`;
+  if (t.startsWith('Ichimoku')) return up ? '☁️ <b>Fiyat Ichimoku bulutunun üstüne çıktı:</b> yükseliş bölgesine geçti' : '☁️ <b>Fiyat Ichimoku bulutunun altına indi:</b> düşüş bölgesine geçti';
+  if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
+  if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
+  if (t.startsWith('QQE MOD')) return up ? '🟩 <b>QQE MOD yeşile döndü:</b> alım baskısı onaylandı' : '🟥 <b>QQE MOD kırmızıya döndü:</b> satış baskısı onaylandı';
+  return `⚡ ${esc(t)}`;
+}
+
+function triggerSection(sig) {
+  const L = ['⚡ <b>Sinyali Ne Tetikledi?</b>'];
+  const list = sig.trigger.length ? sig.trigger : (sig.supertrend ? ['Supertrend dönüşü'] : []);
+  for (const t of list) L.push(triggerText(t, sig.dir));
+  const n = list.length;
+  L.push(n >= 3 ? `🧭 Özet: 🔥 <b>${n} sinyal aynı anda geldi, güçlü onay</b>`
+    : n === 2 ? '🧭 Özet: ✅ <b>2 sinyal birbirini onaylıyor</b>'
+      : '🧭 Özet: ☝️ Tek tetik, diğer bölümlerle birlikte değerlendir');
+  return L;
+}
+
 const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
 function indicatorSection(sig) {
@@ -167,12 +196,19 @@ export function formatSignal(sig, meta) {
   const trName = SYMBOL_NAMES[sig.symbol] ? `-${esc(SYMBOL_NAMES[sig.symbol])}` : '';
   lines.push(`${long ? '🟢 <b>LONG</b>' : '🔴 <b>SHORT</b>'} · <b>#${esc(sig.symbol)}${trName}</b> · ${TF_LABEL[sig.tf]} · #${GROUP_LABEL[sig.group] || sig.group}`);
   if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
-  lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars}`);
+  const grade = sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
+  lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
-  lines.push(`💰 <b>Giriş:</b> <code>${f(sig.entry)}</code>`);
-  sig.tps.forEach((tp, i) => lines.push(`✅ <b>TP${i + 1}:</b> <code>${f(tp)}</code> (+${pct(tp)}%)`));
-  lines.push(`🛑 <b>Stop:</b> <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)`);
-  lines.push(`⚖️ R:R 1:${sig.tps.length ? (Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl)).toFixed(1) : '-'} · Önerilen maks. kaldıraç: <b>${sig.leverage}x</b>`);
+  lines.push('🧾 <b>İşlem Planı</b>');
+  lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şu anki fiyat`);
+  const tpNote = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
+  const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
+  sig.tps.forEach((tp, i) => lines.push(`${nums[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${tpNote[i] && sig.tps.length === 3 ? ` · ${tpNote[i]}` : ''}`));
+  lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`);
+  const rr = sig.tps.length ? Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl) : 0;
+  lines.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> → 1 birim riske ${rr.toFixed(1)} birim kazanç hedefi`);
+  const lossAtStop = sig.stopPct * sig.leverage;
+  lines.push(`🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın ~%${lossAtStop.toFixed(0)}'i gider`);
   lines.push('');
 
   lines.push(...volumeSection(sig, meta, ex));
@@ -183,9 +219,10 @@ export function formatSignal(sig, meta) {
   lines.push(...indicatorSection(sig));
   lines.push('');
 
-  lines.push(`⚡ Tetik: ${esc(sig.trigger.join(', '))}`);
+  lines.push(...triggerSection(sig));
+  lines.push('');
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
-  lines.push(`🕒 ${time} · <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}">Grafik</a>`);
+  lines.push(`🕒 ${time} · 📈 <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}">Grafiği TradingView'da aç</a>`);
   lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
   return lines.join('\n');
 }
