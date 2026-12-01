@@ -203,6 +203,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     votes: v, agree, oppose,
     trends, entryTrend, uppers,
     volRatio, takerBuy, rsi: r,
+    candleDir: sgn(ind.k.c[last] - ind.k.o[last]),
+    priceChg4: ((ind.k.c[last] - ind.k.c[last - 4]) / ind.k.c[last - 4]) * 100, // OI değişimiyle aynı pencere
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
   };

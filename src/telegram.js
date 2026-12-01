@@ -17,6 +17,78 @@ const trendTxt = (t) => (t === 1 ? '🟢 Yükseliş' : t === -1 ? '🔴 Düşü�
 const voteTxt = (v) => (v === 1 ? '🟢 AL' : v === -1 ? '🔴 SAT' : '⚪ NÖTR');
 const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
 
+const has = (x) => x !== null && x !== undefined && Number.isFinite(x);
+const signed = (x, d = 2) => `${x >= 0 ? '+' : ''}${x.toFixed(d)}%`;
+// 10 kutulu alıcı/satıcı çubuğu
+const bar = (buyShare) => { const g = Math.round(buyShare * 10); return '🟩'.repeat(g) + '🟥'.repeat(10 - g); };
+
+// Hacim ve para akışı: her satır sade Türkçe yorum + yön puanı (+1 yükseliş, −1 düşüş)
+function volumeSection(sig, meta, ex) {
+  const L = [];
+  let bias = 0;
+  L.push('📊 <b>Hacim ve Para Akışı</b>');
+  L.push(`💵 24s hacim: <b>${money(meta.quoteVolume)}</b> · ${meta.changePct >= 0 ? '📈' : '📉'} 24s: <b>${signed(meta.changePct)}</b>`);
+
+  // Mum hacmi
+  const vr = sig.volRatio;
+  const up = sig.candleDir >= 0;
+  let vTxt;
+  if (vr >= 2) { vTxt = up ? '🔥 Hacim patlaması, güçlü alım girişi' : '🔥 Hacim patlaması, güçlü satış'; bias += up ? 2 : -2; }
+  else if (vr >= 1.3) { vTxt = up ? '📢 Yüksek hacimli alım girişi' : '📢 Yüksek hacimli satış'; bias += up ? 1 : -1; }
+  else if (vr >= 0.7) vTxt = '⚪ Normal hacim';
+  else vTxt = '🔈 Düşük hacim, ilgi zayıf';
+  L.push(`🔊 Mum hacmi: <b>${vr.toFixed(1)}x</b> ortalama → ${vTxt}`);
+
+  // Hacimli kırılım tetiği
+  const brk = sig.trigger.find((t) => t.startsWith('Hacimli kırılım'));
+  if (brk) L.push(sig.dir === 1 ? '💥 <b>Hacimli kırılım:</b> zirve hacimle kırıldı → yükseliş gelebilir' : '💥 <b>Hacimli kırılım:</b> dip hacimle kırıldı → düşüş gelebilir');
+
+  // Alıcı / satıcı
+  const tb = sig.takerBuy;
+  const side = tb >= 0.55 ? '🟢 Alıcılar baskın' : tb <= 0.45 ? '🔴 Satıcılar baskın' : '⚪ Dengeli';
+  if (tb >= 0.55) bias++; else if (tb <= 0.45) bias--;
+  L.push(`🧲 Alıcı/Satıcı: ${bar(tb)} %${(tb * 100).toFixed(0)} / %${(100 - tb * 100).toFixed(0)} → ${side}`);
+
+  // Açık pozisyon + fiyat
+  if (has(ex.oiChangePct)) {
+    const oiUp = ex.oiChangePct > 0.3;
+    const oiDn = ex.oiChangePct < -0.3;
+    const pUp = (sig.priceChg4 ?? 0) >= 0;
+    let t = '⚪ Yeni para girişi yok, pozisyonlar sabit';
+    if (oiUp && pUp) { t = '🟢 Yeni para giriyor, yükseliş güçlü'; bias++; }
+    else if (oiUp && !pUp) { t = '🔴 Yeni short açılıyor, düşüş güçlü'; bias--; }
+    else if (oiDn && pUp) t = '🟡 Short\'lar kapanıyor (sıkışma), yükseliş zayıf olabilir';
+    else if (oiDn && !pUp) t = '🟡 Long\'lar kapanıyor, düşüş yavaşlayabilir';
+    L.push(`📦 Açık pozisyon: <b>${money(ex.oiValue)}</b> (${signed(ex.oiChangePct)}) → ${t}`);
+  }
+
+  // Funding
+  if (has(ex.funding)) {
+    const f = ex.funding * 100;
+    let t = '⚪ Dengeli';
+    if (f >= 0.05) { t = '🔴 Long\'lar çok kalabalık, aşağı silkeleme gelebilir'; bias--; }
+    else if (f > 0.01) t = '🟢 Long\'lar ödüyor, piyasa alım yönlü';
+    else if (f <= -0.03) { t = '🟢 Short\'lar çok kalabalık, yukarı sıkışma gelebilir'; bias++; }
+    else if (f < 0) t = '🔴 Short\'lar ödüyor, piyasa satış yönlü';
+    L.push(`💸 Funding: <b>${f.toFixed(4)}%</b> → ${t}`);
+  }
+
+  // Long / Short hesap oranı
+  if (has(ex.longShort)) {
+    const lp = (ex.longShort / (1 + ex.longShort)) * 100;
+    let t = '⚪ Dengeli';
+    if (lp >= 65) t = '🟡 Herkes long, ters hareket riski';
+    else if (lp <= 40) t = '🟡 Herkes short, yukarı sıkışma riski';
+    L.push(`⚖️ Long/Short: <b>%${lp.toFixed(0)} / %${(100 - lp).toFixed(0)}</b> → ${t}`);
+  }
+
+  const verdict = bias >= 2 ? '🚀 <b>Hacim yükselişi destekliyor, yükseliş gelebilir</b>'
+    : bias <= -2 ? '🔻 <b>Hacim düşüşü destekliyor, düşüş gelebilir</b>'
+      : bias === 1 ? '↗️ Hacim hafif alım yönlü' : bias === -1 ? '↘️ Hacim hafif satış yönlü' : '⏸️ Hacim kararsız, net yön yok';
+  L.push(`🧭 Özet: ${verdict}`);
+  return L;
+}
+
 export function formatSignal(sig, meta) {
   const d = decimals(meta.tickSize, sig.entry);
   const f = (x) => x.toFixed(d);
@@ -38,14 +110,7 @@ export function formatSignal(sig, meta) {
   lines.push(`⚖️ R:R 1:${sig.tps.length ? (Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl)).toFixed(1) : '-'} · Önerilen maks. kaldıraç: <b>${sig.leverage}x</b>`);
   lines.push('');
 
-  lines.push('📊 <b>Hacim</b>');
-  lines.push(`24s hacim: ${money(meta.quoteVolume)} · 24s değişim: ${meta.changePct >= 0 ? '+' : ''}${meta.changePct.toFixed(2)}%`);
-  lines.push(`Mum hacmi: ${sig.volRatio.toFixed(2)}x ort. · Taker alım: %${(sig.takerBuy * 100).toFixed(0)}`);
-  const fx = [];
-  if (ex.funding !== null && ex.funding !== undefined) fx.push(`Funding: ${(ex.funding * 100).toFixed(4)}%`);
-  if (ex.oiChangePct !== null && ex.oiChangePct !== undefined) fx.push(`OI: ${money(ex.oiValue)} (${ex.oiChangePct >= 0 ? '+' : ''}${ex.oiChangePct.toFixed(2)}%)`);
-  if (ex.longShort !== null && ex.longShort !== undefined) fx.push(`L/S: ${ex.longShort.toFixed(2)}`);
-  if (fx.length) lines.push(fx.join(' · '));
+  lines.push(...volumeSection(sig, meta, ex));
   lines.push('');
 
   lines.push('📈 <b>Trend Tablosu</b>');
