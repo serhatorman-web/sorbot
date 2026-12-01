@@ -7912,6 +7912,52 @@
    "messageId": 408,
    "live": true,
    "trigT": 1796147100000
+  },
+  {
+   "id": "CRCLUSDT|15m|-1|1796147419391",
+   "symbol": "CRCLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 49.55,
+   "sl": 50.65883005933244,
+   "tps": [
+    48.44116994066756,
+    47.332339881335116,
+    46.223509822002676
+   ],
+   "stopPct": 2.2378003215589124,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796147419392,
+   "chatId": "-1005780435640",
+   "messageId": 390,
+   "live": true,
+   "trigT": 1796147100000
+  },
+  {
+   "id": "MSTRUSDT|15m|-1|1796147422639",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 85.73,
+   "sl": 87.52723048196415,
+   "tps": [
+    83.93276951803585,
+    82.1355390360717,
+    80.33830855410756
+   ],
+   "stopPct": 2.0963845584557905,
+   "score": 36,
+   "reversal": true,
+   "sentAt": 1796147422639,
+   "chatId": "-1005780435640",
+   "messageId": 391,
+   "live": true,
+   "trigT": 1796147100000
   }
  ]
 }
