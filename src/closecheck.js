@@ -49,6 +49,8 @@ export async function closeCheck(now = Date.now()) {
           + `⏳ Kapanışta onay vermeyen: ${missing.join(', ')}\n`
           + `👀 Grafikte ${bar} mumunda 4/4 görmezsin. Sinyal mum içinde oluşmuştu, kapanışta bozuldu.`;
       }
+      // ✅ korundu mesajı gönderilmez (kullanıcı: çok kalabalık); sadece ⚠️ bozulan/zayıflayanlar yazılır
+      if (result === 'korundu') { s.closeCheck = result; continue; }
       if (!config.dryRun) await send(`⏱️ ${text}`, s.chatId || config.telegramChatId, s.messageId || null);
       else console.log(`[kapanış] ${text.replace(/<[^>]+>/g, '')}`);
       s.closeCheck = result;
