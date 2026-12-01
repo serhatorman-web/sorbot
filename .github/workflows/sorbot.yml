@@ -63,7 +63,9 @@ jobs:
           git config user.email "sorbot@users.noreply.github.com"
           save_state() {
             git add state/sent.json
-            git diff --cached --quiet || (git commit -q -m "state: sinyal kaydı [skip ci]" && git pull -q --rebase && git push -q) || echo "⚠️ state kaydedilemedi"
+            git diff --cached --quiet || git commit -q -m "state: sinyal kaydı [skip ci]"
+            # Her turda güncel kodu da çek (repoya gönderilen değişiklikler bir sonraki taramada devreye girer)
+            git pull -q --rebase && git push -q || echo "⚠️ state kaydedilemedi"
           }
           end=$(( $(date +%s) + 350*60 ))   # GitHub iş sınırı 6 sa
           # İlk tarama hemen (elle başlatıldıysa özet mesajı bunda gider)
