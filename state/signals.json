@@ -1196,6 +1196,258 @@
    "sentAt": 1796132761553,
    "chatId": "-1005780435640",
    "messageId": 108
+  },
+  {
+   "id": "AVAAIUSDT|5m|1|1796133012734",
+   "symbol": "AVAAIUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.006965,
+   "sl": 0.006910249666253534,
+   "tps": [
+    0.007019750333746465,
+    0.007074500667492931,
+    0.007129251001239396
+   ],
+   "stopPct": 0.7860780150246299,
+   "score": 25,
+   "reversal": false,
+   "sentAt": 1796133012734,
+   "chatId": "-1005602567721",
+   "messageId": 117
+  },
+  {
+   "id": "NEOUSDT|5m|-1|1796133015944",
+   "symbol": "NEOUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.554,
+   "sl": 1.568869294924981,
+   "tps": [
+    1.5391307050750191,
+    1.5242614101500385,
+    1.5093921152250576
+   ],
+   "stopPct": 0.9568400852626024,
+   "score": 52,
+   "reversal": false,
+   "sentAt": 1796133015944,
+   "chatId": "-1005602567721",
+   "messageId": 118
+  },
+  {
+   "id": "APPUSDT|5m|1|1796133017749",
+   "symbol": "APPUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 411.06,
+   "sl": 409.3836588540984,
+   "tps": [
+    412.7363411459016,
+    414.41268229180315,
+    416.0890234377047
+   ],
+   "stopPct": 0.4078093577340479,
+   "score": 47,
+   "reversal": false,
+   "sentAt": 1796133017749,
+   "chatId": "-1005780435640",
+   "messageId": 109
+  },
+  {
+   "id": "COHRUSDT|5m|1|1796133020962",
+   "symbol": "COHRUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 252.45,
+   "sl": 250.60454101990294,
+   "tps": [
+    254.29545898009704,
+    256.1409179601941,
+    257.98637694029117
+   ],
+   "stopPct": 0.7310195999592195,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796133020962,
+   "chatId": "-1005780435640",
+   "messageId": 110
+  },
+  {
+   "id": "MSFTUSDT|5m|1|1796133024174",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 485.7,
+   "sl": 484.761965665303,
+   "tps": [
+    486.63803433469695,
+    487.5760686693939,
+    488.5141030040909
+   ],
+   "stopPct": 0.193130396272795,
+   "score": 14,
+   "reversal": true,
+   "sentAt": 1796133024174,
+   "chatId": "-1005780435640",
+   "messageId": 111
+  },
+  {
+   "id": "MSTRUSDT|5m|1|1796133027415",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 85.85,
+   "sl": 85.32250198000544,
+   "tps": [
+    86.37749801999455,
+    86.9049960399891,
+    87.43249405998365
+   ],
+   "stopPct": 0.6144414909662821,
+   "score": 33,
+   "reversal": false,
+   "sentAt": 1796133027415,
+   "chatId": "-1005780435640",
+   "messageId": 112
+  },
+  {
+   "id": "ORCLUSDT|5m|1|1796133030700",
+   "symbol": "ORCLUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 112.44,
+   "sl": 111.91626730105004,
+   "tps": [
+    112.96373269894995,
+    113.48746539789991,
+    114.01119809684987
+   ],
+   "stopPct": 0.4657885974297016,
+   "score": 38,
+   "reversal": false,
+   "sentAt": 1796133030700,
+   "chatId": "-1005780435640",
+   "messageId": 113
+  },
+  {
+   "id": "QQQUSDT|5m|1|1796133033907",
+   "symbol": "QQQUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 663.29,
+   "sl": 661.6492707985134,
+   "tps": [
+    664.9307292014865,
+    666.5714584029731,
+    668.2121876044597
+   ],
+   "stopPct": 0.24736227012115047,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796133033907,
+   "chatId": "-1005780435640",
+   "messageId": 114
+  },
+  {
+   "id": "SPYUSDT|5m|1|1796133037177",
+   "symbol": "SPYUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 737.34,
+   "sl": 736.2335293680022,
+   "tps": [
+    738.4464706319978,
+    739.5529412639956,
+    740.6594118959935
+   ],
+   "stopPct": 0.15006247212924956,
+   "score": 43,
+   "reversal": false,
+   "sentAt": 1796133037177,
+   "chatId": "-1005780435640",
+   "messageId": 115
+  },
+  {
+   "id": "TQQQUSDT|5m|1|1796133040440",
+   "symbol": "TQQQUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 51.5,
+   "sl": 51.10064888330266,
+   "tps": [
+    51.89935111669734,
+    52.29870223339468,
+    52.69805335009202
+   ],
+   "stopPct": 0.7754390615482314,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796133040440,
+   "chatId": "-1005780435640",
+   "messageId": 116
+  },
+  {
+   "id": "SQQQUSDT|5m|-1|1796133043672",
+   "symbol": "SQQQUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 43.44,
+   "sl": 43.79341066716744,
+   "tps": [
+    43.08658933283255,
+    42.73317866566511,
+    42.37976799849766
+   ],
+   "stopPct": 0.8135604676966968,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796133043672,
+   "chatId": "-1005780435640",
+   "messageId": 117
+  },
+  {
+   "id": "UVXYUSDT|5m|-1|1796133046891",
+   "symbol": "UVXYUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 19.96,
+   "sl": 20.168191583700953,
+   "tps": [
+    19.75180841629905,
+    19.543616832598094,
+    19.33542524889714
+   ],
+   "stopPct": 1.0430440065178035,
+   "score": 38,
+   "reversal": false,
+   "sentAt": 1796133046891,
+   "chatId": "-1005780435640",
+   "messageId": 118
   }
  ]
 }
