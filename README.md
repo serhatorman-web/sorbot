@@ -1,7 +1,7 @@
 # SORBOT — Binance Vadeli Telegram Sinyal Botu
 
 TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24 tarar,
-**15dk**, **1sa** ve **4sa** giriş sinyallerini ve **pump/dump alarmlarını** Telegram botunuza gönderir. GitHub Actions üzerinde
+**15dk**, **1sa** ve **4sa** giriş sinyallerini ve hareket başlarken **erken pump/dump giriş sinyallerini** Telegram botunuza gönderir. GitHub Actions üzerinde
 ücretsiz çalışır, ek paket gerektirmez (sadece Node.js).
 
 ## Sinyal içeriği
@@ -32,21 +32,27 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
    Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
 
-## Pump / Dump alarmları
-Her 15dk mum kapanışında son mumda (veya son 1 saatte) ani ve hacimli hareket aranır. Eşikler (tek 15dk mum / ortalama hacim katı):
+## Erken Pump / Dump sinyalleri (hareket başlarken giriş)
+`src/fast.js` **her dakika** 5dk mumları (açık mum dahil) tarar. Hepsi birlikte sağlanırsa "🚀 PUMP BAŞLIYOR · LONG" /
+"💣 DUMP BAŞLIYOR · SHORT" sinyali hemen giriş planıyla gönderilir:
+- Son ≤10 dk'da fiyat hareketi ≥ eşik ve hacim önceki 20 mum ortalamasının ≥ N katı
+- Piyasa emirlerinin ≥ %60'ı hareket yönünde (taker)
+- Son 2 saatin zirvesi (pump) / dibi (dump) kırılmış
+- Hareket taze: son ~70 dk'da benzer büyüklükte hareket olmamış
 
-| Grup | Hareket | Hacim |
-|---|---|---|
-| Kripto | ≥ %5 (1 saatte ≥ %10) | ≥ 4x |
-| Nasdaq | ≥ %3 (1 saatte ≥ %6) | ≥ 5x |
-| Emtia | ≥ %1.5 (1 saatte ≥ %3) | ≥ 3x |
+| Grup | Hareket | Hacim | Stop aralığı |
+|---|---|---|---|
+| Kripto | ≥ %1.2 | ≥ 4x | %0.8–4 |
+| Nasdaq | ≥ %0.5 | ≥ 4x | %0.5–3 |
+| Emtia | ≥ %0.5 | ≥ 4x | %0.3–2 |
 
-Alarmlar puan/trend filtresine takılmaz, "🚀 PUMP ALARMI" / "💣 DUMP ALARMI" başlığıyla grubun kanalına gider.
-Aynı sembol/yön için 60 dk tekrar gelmez. Kapatmak için `PUMP_ALERTS=false`; eşikler `PUMP_PCT_KRIPTO`, `PUMP_VOL_KRIPTO` (NASDAQ/EMTIA için de aynı) değişkenleriyle değişir.
+Stop kırılan seviyenin hemen ötesinde, TP'ler 1R/2R/3R. Aynı sembol/yön için 60 dk tekrar gelmez.
+Eşikler `IGN_PCT_KRIPTO`, `IGN_VOL_KRIPTO` (NASDAQ/EMTIA için de aynı) ile değişir, kapatmak için `PUMP_ALERTS=false`.
+Geriye dönük test: `node tools/erken-pump-test.mjs` (son ~5 günün 5dk verisi).
 
 ## Zamanlama
-Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her 15dk mum kapanışından 4 sn sonra tarar
-(1sa kapanışları da buna denk gelir), sinyal genelde kapanıştan ~1 dk içinde gelir. `*/30` cron'u
+Workflow ~5 sa 50 dk açık kalan bir döngü çalıştırır: her dakika erken pump/dump taraması, her 15dk mum
+kapanışından 4 sn sonra tam sinyal taraması (1sa/4sa kapanışları da buna denk gelir). `*/30` cron'u
 yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devralır.
 
 ## Kurulum

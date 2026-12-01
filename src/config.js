@@ -23,16 +23,18 @@ export const config = {
   symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
   entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h,4h'),
 
-  // Pump / Dump alarmı (15dk mumlar): bu eşikler aşılırsa trend/puan filtresi olmadan alarm gönderilir
+  // Erken pump/dump (5dk mumlar, her dakika kontrol): hareket BAŞLARKEN giriş sinyali.
+  // Koşul: son ≤10 dk'da % hareket + ortalamanın N katı hacim + %60 taker + 2 saatlik zirve/dip kırılımı + taze hareket.
+  // Son 5 günün 5dk verisinde test edildi (tools/erken-pump-test.mjs)
   pumpAlerts: bool('PUMP_ALERTS', true),
-  // Grup başına: tek 15dk mumda en az % hareket (1 saatte bunun 2 katı) ve ortalama hacmin en az kaç katı.
-  // Son 5 günlük veride günde ~11 kripto, ~7 Nasdaq, ~1 emtia alarmı verecek şekilde ayarlandı.
-  pump: {
-    KRIPTO: { pct: num('PUMP_PCT_KRIPTO', 5), vol: num('PUMP_VOL_KRIPTO', 4) },
-    NASDAQ: { pct: num('PUMP_PCT_NASDAQ', 3), vol: num('PUMP_VOL_NASDAQ', 5) },
-    EMTIA: { pct: num('PUMP_PCT_EMTIA', 1.5), vol: num('PUMP_VOL_EMTIA', 3) },
+  pumpCooldownMin: num('PUMP_COOLDOWN_MIN', 60), // aynı sembol/yön için tekrar sinyal aralığı
+  ignition: {
+    KRIPTO: { pct: num('IGN_PCT_KRIPTO', 1.2), vol: num('IGN_VOL_KRIPTO', 4), minStop: 0.8, maxStop: 4 },
+    NASDAQ: { pct: num('IGN_PCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 4), minStop: 0.5, maxStop: 3 },
+    EMTIA: { pct: num('IGN_PCT_EMTIA', 0.5), vol: num('IGN_VOL_EMTIA', 4), minStop: 0.3, maxStop: 2 },
   },
-  pumpCooldownMin: num('PUMP_COOLDOWN_MIN', 60), // aynı sembol/yön için tekrar alarm aralığı
+  ignitionTaker: num('IGN_TAKER', 0.6),
+  ignitionRangeBars: 24, // 24 × 5dk = 2 saatlik zirve/dip
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj

@@ -65,11 +65,12 @@ export async function tickers24h() {
 }
 
 // Mumlar: kapanmış mumlar + anlık fiyat (açık mumun son fiyatı)
-export async function klines(symbol, interval, limit = config.klineLimit) {
+// keepOpen: açık (henüz kapanmamış) mumu da dizinin sonunda tut (erken pump tespiti için)
+export async function klines(symbol, interval, limit = config.klineLimit, keepOpen = false) {
   const raw = await get('/fapi/v1/klines', { symbol, interval, limit });
   const now = Date.now();
   const live = raw.length && raw[raw.length - 1][6] > now ? raw[raw.length - 1] : null;
-  const closed = live ? raw.slice(0, -1) : raw;
+  const closed = live && !keepOpen ? raw.slice(0, -1) : raw;
   const k = { t: [], o: [], h: [], l: [], c: [], v: [], qv: [], tbv: [] };
   for (const r of closed) {
     k.t.push(r[0]); k.o.push(+r[1]); k.h.push(+r[2]); k.l.push(+r[3]); k.c.push(+r[4]);

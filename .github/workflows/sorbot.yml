@@ -63,8 +63,9 @@ jobs:
           git config user.email "sorbot@users.noreply.github.com"
           save_state() {
             git add state/sent.json
-            git diff --cached --quiet || git commit -q -m "state: sinyal kaydı [skip ci]"
-            # Her turda güncel kodu da çek (repoya gönderilen değişiklikler bir sonraki taramada devreye girer)
+            # Sadece yeni kayıt varsa gönder (her dakika boş push yapma)
+            git diff --cached --quiet && return 0
+            git commit -q -m "state: sinyal kaydı [skip ci]"
             git pull -q --rebase && git push -q || echo "⚠️ state kaydedilemedi"
           }
           end=$(( $(date +%s) + 350*60 ))   # GitHub iş sınırı 6 sa
@@ -72,13 +73,17 @@ jobs:
           node src/index.js || true
           save_state
           export GITHUB_EVENT_NAME=loop
+          # Her dakika: erken pump/dump (5dk) hızlı tarama. Her 15dk kapanışında ayrıca tam sinyal taraması.
           while :; do
             now=$(date +%s)
-            next=$(( (now / 900 + 1) * 900 + 4 ))   # sonraki 15dk kapanışı + 4 sn
+            next=$(( (now / 60 + 1) * 60 + 4 ))   # sonraki dakika + 4 sn
             [ "$next" -ge "$end" ] && break
             sleep $(( next - now ))
-            echo "===== $(date -u +%H:%M:%S) UTC tarama ====="
-            git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
-            node src/index.js || true
+            if [ $(( (next / 60) % 15 )) -eq 0 ]; then
+              echo "===== $(date -u +%H:%M:%S) UTC tam tarama ====="
+              git pull -q --rebase || true   # taramadan hemen önce en güncel kodu al
+              node src/index.js || true
+            fi
+            node src/fast.js || true
             save_state
           done

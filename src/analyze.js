@@ -160,36 +160,6 @@ export function triggerAt(ind, i, dir) {
 }
 
 /**
- * Pump / Dump tespiti (15dk): son kapanmış mumda ani ve hacimli hareket ya da son 4 mumda (1 saat) güçlü hacimli hareket.
- * Dönen değer evaluate(..., { forced }) için kullanılır.
- */
-export function detectPump(ind, group) {
-  const { k } = ind;
-  const n = k.c.length;
-  const i = n - 1;
-  if (n < 30) return null;
-  const { pct: P, vol: VM } = config.pump[group] || config.pump.KRIPTO;
-  const base = ind.volSma[i - 4];
-  if (!(base > 0)) return null;
-  const ch1 = ((k.c[i] - k.o[i]) / k.o[i]) * 100;
-  const ch4 = ((k.c[i] - k.o[i - 3]) / k.o[i - 3]) * 100;
-  const v1 = k.v[i] / base;
-  const v4 = (k.v[i] + k.v[i - 1] + k.v[i - 2] + k.v[i - 3]) / 4 / base;
-  let hit = null;
-  if (Math.abs(ch1) >= P && v1 >= VM) hit = { ch: ch1, win: '15dk', vr: v1 };
-  else if (Math.abs(ch4) >= 2 * P && v4 >= VM * 0.66 && sgn(k.c[i] - k.o[i]) === sgn(ch4)) hit = { ch: ch4, win: '1 saat', vr: v4 };
-  if (!hit) return null;
-  const dir = sgn(hit.ch);
-  const kind = dir === 1 ? 'pump' : 'dump';
-  const label = `${dir === 1 ? 'Pump' : 'Dump'}: ${hit.win === '15dk' ? "15dk'da" : '1 saatte'} ${hit.ch >= 0 ? '+' : ''}${hit.ch.toFixed(2)}%, ${hit.vr.toFixed(1)}x hacim`;
-  // Pump aralığı (işlem planı için): hareketin başladığı mumdan itibaren en düşük / en yüksek
-  const from = hit.win === '15dk' ? i : i - 3;
-  const lo = Math.min(...k.l.slice(from, i + 1), k.livePrice ?? Infinity);
-  const hi = Math.max(...k.h.slice(from, i + 1), k.livePrice ?? -Infinity);
-  return { dir, kind, change: hit.ch, window: hit.win, volX: hit.vr, names: [label], lo, hi };
-}
-
-/**
  * Bir sembol + giriş zaman dilimi için sinyal adayı üretir (vadeli verileri olmadan ön puan).
  * inds: { '15m': ind, '1h': ind, '4h': ind, '1d': ind }, btc: aynı yapıda BTC
  */
@@ -201,7 +171,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const last = n - 1;
   const btcTrend = bench ? trendOf(bench[tf]) * (inverse ? -1 : 1) : 0;
 
-  // Tetik son N kapanmış mumda (en yenisi öncelikli). forced: pump/dump alarmı (tetik ve filtreler atlanır)
+  // Tetik son N kapanmış mumda (en yenisi öncelikli). forced: erken pump/dump sinyali (tetik ve filtreler atlanır, seviyeler ignition.js'den gelir)
   const forced = opts.forced || null;
   let trig = forced ? { i: last, dir: forced.dir, names: forced.names } : null;
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
