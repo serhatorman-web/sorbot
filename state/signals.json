@@ -4640,6 +4640,90 @@
    "sentAt": 1796136632467,
    "chatId": "-1005602567721",
    "messageId": 206
+  },
+  {
+   "id": "FARTCOINUSDT|15m|1|1796136679326",
+   "symbol": "FARTCOINUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0862,
+   "sl": 0.08461037774751051,
+   "tps": [
+    0.08778962225248949,
+    0.08937924450497897,
+    0.09096886675746846
+   ],
+   "stopPct": 1.8441093416351342,
+   "score": 78,
+   "reversal": false,
+   "sentAt": 1796136679326,
+   "chatId": "-1005602567721",
+   "messageId": 207
+  },
+  {
+   "id": "ARBUSDT|15m|1|1796136682667",
+   "symbol": "ARBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.11728,
+   "sl": 0.11532021104025339,
+   "tps": [
+    0.1192397889597466,
+    0.12119957791949319,
+    0.1231593668792398
+   ],
+   "stopPct": 1.6710342426215898,
+   "score": 55,
+   "reversal": false,
+   "sentAt": 1796136682667,
+   "chatId": "-1005602567721",
+   "messageId": 208
+  },
+  {
+   "id": "KORUUSDT|4h|-1|1796136683385",
+   "symbol": "KORUUSDT",
+   "group": "NASDAQ",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 7.65,
+   "sl": 8.032277318969877,
+   "tps": [
+    7.267722681030124,
+    6.885445362060247,
+    6.503168043090371
+   ],
+   "stopPct": 4.99708913686113,
+   "score": 51,
+   "reversal": false,
+   "sentAt": 1796136683385,
+   "chatId": "-1005780435640",
+   "messageId": 238
+  },
+  {
+   "id": "ZROUSDT|15m|1|1796136685901",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.1556,
+   "sl": 1.1284439083220739,
+   "tps": [
+    1.182756091677926,
+    1.2099121833558522,
+    1.2370682750337783
+   ],
+   "stopPct": 2.3499560122815937,
+   "score": 31,
+   "reversal": false,
+   "sentAt": 1796136685902,
+   "chatId": "-1005602567721",
+   "messageId": 209
   }
  ]
 }
