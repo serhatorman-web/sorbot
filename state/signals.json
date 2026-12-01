@@ -8532,6 +8532,75 @@
    "messageId": 437,
    "live": true,
    "trigT": 1796148000000
+  },
+  {
+   "id": "QNTUSDT|15m|-1|1796148980371",
+   "symbol": "QNTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 143.31,
+   "sl": 145.43986300629015,
+   "tps": [
+    141.18013699370985,
+    139.0502739874197,
+    136.92041098112955
+   ],
+   "stopPct": 1.4861928729957063,
+   "score": 48,
+   "reversal": false,
+   "sentAt": 1796148980371,
+   "chatId": "-1005602567721",
+   "messageId": 441,
+   "live": true,
+   "trigT": 1796148900000
+  },
+  {
+   "id": "SOLUSDT|15m|-1|1796148983791",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 73.05,
+   "sl": 73.66849015100054,
+   "tps": [
+    72.43150984899945,
+    71.81301969799891,
+    71.19452954699837
+   ],
+   "stopPct": 0.8466668733751447,
+   "score": 46,
+   "reversal": true,
+   "sentAt": 1796148983791,
+   "chatId": "-1005602567721",
+   "messageId": 442,
+   "live": true,
+   "trigT": 1796148900000
+  },
+  {
+   "id": "ADAUSDT|15m|-1|1796148987170",
+   "symbol": "ADAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1501,
+   "sl": 0.15186246371320364,
+   "tps": [
+    0.14833753628679638,
+    0.14657507257359276,
+    0.14481260886038913
+   ],
+   "stopPct": 1.174193013460111,
+   "score": 43,
+   "reversal": true,
+   "sentAt": 1796148987170,
+   "chatId": "-1005602567721",
+   "messageId": 443,
+   "live": true,
+   "trigT": 1796148900000
   }
  ]
 }
