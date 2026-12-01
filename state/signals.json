@@ -13388,6 +13388,54 @@
    "live": true,
    "trigT": 1796157000000,
    "dot": true
+  },
+  {
+   "id": "AAVEUSDT|15m|1|1796157194097",
+   "symbol": "AAVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 98.67,
+   "sl": 97.47916881083931,
+   "tps": [
+    99.86083118916069,
+    101.05166237832138,
+    102.24249356748207
+   ],
+   "stopPct": 1.2068827294625417,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796157194097,
+   "chatId": "-1005602567721",
+   "messageId": 768,
+   "live": true,
+   "trigT": 1796157000000,
+   "dot": true
+  },
+  {
+   "id": "FILUSDT|15m|1|1796157197388",
+   "symbol": "FILUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.5295,
+   "sl": 0.5229989838291842,
+   "tps": [
+    0.5360010161708157,
+    0.5425020323416315,
+    0.5490030485124473
+   ],
+   "stopPct": 1.2277650936384847,
+   "score": 54,
+   "reversal": true,
+   "sentAt": 1796157197388,
+   "chatId": "-1005602567721",
+   "messageId": 769,
+   "live": true,
+   "trigT": 1796157000000,
+   "dot": true
   }
  ]
 }
