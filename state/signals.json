@@ -10203,6 +10203,98 @@
    "messageId": 53,
    "live": true,
    "trigT": 1796151600000
+  },
+  {
+   "id": "SOLUSDT|1h|1|1796153774566",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 73.76,
+   "sl": 72.4395079081174,
+   "tps": [
+    75.0804920918826,
+    76.4009841837652,
+    77.7214762756478
+   ],
+   "stopPct": 1.7902550052638273,
+   "score": 67,
+   "reversal": true,
+   "sentAt": 1796153774566,
+   "chatId": "-1005602567721",
+   "messageId": 667,
+   "live": true,
+   "trigT": 1796151600000
+  },
+  {
+   "id": "RAYSOLUSDT|1h|1|1796153777859",
+   "symbol": "RAYSOLUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.3736,
+   "sl": 1.3314202046919623,
+   "tps": [
+    1.4157797953080375,
+    1.4579595906160752,
+    1.5001393859241128
+   ],
+   "stopPct": 3.0707480567878287,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796153777859,
+   "chatId": "-1005602567721",
+   "messageId": 668,
+   "live": true,
+   "trigT": 1796151600000
+  },
+  {
+   "id": "ICPUSDT|1h|1|1796153781157",
+   "symbol": "ICPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.996,
+   "sl": 1.9515511187611838,
+   "tps": [
+    2.040448881238816,
+    2.0848977624776324,
+    2.1293466437164486
+   ],
+   "stopPct": 2.2268978576561214,
+   "score": 60,
+   "reversal": true,
+   "sentAt": 1796153781157,
+   "chatId": "-1005602567721",
+   "messageId": 669,
+   "live": true,
+   "trigT": 1796151600000
+  },
+  {
+   "id": "OPUSDT|1h|-1|1796153784466",
+   "symbol": "OPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.07322,
+   "sl": 0.07527278230808188,
+   "tps": [
+    0.07116721769191811,
+    0.06911443538383623,
+    0.06706165307575435
+   ],
+   "stopPct": 2.8035814095628004,
+   "score": 40,
+   "reversal": false,
+   "sentAt": 1796153784466,
+   "chatId": "-1005602567721",
+   "messageId": 670,
+   "live": true,
+   "trigT": 1796151600000
   }
  ]
 }
