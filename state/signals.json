@@ -13508,6 +13508,102 @@
    "live": true,
    "trigT": 1796157000000,
    "dot": true
+  },
+  {
+   "id": "XPLUSDT|15m|1|1796157914470",
+   "symbol": "XPLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.048,
+   "sl": 0.04729295042993472,
+   "tps": [
+    0.04870704957006528,
+    0.049414099140130556,
+    0.05012114871019584
+   ],
+   "stopPct": 1.4730199376359956,
+   "score": 74,
+   "reversal": false,
+   "sentAt": 1796157914470,
+   "chatId": "-1005602567721",
+   "messageId": 778,
+   "live": false,
+   "trigT": 1796157000000,
+   "dot": true
+  },
+  {
+   "id": "COPPERUSDT|15m|-1|1796157915140",
+   "symbol": "COPPERUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 5.594,
+   "sl": 5.604978222606768,
+   "tps": [
+    5.583021777393233,
+    5.5720435547864655,
+    5.561065332179698
+   ],
+   "stopPct": 0.1962499572178655,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796157915140,
+   "chatId": "-1005977705189",
+   "messageId": 58,
+   "live": false,
+   "trigT": 1796157000000,
+   "dot": true
+  },
+  {
+   "id": "AKEUSDT|15m|1|1796157917764",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.00094,
+   "sl": 0.0008956989496332348,
+   "tps": [
+    0.0009843010503667652,
+    0.0010286021007335304,
+    0.0010729031511002955
+   ],
+   "stopPct": 4.712877698592041,
+   "score": 30,
+   "reversal": true,
+   "sentAt": 1796157917764,
+   "chatId": "-1005602567721",
+   "messageId": 779,
+   "live": false,
+   "trigT": 1796156100000,
+   "dot": true
+  },
+  {
+   "id": "AVAXUSDT|15m|1|1796157921087",
+   "symbol": "AVAXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 6.606,
+   "sl": 6.5482357600714725,
+   "tps": [
+    6.663764239928527,
+    6.721528479857055,
+    6.779292719785582
+   ],
+   "stopPct": 0.8744208284669606,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796157921087,
+   "chatId": "-1005602567721",
+   "messageId": 780,
+   "live": false,
+   "trigT": 1796157000000,
+   "dot": true
   }
  ]
 }
