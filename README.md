@@ -19,7 +19,7 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 1. Her 15 dk'da tüm semboller için 15dk/1sa/4sa/1gün mumları çekilir, indikatörler hesaplanır.
 2. Son kapanmış mumda **taze bir tetik** aranır: Supertrend dönüşü, MACD kesişimi, EMA9/21 kesişimi,
    StochRSI dip/tepe dönüşü hacimli VWAP kırılımı, Ichimoku bulut kırılımı, WaveTrend dip/tepe kesişimi
-   veya QQE MOD renk dönüşü. Tetik yoksa sinyal yok.
+   veya QQE MOD renk dönüşü (mavi/pembe). Tetik yoksa sinyal yok.
 3. Yön, 17 indikatörün çoğunluğuna göre belirlenir. Üst trendlerden biri ters ise sinyal elenir.
 4. Puan: indikatör uyumu 35 · giriş TF trendi 10 · üst trendler 30 · hacim 5 · BTC 5 · taker akışı 5 ·
    funding 5 · OI 5. RSI aşırı bölgede ise −10.

@@ -138,7 +138,7 @@ function triggerText(t, dir) {
   if (t === 'WaveTrend kırmızı yuvarlak') return '🔴 <b>WaveTrend kırmızı yuvarlak:</b> WT1 WT2\'yi aşağı kesti, SHORT sinyali';
   if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
   if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
-  if (t.startsWith('QQE MOD')) return up ? '🟩 <b>QQE MOD yeşile döndü:</b> alım baskısı onaylandı' : '🟥 <b>QQE MOD kırmızıya döndü:</b> satış baskısı onaylandı';
+  if (t.startsWith('QQE MOD')) return up ? '🟦 <b>QQE MOD maviye döndü:</b> alım baskısı onaylandı' : '🟪 <b>QQE MOD pembeye döndü:</b> satış baskısı onaylandı';
   if (t.startsWith('Çoklu onay:')) return `🎯 <b>Çoklu onay:</b> ${esc(t.slice(11).trim())} aynı anda ${up ? 'yukarı' : 'aşağı'} döndü; hacimli ${up ? 'yeşil' : 'kırmızı'} mum`;
   const pm = t.match(/^(Pump|Dump) başlangıcı: ([+-][\d.]+%), ([\d.]+)x hacim$/);
   if (pm) return pm[1] === 'Pump'
@@ -220,7 +220,7 @@ export function formatSignal(sig, meta) {
       lines.push(`🎯 <b>ÇEKİRDEK ONAY ${long ? 'AL' : 'SAT'} 4/4</b> · WaveTrend + RSI + StochRSI + MACD · ${TF_LABEL[sig.tf]} mum kapanışı`);
       const lt = sig.confLate || {};
       // Kullanıcı grafikte kendisi kontrol eder: hangi rengin beklendiği açıkça yazılır
-      const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'kırmızı'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
+      const q = `${lt.qqe ? '✅' : '⏳'} QQE MOD ${long ? 'mavi' : 'pembe'} ${lt.qqe ? 'oldu' : 'bekleniyor'}`;
       const dy = `${lt.dyna ? '✅' : '⏳'} DynaRange ${long ? 'yeşil' : 'kırmızı'} ${lt.dyna ? 'oldu' : 'bekleniyor'}`;
       lines.push(`➕ Arkadan gelen onaylar: ${q} · ${dy}`);
     } else {

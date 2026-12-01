@@ -146,7 +146,7 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
     ['Ichimoku', null, cloudPos(ind, i), () => ['bulut altı', 'bulut içi', 'bulut üstü'][cloudPos(ind, i) + 1]],
     ['WaveTrend', ind.wt.wt1[i], ok(ind.wt.wt2[i]) ? sgn(ind.wt.wt1[i] - ind.wt.wt2[i]) : 0, (x) => x.toFixed(0)],
-    ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'yeşil' : ind.qqe.bar[i] === -1 ? 'kırmızı' : 'gri') + ' ' + x.toFixed(0)],
+    ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'mavi' : ind.qqe.bar[i] === -1 ? 'pembe' : 'gri') + ' ' + x.toFixed(0)],
     ['DynaRange', ind.dyna[i], sgn(ind.dyna[i]), (x) => ((x / c) * 100).toFixed(2) + '%'],
     (() => { const p = maPos(ind, i); return ['Fiyat/MA', null, !p.total ? 0 : p.above === p.total ? 1 : p.above === 0 ? -1 : 0, () => `${p.above}/${p.total} üstünde`]; })(),
   ];
@@ -229,7 +229,7 @@ export function triggerAt(ind, i, dir) {
   // WaveTrend yuvarlakları: yeşil = LONG, kırmızı = SHORT (aşırı bölgedeyse dip/tepe dönüşü olarak yazılır)
   if (dir === 1 && w1[i - 1] <= w2[i - 1] && w1[i] > w2[i]) out.push(w2[i] < -53 ? 'WaveTrend dipten kesişim' : 'WaveTrend yeşil yuvarlak');
   if (dir === -1 && w1[i - 1] >= w2[i - 1] && w1[i] < w2[i]) out.push(w2[i] > 53 ? 'WaveTrend tepeden kesişim' : 'WaveTrend kırmızı yuvarlak');
-  if (ind.qqe.bar[i] === dir && ind.qqe.bar[i - 1] !== dir) out.push(dir === 1 ? 'QQE MOD yeşile döndü' : 'QQE MOD kırmızıya döndü');
+  if (ind.qqe.bar[i] === dir && ind.qqe.bar[i - 1] !== dir) out.push(dir === 1 ? 'QQE MOD maviye döndü' : 'QQE MOD pembeye döndü');
   // Ani hareket: ortalamanın N katı hacimle son X mumun zirvesi/dibi kırıldı (borsa kapalıyken gelen hareketler dahil)
   const L = config.breakoutLookback;
   if (i > L && ind.volSma[i - 1] > 0 && ind.k.v[i] >= config.breakoutVolMult * ind.volSma[i - 1]) {
