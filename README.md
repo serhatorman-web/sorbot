@@ -37,7 +37,9 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
     şartı yoktur (Supertrend al-sat'ı geç verir). Öncelikli tetiktir; normalde 75 barajı ve üst trend filtresi
     uygulanır. **Güçlü onayda** (≥5/6) trend dönüşünün başını yakalamak için baraj `CONF_MIN_SCORE` (55) ve üst
     trendlerden biri ters olsa da sinyal gider (ör. ETH 01.12 05:00); mesajda "🔄 Trend dönüşü denemesi" uyarısı çıkar ve
-    kaldıraç yarıya iner. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
+    kaldıraç yarıya iner. **6/6 tam onayda** (WaveTrend yuvarlağı + RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden)
+    trend ve puan filtresi yoktur (ör. ETH 30.11 23:30, tüm trendler düşüşteyken). Aynı coinde ters yönlü diğer sinyaller
+    o taramada gönderilmez. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
     DynaRange = EMA10(ohlc4) − EMA18(ohlc4) (kullanıcının TradingView göstergesi).
 
 ## WaveTrend yuvarlak kuralı

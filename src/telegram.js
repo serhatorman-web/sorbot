@@ -229,7 +229,11 @@ export function formatSignal(sig, meta) {
     lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
   }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
-  lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
+  if (sig.fullConf && sig.score < 75) {
+    // 6/6 tam onay: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
+    lines.push(`🎯 <b>Onay: 6/6 gösterge</b> ⭐⭐⭐⭐⭐ → tam momentum onayı`);
+    lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
+  } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
   if (ign) lines.push(...ignitionPlan(sig, f, pct, long));
   else lines.push(...standardPlan(sig, f, pct, long));

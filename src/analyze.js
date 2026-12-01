@@ -285,9 +285,13 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const uppers = UPPER_TF[tf].map((u) => ({ tf: u, trend: trends[u] }));
   // Güçlü çoklu onay (6 göstergeden ≥5'i döndü) trend dönüşünün başı olabilir (ör. ETH 01.12 05:00):
   // üst trendlerden en fazla biri tersse sinyal elenmez, mesajda "dönüş" uyarısı çıkar.
-  const strongConf = trig.confluence && confluenceAt(ind, trig.i, dir)?.names.length >= 5;
+  // 6/6 tam onay (WaveTrend yuvarlağı + RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden): trend ne olursa olsun
+  // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
+  const confN = trig.confluence ? confluenceAt(ind, trig.i, dir)?.names.length || 0 : 0;
+  const strongConf = confN >= 5;
+  const fullConf = confN >= 6;
   const against = uppers.filter((u) => u.trend === -dir).length;
-  const reversal = strongConf && against > 0 && against <= 1;
+  const reversal = strongConf && against > 0 && (fullConf || against <= 1);
   if (!forced && config.strictTrend && against > 0 && !reversal) return null;
 
   // ---- Puanlama (vadeli verileri hariç en fazla 85) ----
@@ -329,7 +333,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf: !!strongConf, reversal, wtDot: dot,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, wtDot: dot,
     kind: forced ? forced.kind : 'signal', pump: forced || null,
     entry, sl, tps, stopPct, leverage, atr: a,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),

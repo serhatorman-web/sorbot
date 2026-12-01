@@ -78,7 +78,9 @@ async function main() {
   });
   // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
   // Güçlü çoklu onay (≥5/6 gösterge birden) trend dönüşünün başında olabilir → ayrı baraj (CONF_MIN_SCORE)
+  // 6/6 tam onayda puan barajı yok (kullanıcının kurulumu: yuvarlak + 5 göstergenin hepsi AL/SAT)
   const minOf = (s) => Math.min(config.minScore,
+    s.fullConf ? 0 : Infinity,
     s.strongConf ? config.confMinScore : Infinity,
     s.supertrend ? config.stMinScore : Infinity);
   fresh.forEach((s) => finalize(s, null));
@@ -90,6 +92,10 @@ async function main() {
     finalize(s, ex);
     if (s.score >= minOf(s)) finals.push(s);
   });
+  // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
+  for (const s of finals.filter((x) => x.strongConf)) {
+    for (let j = finals.length - 1; j >= 0; j--) if (finals[j].symbol === s.symbol && finals[j].dir !== s.dir && !finals[j].strongConf) finals.splice(j, 1);
+  }
   // Çoklu onay ve Supertrend dönüşleri önce, sonra puana göre
   finals.sort((a, b) => (b.confluence + b.supertrend) - (a.confluence + a.supertrend) || b.score - a.score);
   // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
