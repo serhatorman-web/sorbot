@@ -65,15 +65,17 @@ function volumeSection(sig, meta, ex) {
     L.push(`📦 Açık pozisyon: <b>${money(ex.oiValue)}</b> (${signed(ex.oiChangePct)}) → ${t}`);
   }
 
-  // Funding
+  // Fonlama oranı (funding): vadelide long ve short açanlar arasında 8 saatte bir yapılan ödeme.
+  // Artı → long açanlar short açanlara öder (alıcılar baskın), eksi → short açanlar long açanlara öder (satıcılar baskın).
   if (has(ex.funding)) {
     const f = ex.funding * 100;
-    let t = '⚪ Dengeli';
-    if (f >= 0.05) { t = '🔴 Long\'lar çok kalabalık, aşağı silkeleme gelebilir'; bias--; }
-    else if (f > 0.01) t = '🟢 Long\'lar ödüyor, piyasa alım yönlü';
-    else if (f <= -0.03) { t = '🟢 Short\'lar çok kalabalık, yukarı sıkışma gelebilir'; bias++; }
-    else if (f < 0) t = '🔴 Short\'lar ödüyor, piyasa satış yönlü';
-    L.push(`💸 Funding: <b>${f.toFixed(4)}%</b> → ${t}`);
+    let t = '⚪ Normal seviye, alıcılar ve satıcılar dengede';
+    if (f === 0) t = '⚪ Ödeme yok, alıcılar ve satıcılar dengede (yön bilgisi vermiyor)';
+    else if (f >= 0.05) { t = '🔴 Alıcılar çok kalabalık ve yüksek ödüyor → ani aşağı silkeleme gelebilir'; bias--; }
+    else if (f > 0.01) t = '🟢 Alıcılar satıcılara ödüyor → piyasa alım yönlü';
+    else if (f <= -0.03) { t = '🟢 Satıcılar çok kalabalık → ani yukarı fırlama (short sıkışması) gelebilir'; bias++; }
+    else if (f < 0) t = '🔴 Satıcılar alıcılara ödüyor → piyasa satış yönlü';
+    L.push(`💸 Fonlama oranı: <b>${f.toFixed(4)}%</b> → ${t}`);
   }
 
   // Long / Short hesap oranı
@@ -382,7 +384,7 @@ export function claudePrompt(sig) {
   if (pick.length) L.push(`Göstergeler: ${pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}${/\d/.test(x.text) ? ` (${x.text})` : ''}`).join(', ')}`);
   const ex = sig.extras || {};
   const fx = [`mum hacmi ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker alım %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`];
-  if (ex.funding != null) fx.push(`funding ${(ex.funding * 100).toFixed(4)}%`);
+  if (ex.funding != null) fx.push(`fonlama oranı ${(ex.funding * 100).toFixed(4)}%`);
   if (ex.oiChangePct != null) fx.push(`OI değişimi ${ex.oiChangePct.toFixed(2)}%`);
   if (ex.longShort != null) fx.push(`L/S ${ex.longShort.toFixed(2)}`);
   L.push(`Hacim/vadeli: ${fx.join(' · ')}`);
