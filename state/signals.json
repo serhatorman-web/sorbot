@@ -2120,6 +2120,48 @@
    "sentAt": 1796133382862,
    "chatId": "-1005780435640",
    "messageId": 136
+  },
+  {
+   "id": "GPROUSDT|1h|-1|1796133438745",
+   "symbol": "GPROUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.536,
+   "sl": 0.5429601877224688,
+   "tps": [
+    0.5290398122775313,
+    0.5220796245550625,
+    0.5151194368325938
+   ],
+   "stopPct": 1.298542485535216,
+   "score": 49,
+   "reversal": false,
+   "sentAt": 1796133438745,
+   "chatId": "-1005780435640",
+   "messageId": 137
+  },
+  {
+   "id": "PIEVERSEUSDT|1h|1|1796133439210",
+   "symbol": "PIEVERSEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.169,
+   "sl": 3.0113554789900374,
+   "tps": [
+    3.3266445210099627,
+    3.4842890420199257,
+    3.6419335630298884
+   ],
+   "stopPct": 4.974582550014602,
+   "score": 35,
+   "reversal": false,
+   "sentAt": 1796133439210,
+   "chatId": "-1005602567721",
+   "messageId": 132
   }
  ]
 }
