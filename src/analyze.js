@@ -88,7 +88,7 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
 }
 
 // Son kapanmış mumlarda taze tetik olayı arar
-function triggerAt(ind, i, dir) {
+export function triggerAt(ind, i, dir) {
   const out = [];
   const st = ind.st.dir;
   if (st[i] === dir && st[i - 1] === -dir) out.push('Supertrend dönüşü');
