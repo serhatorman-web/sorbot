@@ -135,8 +135,8 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
 // Son kapanmış mumlarda taze tetik olayı arar
 /**
  * Çoklu momentum onayı (kullanıcının grafikteki kurulumu): RSI, StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend
- * son 3 mum içinde aynı yöne "dönüş" yapmış ve son mumda hepsi o yöne bakıyor; mum yön yönünde ve hacimli,
- * fiyat Supertrend'in doğru tarafında. Dönen: { names: [onaylayan göstergeler], aligned } veya null.
+ * son 3 mum içinde aynı yöne "dönüş" yapmış ve son mumda hepsi o yöne bakıyor; mum yön yönünde ve hacimli
+ * (Supertrend şartı yok, geç kaldığı için). Dönen: { names: [onaylayan göstergeler], aligned } veya null.
  */
 export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
   if (i < 5) return null;
@@ -159,9 +159,8 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin) {
   const k = ind.k;
   const candleOk = up ? k.c[i] > k.o[i] : k.c[i] < k.o[i];
   const volOk = ind.volSma[i - 1] > 0 && k.v[i] >= config.confluenceVolMult * ind.volSma[i - 1];
-  // Supertrend aynı yönde olmalı; 6 göstergeden en az 5'i birden döndüyse Supertrend'i beklemeden erken sinyal (ör. GRAM 11:30)
-  const stOk = ind.st.dir[i] === dir || fresh.length >= 5;
-  if (fresh.length >= minFresh && aligned >= minFresh + 1 && candleOk && volOk && stOk) return { names: fresh, aligned };
+  // Supertrend'e bakılmaz: Supertrend al-sat'ı geç verir, momentum göstergeleri dönüşü daha erken yakalar
+  if (fresh.length >= minFresh && aligned >= minFresh + 1 && candleOk && volOk) return { names: fresh, aligned };
   return null;
 }
 

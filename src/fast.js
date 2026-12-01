@@ -63,6 +63,8 @@ async function main() {
       });
       if (!s) continue;
       // Seviyeler erken tespit planından
+      // Hacim bölümü de 5dk ateşleme verisini göstersin (15dk mumu değil)
+      Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));
