@@ -15567,6 +15567,54 @@
    "live": true,
    "trigT": 1796158800000,
    "dot": true
+  },
+  {
+   "id": "URNMUSDT|15m|-1|1796159234599",
+   "symbol": "URNMUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 38.03,
+   "sl": 38.358939798729025,
+   "tps": [
+    37.70106020127098,
+    37.37212040254195,
+    37.04318060381293
+   ],
+   "stopPct": 0.8649481954483942,
+   "score": 47,
+   "reversal": true,
+   "sentAt": 1796159234599,
+   "chatId": "-1005780435640",
+   "messageId": 577,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "AAVEUSDT|15m|-1|1796159235245",
+   "symbol": "AAVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 98.21,
+   "sl": 99.2632261638317,
+   "tps": [
+    97.15677383616828,
+    96.10354767233657,
+    95.05032150850487
+   ],
+   "stopPct": 1.0724225270661945,
+   "score": 17,
+   "reversal": true,
+   "sentAt": 1796159235245,
+   "chatId": "-1005602567721",
+   "messageId": 823,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
   }
  ]
 }
