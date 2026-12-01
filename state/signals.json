@@ -14107,6 +14107,123 @@
    "live": true,
    "trigT": 1796157900000,
    "dot": true
+  },
+  {
+   "id": "XPDUSDT|15m|-1|1796158514482",
+   "symbol": "XPDUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 902.87,
+   "sl": 906.6787515288557,
+   "tps": [
+    899.0612484711443,
+    895.2524969422885,
+    891.4437454134328
+   ],
+   "stopPct": 0.4218493835054589,
+   "score": 24,
+   "reversal": false,
+   "sentAt": 1796158514482,
+   "chatId": "-1005977705189",
+   "messageId": 60,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
+  },
+  {
+   "id": "TQQQUSDT|15m|-1|1796158515069",
+   "symbol": "TQQQUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 53.12,
+   "sl": 53.79483206123299,
+   "tps": [
+    52.44516793876701,
+    51.770335877534016,
+    51.095503816301026
+   ],
+   "stopPct": 1.2703916815380094,
+   "score": 13,
+   "reversal": true,
+   "sentAt": 1796158515069,
+   "chatId": "-1005780435640",
+   "messageId": 548,
+   "live": true,
+   "trigT": 1796157900000,
+   "dot": true
+  },
+  {
+   "id": "IRENUSDT|5m|-1|1796158520140",
+   "symbol": "IRENUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 15.81,
+   "sl": 16.098438881249024,
+   "tps": [
+    15.521561118750977,
+    15.233122237501954,
+    14.94468335625293
+   ],
+   "stopPct": 1.8244078510374653,
+   "score": 13,
+   "reversal": false,
+   "sentAt": 1796158520140,
+   "chatId": "-1005780435640",
+   "messageId": 549,
+   "live": false,
+   "dot": false
+  },
+  {
+   "id": "AVGOUSDT|5m|-1|1796158523440",
+   "symbol": "AVGOUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 342.57,
+   "sl": 344.5264219760059,
+   "tps": [
+    340.6135780239941,
+    338.65715604798817,
+    336.70073407198225
+   ],
+   "stopPct": 0.5711013737355616,
+   "score": 15,
+   "reversal": false,
+   "sentAt": 1796158523440,
+   "chatId": "-1005780435640",
+   "messageId": 550,
+   "live": false,
+   "dot": false
+  },
+  {
+   "id": "CRMLUSDT|5m|-1|1796158526937",
+   "symbol": "CRMLUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 3.203,
+   "sl": 3.240349093940339,
+   "tps": [
+    3.1656509060596605,
+    3.128301812119321,
+    3.0909527181789818
+   ],
+   "stopPct": 1.166065998761766,
+   "score": 20,
+   "reversal": false,
+   "sentAt": 1796158526937,
+   "chatId": "-1005780435640",
+   "messageId": 551,
+   "live": false,
+   "dot": false
   }
  ]
 }
