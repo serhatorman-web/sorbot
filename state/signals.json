@@ -10341,6 +10341,98 @@
    "messageId": 672,
    "live": true,
    "trigT": 1796153400000
+  },
+  {
+   "id": "SYRUPUSDT|1h|-1|1796153894569",
+   "symbol": "SYRUPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.07778,
+   "sl": 0.08045835890831586,
+   "tps": [
+    0.07510164109168414,
+    0.07242328218336828,
+    0.06974492327505243
+   ],
+   "stopPct": 3.4435059248082522,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796153894569,
+   "chatId": "-1005602567721",
+   "messageId": 676,
+   "live": true,
+   "trigT": 1796151600000
+  },
+  {
+   "id": "GRAMUSDT|15m|1|1796153897934",
+   "symbol": "GRAMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.99,
+   "sl": 0.9838400932991067,
+   "tps": [
+    0.9961599067008933,
+    1.0023198134017866,
+    1.0084797201026798
+   ],
+   "stopPct": 0.6222127980700283,
+   "score": 35,
+   "reversal": false,
+   "sentAt": 1796153897934,
+   "chatId": "-1005602567721",
+   "messageId": 677,
+   "live": true,
+   "trigT": 1796153400000
+  },
+  {
+   "id": "MSFTUSDT|1h|1|1796153898622",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 478.15,
+   "sl": 472.1043629429817,
+   "tps": [
+    484.19563705701825,
+    490.2412741140365,
+    496.2869111710548
+   ],
+   "stopPct": 1.2643808547565134,
+   "score": 20,
+   "reversal": true,
+   "sentAt": 1796153898622,
+   "chatId": "-1005780435640",
+   "messageId": 466,
+   "live": true,
+   "trigT": 1796151600000
+  },
+  {
+   "id": "COHRUSDT|15m|-1|1796153901930",
+   "symbol": "COHRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 269.16,
+   "sl": 271.97191554276844,
+   "tps": [
+    266.3480844572316,
+    263.5361689144632,
+    260.7242533716948
+   ],
+   "stopPct": 1.044700379985294,
+   "score": 8,
+   "reversal": true,
+   "sentAt": 1796153901930,
+   "chatId": "-1005780435640",
+   "messageId": 467,
+   "live": true,
+   "trigT": 1796153400000
   }
  ]
 }
