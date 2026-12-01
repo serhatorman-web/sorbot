@@ -15495,6 +15495,78 @@
    "live": true,
    "trigT": 1796158800000,
    "dot": true
+  },
+  {
+   "id": "MRVLUSDT|1h|-1|1796159173912",
+   "symbol": "MRVLUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 151.76,
+   "sl": 157.8007713994512,
+   "tps": [
+    145.71922860054877,
+    139.67845720109756,
+    133.63768580164634
+   ],
+   "stopPct": 3.980476673333696,
+   "score": 38,
+   "reversal": false,
+   "sentAt": 1796159173912,
+   "chatId": "-1005780435640",
+   "messageId": 576,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "QNTUSDT|15m|-1|1796159174533",
+   "symbol": "QNTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 145.25,
+   "sl": 147.6059382976132,
+   "tps": [
+    142.8940617023868,
+    140.5381234047736,
+    138.1821851071604
+   ],
+   "stopPct": 1.6219885009385209,
+   "score": 24,
+   "reversal": false,
+   "sentAt": 1796159174533,
+   "chatId": "-1005602567721",
+   "messageId": 821,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
+  },
+  {
+   "id": "PUMPUSDT|1h|-1|1796159177843",
+   "symbol": "PUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.002948,
+   "sl": 0.0030130244147616053,
+   "tps": [
+    0.002882975585238395,
+    0.0028179511704767898,
+    0.0027529267557151846
+   ],
+   "stopPct": 2.2057128480870136,
+   "score": 22,
+   "reversal": false,
+   "sentAt": 1796159177843,
+   "chatId": "-1005602567721",
+   "messageId": 822,
+   "live": true,
+   "trigT": 1796158800000,
+   "dot": true
   }
  ]
 }
