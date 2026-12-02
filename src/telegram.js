@@ -377,10 +377,7 @@ function standardPlan(sig, f, pct, long) {
   const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
   sig.tps.forEach((tp, i) => lines.push(`${nums[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${tpNote[i] && sig.tps.length === 3 ? ` · ${tpNote[i]}` : ''}`));
   lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`);
-  const rr = sig.tps.length ? Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl) : 0;
-  lines.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> → 1 birim riske ${rr.toFixed(1)} birim kazanç hedefi`);
-  const lossAtStop = sig.stopPct * sig.leverage;
-  lines.push(`🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın yaklaşık %${lossAtStop.toFixed(0)} kadarı gider`);
+  // Risk/Ödül ve kaldıraç satırları kullanıcı isteğiyle kaldırıldı (02.12)
   return lines;
 }
 
