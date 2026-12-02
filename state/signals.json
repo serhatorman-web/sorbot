@@ -30287,6 +30287,102 @@
    "live": true,
    "trigT": 1796183100000,
    "dot": true
+  },
+  {
+   "id": "SOLUSDT|15m|1|1796183775632",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 72.58,
+   "sl": 71.8180151424938,
+   "tps": [
+    73.34198485750619,
+    74.10396971501238,
+    74.86595457251858
+   ],
+   "stopPct": 1.0498551357208492,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796183775632,
+   "chatId": "-1005602567721",
+   "messageId": 1822,
+   "live": true,
+   "trigT": 1796183100000,
+   "dot": true
+  },
+  {
+   "id": "ONEUSDT|15m|1|1796183778897",
+   "symbol": "ONEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0008928,
+   "sl": 0.0008787604618012112,
+   "tps": [
+    0.0009068395381987888,
+    0.0009208790763975776,
+    0.0009349186145963665
+   ],
+   "stopPct": 1.5725289201152337,
+   "score": 32,
+   "reversal": true,
+   "sentAt": 1796183778897,
+   "chatId": "-1005602567721",
+   "messageId": 1823,
+   "live": true,
+   "trigT": 1796183100000,
+   "dot": true
+  },
+  {
+   "id": "BTCUSDT|15m|1|1796183779545",
+   "symbol": "BTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 59916.8,
+   "sl": 59429.29851674917,
+   "tps": [
+    60404.301483250834,
+    60891.802966501666,
+    61379.3044497525
+   ],
+   "stopPct": 0.8136307066646272,
+   "score": 29,
+   "reversal": true,
+   "sentAt": 1796183779545,
+   "chatId": "-1005750386742",
+   "messageId": 49,
+   "live": true,
+   "trigT": 1796183100000,
+   "dot": true
+  },
+  {
+   "id": "LTCUSDT|1h|1|1796183782175",
+   "symbol": "LTCUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 43.25,
+   "sl": 42.48294140580766,
+   "tps": [
+    44.01705859419234,
+    44.784117188384684,
+    45.551175782577026
+   ],
+   "stopPct": 1.7735458825256463,
+   "score": 18,
+   "reversal": true,
+   "sentAt": 1796183782175,
+   "chatId": "-1005602567721",
+   "messageId": 1824,
+   "live": true,
+   "trigT": 1796180400000,
+   "dot": true
   }
  ]
 }
