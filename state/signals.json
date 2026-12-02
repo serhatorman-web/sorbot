@@ -28923,6 +28923,125 @@
    "live": false,
    "trigT": 1796179500000,
    "dot": true
+  },
+  {
+   "id": "CRVUSDT|15m|-1|1796181376338",
+   "symbol": "CRVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1716,
+   "sl": 0.17326286623175327,
+   "tps": [
+    0.16993713376824673,
+    0.16827426753649347,
+    0.1666114013047402
+   ],
+   "stopPct": 0.9690362655904826,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796181376338,
+   "chatId": "-1005602567721",
+   "messageId": 1676,
+   "live": true,
+   "trigT": 1796181300000,
+   "dot": true
+  },
+  {
+   "id": "BNCUSDT|15m|-1|1796181376983",
+   "symbol": "BNCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3.011,
+   "sl": 3.041849195130139,
+   "tps": [
+    2.980150804869861,
+    2.949301609739722,
+    2.918452414609583
+   ],
+   "stopPct": 1.024549821658554,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796181376983,
+   "chatId": "-1005780435640",
+   "messageId": 1172,
+   "live": true,
+   "trigT": 1796181300000,
+   "dot": true
+  },
+  {
+   "id": "VVVUSDT|15m|-1|1796181379587",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 24.472,
+   "sl": 24.906864219057653,
+   "tps": [
+    24.03713578094235,
+    23.6022715618847,
+    23.167407342827048
+   ],
+   "stopPct": 1.776986838254541,
+   "score": 67,
+   "reversal": false,
+   "sentAt": 1796181379587,
+   "chatId": "-1005602567721",
+   "messageId": 1677,
+   "live": true,
+   "trigT": 1796181300000,
+   "dot": true
+  },
+  {
+   "id": "BNBUSDT|15m|-1|1796181382840",
+   "symbol": "BNBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 564.49,
+   "sl": 569.5523592796528,
+   "tps": [
+    559.4276407203472,
+    554.3652814406944,
+    549.3029221610416
+   ],
+   "stopPct": 0.8968022958161898,
+   "score": 55,
+   "reversal": true,
+   "sentAt": 1796181382840,
+   "chatId": "-1005602567721",
+   "messageId": 1678,
+   "live": true,
+   "trigT": 1796181300000,
+   "dot": true
+  },
+  {
+   "id": "1000PEPEUSDT|5m|-1|1796181389576",
+   "symbol": "1000PEPEUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.0034082,
+   "sl": 0.0034324228640526897,
+   "tps": [
+    0.0033839771359473105,
+    0.003359754271894621,
+    0.0033355314078419313
+   ],
+   "stopPct": 0.7107230811774427,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796181389576,
+   "chatId": "-1005602567721",
+   "messageId": 1679,
+   "live": false,
+   "dot": false
   }
  ]
 }
