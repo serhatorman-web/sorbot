@@ -107,9 +107,11 @@ export function supertrend(h, l, c, len = 10, mult = 3) {
     if (ok(dn[i - 1]) && c[i - 1] < dn[i - 1]) d = Math.min(d, dn[i - 1]);
     up[i] = u;
     dn[i] = d;
+    // TradingView ta.supertrend: kapanış, bu mumun (sıkıştırılmış) bandıyla karşılaştırılır.
+    // (02.12: TradingView çıktısıyla karşılaştırıldı, BTC 1sa son 300 mumda dönüşler birebir aynı)
     const pd = dir[i - 1] || 1;
-    if (pd === -1 && ok(dn[i - 1]) && c[i] > dn[i - 1]) dir[i] = 1;
-    else if (pd === 1 && ok(up[i - 1]) && c[i] < up[i - 1]) dir[i] = -1;
+    if (pd === -1 && c[i] > d) dir[i] = 1;
+    else if (pd === 1 && c[i] < u) dir[i] = -1;
     else dir[i] = pd;
     line[i] = dir[i] === 1 ? u : d;
   }

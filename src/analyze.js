@@ -321,11 +321,18 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const forced = opts.forced || null;
   let trig = forced ? { i: last, dir: forced.dir, names: forced.names } : null;
   const now = opts.now ?? Date.now();
+  const stMain = !forced && config.signalSource === 'st' && config.stMainTfs.includes(tf);
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
     // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
+    // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü (WaveTrend filtreleri uygulanmaz)
+    if (stMain) {
+      const sd = ind.st.dir;
+      if (sd[i] && sd[i - 1] === -sd[i]) { trig = { i, dir: sd[i], names: [`Supertrend ${sd[i] === 1 ? 'AL' : 'SAT'} dönüşü`], supertrend: true, stMain: true }; break; }
+      continue;
+    }
     // Yuvarlak modu: tetik sadece bu mumda çıkan yeşil/kırmızı WaveTrend yuvarlağı
     if (config.dotOnly) {
       const d = wtDot(ind, i);
@@ -356,7 +363,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const { dir } = trig;
   // WaveTrend kuralı: son yuvarlak sinyal yönünde olmalı (yeşil → sadece LONG, kırmızı → sadece SHORT)
   const dot = wtDot(ind, last);
-  if (!forced && config.wtFilter && dot.dir !== dir) return null; // pump sinyalinde 5dk yuvarlağa fast.js bakar
+  if (!forced && !trig.stMain && config.wtFilter && dot.dir !== dir) return null; // pump sinyalinde 5dk yuvarlağa fast.js bakar
 
   const v = votes(ind, last, btcTrend, benchName);
   const agree = v.filter((x) => x.vote === dir).length;
@@ -371,12 +378,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
   const conf = trig.names.some((t) => t.startsWith('Çoklu onay')) ? confluenceAt(ind, trig.i, dir) : null;
   // çekirdek 4/4 (WaveTrend + RSI + StochRSI + MACD) ya da yuvarlak modu: ikisi de puan/trend barajına takılmaz
-  const fullConf = !!conf?.core || !!trig.dot;
+  const fullConf = !!conf?.core || !!trig.dot || !!trig.stMain; // Supertrend ana sinyali de yuvarlak gibi trend/puan barajından muaf (işlem skoru ≥50 ayrıca aranır)
   // Sadece çekirdek onaylı sinyaller (kullanıcının yöntemi). Tek başına MACD/EMA/Supertrend vb. tetikler gönderilmez
   // (ör. ZEC 01.12 14:00: çekirdek onay 13:30'daydı, 14:00'teki geç MACD kesişimi ayrı sinyal olarak gitmişti).
   if (!forced && config.coreOnly && !fullConf) return null;
   // Zayıf (yapışık) WaveTrend kesişimi: ETH 01.12 16:00 tipi yanlış sinyal
-  if (!forced && config.wtMinGap > 0 && dot.gap < config.wtMinGap) return null;
+  if (!forced && !trig.stMain && config.wtMinGap > 0 && dot.gap < config.wtMinGap) return null;
   const strongConf = fullConf || (conf?.names.length || 0) >= 5;
   const against = uppers.filter((u) => u.trend === -dir).length;
   const reversal = strongConf && against > 0 && (fullConf || against <= 1);
@@ -412,15 +419,18 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const swing = dir === 1 ? Math.min(...sliceL) - 0.2 * a : Math.max(...sliceH) + 0.2 * a;
   let dist = Math.abs(entry - swing);
   dist = Math.min(Math.max(dist, config.slAtrMin * a), config.slAtrMax * a);
-  const sl = entry - dir * dist;
-  const tps = config.tpR.map((R) => entry + dir * dist * R);
+  let sl = entry - dir * dist;
+  let tps = config.tpR.map((R) => entry + dir * dist * R);
+  // Supertrend ana sinyali: stop = Supertrend çizgisi, sabit TP yok (çıkış ters dönüşte, komutan takip eder)
+  if (trig.stMain) { sl = ind.st.line[last]; dist = Math.abs(entry - sl); tps = []; }
   const stopPct = (dist / entry) * 100;
-  if (!forced && stopPct > config.maxStopPct) return null;
+  if (!forced && stopPct > (trig.stMain ? config.stMaxStopPct : config.maxStopPct)) return null;
+  if (trig.stMain && !(dist > 0)) return null;
   let leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend,
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, exit: trig.stMain ? 'flip' : undefined,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu

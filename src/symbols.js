@@ -39,7 +39,8 @@ export function recordSignal(sig, chatId, messageId) {
   if (config.dryRun) return;
   const db = loadJson('signals.json', { signals: [] });
   const cutoff = Date.now() - 10 * 86400e3;
-  db.signals = db.signals.filter((x) => x.sentAt > cutoff);
+  // Supertrend sinyalleri ters dönüşe kadar açık kalır (4sa ort. ~8 gün) → 30 gün saklanır
+  db.signals = db.signals.filter((x) => x.sentAt > (x.exit === 'flip' ? Date.now() - 30 * 86400e3 : cutoff));
   const kind = sig.pump ? sig.pump.kind : 'signal';
   db.signals.push({
     id: `${sig.symbol}|${sig.pump ? '5m' : sig.tf}|${sig.dir}|${Date.now()}`,
@@ -47,7 +48,7 @@ export function recordSignal(sig, chatId, messageId) {
     entry: sig.entry, sl: sig.sl, tps: sig.tps, stopPct: sig.stopPct, score: sig.score,
     reversal: !!sig.reversal, sentAt: Date.now(), chatId, messageId,
     // Mum içi erken uyarı mı, tetik mumu hangisi (kapanış kontrolü için, closecheck.js)
-    live: !!sig.live, trigT: sig.pump ? undefined : sig.triggerBarTime, dot: !!sig.dotSig, trade: sig.trade?.total,
+    live: !!sig.live, trigT: sig.pump ? undefined : sig.triggerBarTime, dot: !!sig.dotSig, trade: sig.trade?.total, exit: sig.exit,
   });
   saveJson('signals.json', db);
 }

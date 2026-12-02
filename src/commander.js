@@ -8,12 +8,15 @@ import { config, TF_MS, TF_LABEL, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
 import { send, chatTitle } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
+import { supertrend } from './indicators.js';
 import { ensureChannels } from './channels.js';
 
 const TF5 = { ...TF_MS, '5m': 5 * 60e3 };
 const TFL = { ...TF_LABEL, '5m': '5dk' };
 // Sinyalin takip süresi (bu kadar mumda sonuç çıkmazsa "süre doldu")
 const MAX_BARS = { '5m': 144, '15m': 96, '1h': 72, '4h': 42 };
+// Supertrend sinyali ters dönüşe kadar açık kalır (testte ort. ~45 mum)
+const MAX_BARS_FLIP = { '15m': 384, '1h': 240, '4h': 120 };
 const now = Date.now();
 const fmtTime = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(t));
 const pctOf = (s, price) => (((price - s.entry) / s.entry) * 100 * s.dir);
@@ -127,6 +130,7 @@ async function trackSignals(track) {
     const st = (track.signals[s.id] ||= { hit: 0, closed: false, events: [] });
     try {
       const tfms = TF5[s.tf];
+      if (s.exit === 'flip') { await trackFlip(s, st, tfms); return; }
       const need = Math.min(1000, Math.ceil((now - s.sentAt) / tfms) + 3);
       const k = await B.klines(s.symbol, s.tf, need);
       // Sinyalden sonra kapanan ve daha önce işlenmemiş mumlar (+ şu anki fiyat, kaydedilmeden)
@@ -184,10 +188,19 @@ async function trackSignals(track) {
             : `🏆 <b>TP3 vuruldu, işlem tamam</b> · ${head} · ${sign(p)}`;
       } else if (ev.type === 'stop') text = `🛑 <b>Stop oldu</b> · ${head} · ${sign(-s.stopPct)}`;
       else if (ev.type === 'basabas') text = `⚖️ <b>Girişten kapandı</b> · ${head} · TP${st.hit} sonrası fiyat girişe döndü, kâr alınan kısım cepte`;
+      else if (ev.type === 'donus') text = `🔄 <b>Supertrend döndü → çık</b> · ${head} · sonuç ${sign(st.pct ?? 0)}`;
       else if (ev.type === 'sure') text = `⌛ <b>Takip süresi doldu</b> · ${head} · son fiyat ${sign(st.lastPct ?? 0)}`;
       if (text) {
         // Seviyeler (kullanıcı 02.12): giriş, her TP fiyatı (✅ vuruldu / ⏳ bekleniyor) ve stop
         const d = dec(s.entry);
+        if (s.exit === 'flip') {
+          const lvF = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`, `🚪 Çıkış <code>${(st.exitPrice ?? st.lastPrice ?? s.entry).toFixed(d)}</code> (${sign(st.pct ?? st.lastPct ?? 0)})`];
+          try {
+            await send(`🛡️ ${text}\n${lvF.join('\n')}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
+            st.reported.push(key);
+          } catch (e) { console.log(`cevap gönderilemedi: ${e.message}`); }
+          continue;
+        }
         const hitNow = ev.type.startsWith('tp') ? n : st.hit;
         const stopNow = hitNow > 0 ? s.entry : s.sl;
         const lv = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`,
@@ -206,9 +219,35 @@ async function trackSignals(track) {
   return db.signals;
 }
 
+// Supertrend sinyali: kapanmış mumlarda Supertrend ters yöne dönünce kapanış fiyatından çık
+async function trackFlip(s, st, tfms) {
+  const since = Math.ceil((now - s.sentAt) / tfms);
+  const after = s.trigT ?? s.sentAt - tfms; // sinyal mumunun açılışı
+  // Yeni kapanmış mum yoksa Binance'e sorma (açık Supertrend sinyali çok olabilir, istek sınırı)
+  if (st.lastT && now < st.lastT + 2 * tfms && since < (MAX_BARS_FLIP[s.tf] || 240)) return;
+  // Supertrend: son işlenen mumdan itibaren + 150 mum ısınma (TradingView ile aynı sonuç)
+  const fromT = Math.max(after, st.lastT || 0);
+  const k = await B.klines(s.symbol, s.tf, Math.min(1000, Math.ceil((now - fromT) / tfms) + 150));
+  const sd = supertrend(k.h, k.l, k.c, 10, 3).dir;
+  for (let i = 1; i < k.t.length; i++) {
+    if (k.t[i] <= after || k.t[i] <= (st.lastT || 0)) continue;
+    st.lastT = k.t[i];
+    if (sd[i] === -s.dir) {
+      st.closed = true; st.result = 'donus'; st.exitPrice = k.c[i]; st.pct = pctOf(s, k.c[i]);
+      st.events.push({ type: 'donus', t: k.t[i] + tfms });
+      break;
+    }
+  }
+  st.lastPrice = k.livePrice; st.lastPct = pctOf(s, k.livePrice);
+  if (!st.closed && since >= (MAX_BARS_FLIP[s.tf] || 240)) {
+    st.closed = true; st.result = 'sure'; st.events.push({ type: 'sure', t: now });
+  }
+}
+
 // R sonucu (3 parçalı yönetim): stop −1R; TP'ler 1/3 parça; TP1 sonrası girişten kapanan kısım 0
 function resultR(s, st) {
   if (!st) return 0;
+  if (s.exit === 'flip') return ((st.closed && st.result === 'donus' ? st.pct : st.lastPct) ?? 0) / s.stopPct;
   const parts = [1, 2, 3].slice(0, st.hit).reduce((a, r) => a + r / 3, 0);
   if (st.result === 'stop') return -1;
   if (st.result === 'sure') return parts + (((st.lastPct ?? 0) / s.stopPct) * (3 - st.hit)) / 3;
@@ -245,7 +284,7 @@ async function dailyReport(signals, track, health, force) {
   for (const { s, r } of Rs) {
     const k = s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump';
     (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
-    if (st(s)?.hit >= 1) byTf[k].win++;
+    if (st(s)?.hit >= 1 || (s.exit === 'flip' && r > 0)) byTf[k].win++;
     byTf[k].R += r;
   }
   const lines = [
@@ -260,6 +299,7 @@ async function dailyReport(signals, track, health, force) {
     '',
     '📊 <b>Sonuçlar</b>',
     `🏆 TP3: ${tp3} · 🎯 TP2: ${tp2} · ✅ TP1: ${tp1}`,
+    `🔄 Supertrend dönüşüyle kapanan: ${count((s) => st(s)?.result === 'donus')} (kârlı ${count((s) => st(s)?.result === 'donus' && st(s).pct > 0)})`,
     `🛑 Stop: ${stops} · ⌛ Süresi dolan: ${expired} · ⏳ Hâlâ açık: ${openN}`,
     `✅ TP1'e ulaşma: ${closedOrHit ? `%${((anyTp / closedOrHit) * 100).toFixed(0)}` : '-'} (sonuçlanan ${closedOrHit} sinyalde)`,
     `⚖️ Sinyal başına ortalama: ${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R`,

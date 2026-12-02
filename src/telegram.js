@@ -273,14 +273,17 @@ export function formatSignal(sig, meta) {
     const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
     lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
   }
-  if (sig.supertrend) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
+  if (sig.supertrend && !sig.stMain) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   if (sig.wtDot && sig.wtDot.dir) {
     const d0 = sig.wtDot;
     const when = d0.barsAgo === 0 ? 'bu mumda' : `${d0.barsAgo} mum önce`;
     lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
   }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
-  if (sig.dotSig) {
+  if (sig.stMain) {
+    lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'} SİNYALİ</b> → ${tfText} Supertrend (10, 3) ${long ? 'yükselişe' : 'düşüşe'} döndü (mum kapanışı)`);
+    lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'üst trendler henüz ters, erken dönüş' : sig.score < 65 ? 'trend kısmen destekliyor' : 'trend destekliyor'}`);
+  } else if (sig.dotSig) {
     // Yuvarlak modu: sinyal yuvarlak çıktığı an gider; diğer onaylar yukarıdaki "Sinyal onay N/4" satırında
     lines.push(`${long ? '🟢' : '🔴'} <b>YUVARLAK SİNYALİ</b> → WaveTrend ${long ? 'yeşil' : 'kırmızı'} yuvarlak çıktı, onaylar: ${sig.mstat?.core.length ?? '-'}/4`);
     lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : sig.score < 65 ? 'trend kısmen destekliyor' : 'trend destekliyor'}`);
@@ -291,6 +294,7 @@ export function formatSignal(sig, meta) {
   } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
   if (ign) lines.push(...ignitionPlan(sig, f, pct, long));
+  else if (sig.stMain) lines.push(...supertrendPlan(sig, f, long, tfText));
   else lines.push(...standardPlan(sig, f, pct, long));
   lines.push('');
   lines.push(...volumeSection(sig, meta, ex));
@@ -325,11 +329,14 @@ export function formatSignal(sig, meta) {
   short.push(lines[0]);
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.dotSig
+  short.push(sig.stMain
+    ? `🔔 Supertrend ${long ? 'AL' : 'SAT'} · ${core} · trend uyumu ${sig.score}/100`
+    : sig.dotSig
     ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
     : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
   const tp1 = sig.tps[0];
-  short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
+  if (sig.stMain) short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop (Supertrend) <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%) · 🔄 Çıkış: ters dönüşte`);
+  else short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
     (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : ''));
   return `${short.join('\n')}\n<blockquote expandable>📋 <b>Detay</b>\n${lines.slice(1).join('\n')}</blockquote>`;
 }
@@ -351,6 +358,16 @@ function ignitionPlan(sig, f, pct, long) {
   L.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> · 🔧 Maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın yaklaşık %${(sig.stopPct * sig.leverage).toFixed(0)} kadarı gider`);
   L.push('⏱️ Sinyal ~15 dk geçerli. Ani hareketlerde fitil sık olur; stopu mutlaka koy.');
   return L;
+}
+
+// Supertrend orijinal yöntem: dönüşte gir, ters dönüşte çık; stop çizginin kendisi (her mum fiyatı takip eder)
+function supertrendPlan(sig, f, long, tfText) {
+  return ['🧾 <b>İşlem Planı (Supertrend)</b>', HR,
+    `💰 Giriş: <code>${f(sig.entry)}</code> · ${tfText} mum kapanışı`,
+    `🛑 Stop: Supertrend çizgisi <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · çizgi her mumda fiyatı takip eder (iz süren stop)`,
+    `🔄 Çıkış: ${tfText} mumu çizginin ${long ? 'altında' : 'üstünde'} kapanıp Supertrend ${long ? 'SAT' : 'AL'}'a dönünce · komutan sinyalin altına yazar`,
+    '🎯 Sabit TP yok: trend sürdükçe pozisyonda kalınır. Kazanma oranı ~%40; kâr az sayıda büyük trendden gelir.',
+    `🔧 Önerilen maks. kaldıraç: <b>${sig.leverage}x</b> → stopta teminatın yaklaşık %${(sig.stopPct * sig.leverage).toFixed(0)} kadarı gider`];
 }
 
 function standardPlan(sig, f, pct, long) {

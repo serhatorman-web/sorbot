@@ -76,6 +76,8 @@ export async function main() {
         if (s && LIVE) {
           // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
           if (s.triggerBarTime + TF_MS[tf] <= Date.now() || !s.fullConf) continue;
+          // Supertrend dönüşü mum içinde gelip gidebilir: sadece mum kapanışında (normal tarama) gönderilir
+          if (s.stMain) continue;
           // Mum içi yuvarlak belirgin değilse (saniyelik değme) bekle; kapanışta hâlâ varsa normal tarama gönderir
           if (s.dotSig && (s.wtDot?.gap ?? 0) < config.liveDotMinGap) continue;
           s.live = true;
