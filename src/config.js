@@ -103,8 +103,8 @@ export const config = {
   maxStopPct: num('MAX_STOP_PCT', 5), // stop mesafesi bundan büyükse (aşırı volatil) sinyal yok
   maxMarginLossPct: num('MAX_MARGIN_LOSS_PCT', 30), // stopta teminatın en fazla %'si kaybedilsin → kaldıraç önerisi
   maxLeverage: num('MAX_LEVERAGE', 20),
-  minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 5_000_000), // kripto: 24s USDT hacmi bunun altındaysa atla
-  minQuoteVolume24hTradfi: num('MIN_QUOTE_VOLUME_24H_TRADFI', 500_000), // Nasdaq/Emtia için (hafta sonu/borsa kapalıyken de taransın)
+  minQuoteVolume24h: num('MIN_QUOTE_VOLUME_24H', 0), // 0 = listenin tamamı taranır (kullanıcı 02.12); eskiden 5M altı atlanıyordu
+  minQuoteVolume24hTradfi: num('MIN_QUOTE_VOLUME_24H_TRADFI', 0), // Nasdaq/Emtia için (hafta sonu/borsa kapalıyken de taransın)
   breakoutVolMult: num('BREAKOUT_VOL_MULT', 2), // hacimli kırılım tetiği: ortalama hacmin kaç katı
   breakoutLookback: num('BREAKOUT_LOOKBACK', 20), // kaç mumluk zirve/dip kırılımı
 
