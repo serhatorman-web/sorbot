@@ -7,6 +7,7 @@ import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
 import { ensureChannels } from './channels.js';
+import { sendSignal, flushPending } from './pending.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -15,6 +16,8 @@ async function loadAll(symbol) {
 }
 
 async function main() {
+  // Önce önceki taramalarda Telegram hız sınırına takılıp sıraya giren sinyaller (her dakika denenir)
+  try { await flushPending(); } catch (e) { console.log(`sıra hatası: ${e.message}`); }
   // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onayı mum kapanmadan oluştuğu dakika gönderilir.
   // 15dk kapanış dakikasında normal tarama zaten çalıştığı için o dakika atlanır (Binance istek sınırı).
   if (config.liveSignals && new Date().getUTCMinutes() % 15 !== 0) {
@@ -121,9 +124,7 @@ async function main() {
       if (config.maxSignalsPerRun && (used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
       tick ||= await B.tickers24h().catch(() => new Map());
       const t = tick.get(h.sym);
-      const mid = await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch, null, signalButtons(s));
-      recordSignal(s, ch, mid);
-      state.sent[`${h.sym}|${h.kind}`] = Date.now();
+      if (!(await sendSignal(s, ch, formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), signalButtons(s), state, `${h.sym}|${h.kind}`, Date.now()))) continue;
       sent++;
       console.log(`  [${h.group}] ${h.sym} ${h.kind.toUpperCase()} ${label} skor=${s.score}`);
     } catch (e) {
@@ -150,9 +151,7 @@ async function main() {
       const ch = channelFor(s);
       tick ||= await B.tickers24h().catch(() => new Map());
       const t = tick.get(f.sym);
-      const mid = await send(formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), ch, null, signalButtons(s));
-      recordSignal(s, ch, mid);
-      state.sent[key] = s.triggerBarTime;
+      if (!(await sendSignal(s, ch, formatSignal(s, { tickSize: 0, quoteVolume: t?.quoteVolume ?? NaN, changePct: t?.changePct ?? 0 }), signalButtons(s), state, key, s.triggerBarTime))) continue;
       sent5++;
       console.log(`  [${f.group}] ${f.sym} 5m ${s.dir === 1 ? 'LONG' : 'SHORT'} sinyal onay 4/4`);
     } catch (e) {

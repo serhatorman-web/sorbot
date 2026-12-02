@@ -5,6 +5,7 @@ import { formatSignal, send, channelFor, chatTitle, signalButtons } from './tele
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
+import { sendSignal } from './pending.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -123,10 +124,8 @@ export async function main() {
     const t = tick.get(s.symbol);
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
     try {
-      const ch = channelFor(s);
-      const mid = await send(msg, ch, null, signalButtons(s));
-      recordSignal(s, ch, mid);
-      state.sent[`${s.symbol}|${s.tf}|${s.dir}`] = s.triggerBarTime;
+      // Hız sınırı vb. hatada sinyal sıraya girer, fast.js her dakika tekrar dener (15 dk beklemez)
+      if (!(await sendSignal(s, channelFor(s), msg, signalButtons(s), state, `${s.symbol}|${s.tf}|${s.dir}`, s.triggerBarTime))) sendErrors++;
     } catch (e) {
       sendErrors++;
       console.error(`❌ Telegram'a gönderilemedi ${s.symbol}: ${e.message}`);
