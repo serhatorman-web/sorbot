@@ -107,7 +107,7 @@ export async function main() {
   await B.pool(pre, 6, async (s) => {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
-    if (s.score >= minOf(s)) finals.push(s);
+    if (s.score >= minOf(s) && (s.trade?.total ?? 100) >= config.minTradeScore) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
