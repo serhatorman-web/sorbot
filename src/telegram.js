@@ -314,11 +314,13 @@ export function formatSignal(sig, meta) {
     const [icon, label, sq] = t >= 80 ? ['💎', 'ÇOK GÜÇLÜ', '🟩'] : t >= 65 ? ['💪', 'GÜÇLÜ', '🟩'] : t >= 50 ? ['👍', 'ORTA', '🟨'] : t >= 30 ? ['⚠️', 'ZAYIF', '🟧'] : ['⛔', 'ÇOK ZAYIF', '🟥'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
-    const P = sig.trade.parts;
-    const names = { onay: 'Çekirdek onay', dyna: 'DynaRange yönde', supertrend: 'Supertrend yönde', gostergeler: 'Göstergeler ters değil', wt: 'WaveTrend açıklığı', hacim: 'Hacim', qqe: 'QQE MOD yönde' };
-    const max = { onay: 25, dyna: 15, supertrend: 20, gostergeler: 15, wt: 10, hacim: 10, qqe: 5 };
-    lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> (geçmiş ~40 bin yuvarlak sinyaliyle ağırlıklandırıldı)`,
-      ...Object.keys(max).map((k) => `${P[k] >= max[k] ? '✅' : P[k] > 0 ? '➖' : '❌'} ${names[k]}: ${P[k]}/${max[k]}`), '');
+    // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
+    const up = sig.uppers || [];
+    const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k);
+    const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
+    lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> · bütün göstergeler, geçmiş ~62 bin sinyalle ağırlıklandırıldı`,
+      ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
+      '<i>Diğer göstergeler (EMA50/200, StochRSI, QQE MOD, DynaRange, Ichimoku, OBV, CCI, EWO, VWAP…) da test edildi; yukarıdakilerle aynı bilgiyi taşıdıkları için ayrıca puan almıyor.</i>', '');
   }
   short.push(lines[0]);
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);

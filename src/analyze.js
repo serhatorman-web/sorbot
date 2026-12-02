@@ -1,5 +1,6 @@
 import * as I from './indicators.js';
 import { config, UPPER_TF, TF_MS } from './config.js';
+import { featuresOf, SKOR_AGIRLIK } from './skor.js';
 
 const ok = Number.isFinite;
 const sgn = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
@@ -434,31 +435,35 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     priceChg4: ((ind.k.c[last] - ind.k.c[last - 4]) / ind.k.c[last - 4]) * 100, // OI değişimiyle aynı pencere
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
-    trade: tradeScore(ind, trig.i, dir),
+    trade: tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
   };
 }
 
 /**
- * İşlem skoru (0-100): geçmiş testle ağırlıklandırıldı (tools/skor-test.mjs, 02.12, ~21 bin yuvarlak / zaman dilimi).
- * 15dk: skor 0-29 → %46 kazanma, ort -0.19R · 80-100 → %54, +0.05R. 1sa: 0-29 → %44, -0.18R · 65+ → %52-55, +0.04..0.11R.
- * Bileşenler: çekirdek onay, DynaRange ve Supertrend yönde, göstergeler ağır ters değil, WT açıklığı, hacim, QQE MOD.
+ * İşlem skoru (0-100): BÜTÜN göstergeler + üst zaman dilimi trendleri + BTC yönü; ağırlıklar geçmiş testten
+ * (tools/indikator-test.mjs → tools/skor-agirlik.mjs, 02.12, ~62 bin yuvarlak, 15dk/1sa/4sa). Ağırlıklar: src/skor-agirlik.json.
+ * Görülmemiş dönemde 1sa: skor 80+ → %62 kazanma, +0.40R · 0-29 → %40, -0.27R. 4sa: 80+ → %59, +0.27R · 0-29 → %39, -0.25R.
+ * Gösterge lehteyse tam puan, nötrse yarım, aleyhteyse 0. Başka göstergelerle aynı bilgiyi taşıyanlar 0 ağırlık aldı.
  */
-export function tradeScore(ind, i, dir) {
+export function tradeScore(ind, i, dir, ctx = {}) {
+  const { btcTrend = 0, benchName = null, uppers = [], entryTrend = 0 } = ctx;
+  const f = {};
+  for (const v of votes(ind, i, btcTrend, benchName)) f[v.name === benchName ? 'BTC' : v.name] = v.vote * dir;
+  uppers.forEach((u, n) => { f[`Üst${n + 1} trend (${u.tf})`] = (u.trend || 0) * dir; });
+  f['Kendi trendi'] = (entryTrend || 0) * dir;
   const ms = momentumStatus(ind, i, dir);
   const d = wtDot(ind, i);
-  const net = votes(ind, i, 0, null).filter((x) => x.name !== 'WaveTrend').reduce((t, x) => t + x.vote * dir, 0);
-  const vol = ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1;
-  const gap = d.dir === dir ? d.gap : 0;
-  const p = {
-    onay: [0, 0, 5, 15, 25][ms?.core.length ?? 0],
-    dyna: ms?.late.dyna ? 15 : 0,
-    supertrend: (ind.st.dir[i] || 0) === dir ? 20 : 0,
-    gostergeler: net > -6 ? 15 : 0,
-    wt: gap >= 3 ? 10 : gap >= 1 ? 5 : 0,
-    hacim: vol >= 1.5 ? 10 : vol >= 0.8 ? 5 : 0,
-    qqe: ms?.late.qqe ? 5 : 0,
-  };
-  return { total: Object.values(p).reduce((a, b) => a + b, 0), parts: p };
+  const taker = ind.k.v[i] > 0 ? ind.k.tbv[i] / ind.k.v[i] : 0.5;
+  const x = featuresOf({ f, core: ms?.core.length ?? 0, gap: d.dir === dir ? d.gap : 0,
+    vol: ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1, takerD: dir === 1 ? taker : 1 - taker });
+  const parts = {};
+  let total = 0;
+  for (const [k, max] of Object.entries(SKOR_AGIRLIK)) {
+    const pts = (max * (x[k] + 1)) / 2;
+    parts[k] = { pts, max, v: x[k] };
+    total += pts;
+  }
+  return { total: Math.round(total), parts };
 }
 
 // Vadeli verileri (funding, OI, L/S) ekleyip nihai puanı hesaplar
