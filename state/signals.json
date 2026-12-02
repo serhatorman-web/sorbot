@@ -50232,6 +50232,56 @@
    "trigT": 1796211900000,
    "dot": true,
    "trade": 51
+  },
+  {
+   "id": "ALGOUSDT|15m|1|1796212695931",
+   "symbol": "ALGOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0806,
+   "sl": 0.07969070832363315,
+   "tps": [
+    0.08150929167636686,
+    0.08241858335273373,
+    0.08332787502910059
+   ],
+   "stopPct": 1.1281534446238983,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796212695931,
+   "chatId": "-1005683656719",
+   "messageId": 337,
+   "live": true,
+   "trigT": 1796211900000,
+   "dot": true,
+   "trade": 62
+  },
+  {
+   "id": "ETHUSDT|1h|1|1796212696331",
+   "symbol": "ETHUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1682.47,
+   "sl": 1649.9724202834243,
+   "tps": [
+    1714.9675797165758,
+    1747.4651594331515,
+    1779.9627391497272
+   ],
+   "stopPct": 1.931539921459267,
+   "score": 26,
+   "reversal": true,
+   "sentAt": 1796212696331,
+   "chatId": "-1005750386742",
+   "messageId": 143,
+   "live": true,
+   "trigT": 1796209200000,
+   "dot": true,
+   "trade": 47
   }
  ]
 }
