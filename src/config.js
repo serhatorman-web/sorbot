@@ -65,7 +65,9 @@ export const config = {
   // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
   // Test (tools/canli-yuvarlak-test.mjs, 40 sembol, 15dk): eşik 1 → kapanışta duran %85 (MSFT 00:33 kayboldu),
   // 2 → %91, 3 → %95, 4 → %99 (yine ort. kapanıştan ~10 dk önce), 5 → %100. 4'e ulaşmayan yuvarlak kapanışta gelir.
-  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 4),
+  // 02.12: 4 çok geç kaldı (ETH 08:45 kırmızı yuvarlak 08:48'de çıktı, en fazla 2.4 → sinyal 09:01'de; 57 sinyalin 52'si
+  // kapanışa kaldı). 2: yuvarlak çıktıktan birkaç dk içinde gelir, saniyelik değmeler (NBIS 0.06, MSFT 1.1) yine elenir.
+  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 2),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
