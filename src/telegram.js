@@ -406,7 +406,8 @@ export function signalButtons(sig) {
     lines.splice(lines.length - 2, 1);
     claude = `https://claude.ai/new?q=${encodeURIComponent(lines.join('\n'))}`;
   }
-  const binance = `https://www.binance.com/tr/futures/${sig.symbol}`;
+  // Dil kodu yok: uygulama bağlantısı (app link) dilsiz adresi daha iyi tanıyor; site dili kendisi seçer
+  const binance = `https://www.binance.com/futures/${sig.symbol}`;
   return [
     [{ text: '📈 Grafiği aç', url: chart }, { text: "🤖 Claude'a sor", url: claude }],
     [{ text: "💹 Binance'te işleme gir", url: binance }],
