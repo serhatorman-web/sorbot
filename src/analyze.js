@@ -434,8 +434,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   let tps = config.tpR.map((R) => entry + dir * dist * R);
   // Supertrend ana sinyalinde de işlem planı aynı (kullanıcı 02.12): TP1/TP2/TP3, stop son 10 mumun dibi/tepesi
   const stopPct = (dist / entry) * 100;
-  // SSL (2. sistem) hiçbir filtreyle kesilmez, kullanıcı 02.12: "sinyaller normal gelsin, sakın kesme"
-  if (!forced && src !== 'ssl' && stopPct > config.maxStopPct) return null;
+  // Supertrend ve SSL al-sat hiçbir filtreyle kesilmez, kullanıcı 02.12: "normal al-sat gelsin, sakın kesme"
+  if (!forced && !trig.stMain && stopPct > config.maxStopPct) return null;
   let leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
