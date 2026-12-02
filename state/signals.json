@@ -38467,6 +38467,78 @@
    "live": false,
    "trigT": 1796192100000,
    "dot": true
+  },
+  {
+   "id": "SAMSUNGUSDT|15m|1|1796193075666",
+   "symbol": "SAMSUNGUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 147.72,
+   "sl": 146.5526165473025,
+   "tps": [
+    148.8873834526975,
+    150.05476690539498,
+    151.22215035809248
+   ],
+   "stopPct": 0.7902677042360499,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796193075666,
+   "chatId": "-1005780435640",
+   "messageId": 1437,
+   "live": true,
+   "trigT": 1796193000000,
+   "dot": true
+  },
+  {
+   "id": "ASTERUSDT|15m|1|1796193076298",
+   "symbol": "ASTERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.4818,
+   "sl": 0.4789971530748555,
+   "tps": [
+    0.4846028469251445,
+    0.487405693850289,
+    0.49020854077543347
+   ],
+   "stopPct": 0.5817448993658129,
+   "score": 16,
+   "reversal": true,
+   "sentAt": 1796193076298,
+   "chatId": "-1005602567721",
+   "messageId": 2195,
+   "live": true,
+   "trigT": 1796193000000,
+   "dot": true
+  },
+  {
+   "id": "ORCLUSDT|15m|1|1796193078922",
+   "symbol": "ORCLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 107.99,
+   "sl": 107.52930197669811,
+   "tps": [
+    108.45069802330188,
+    108.91139604660377,
+    109.37209406990566
+   ],
+   "stopPct": 0.4266117448855333,
+   "score": 14,
+   "reversal": true,
+   "sentAt": 1796193078922,
+   "chatId": "-1005780435640",
+   "messageId": 1438,
+   "live": true,
+   "trigT": 1796193000000,
+   "dot": true
   }
  ]
 }
