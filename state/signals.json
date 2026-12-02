@@ -44769,6 +44769,54 @@
    "messageId": 120,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "MANTRAUSDT|15m|1|1796199318309",
+   "symbol": "MANTRAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.002063,
+   "sl": 0.0020346974018001216,
+   "tps": [
+    0.0020913025981998787,
+    0.0021196051963997572,
+    0.0021479077945996358
+   ],
+   "stopPct": 1.3719146000910585,
+   "score": 33,
+   "reversal": false,
+   "sentAt": 1796199318309,
+   "chatId": "-1005683656719",
+   "messageId": 156,
+   "live": false,
+   "trigT": 1796198400000,
+   "dot": true
+  },
+  {
+   "id": "PROMUSDT|15m|1|1796199321573",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 4.341,
+   "sl": 4.306369813392479,
+   "tps": [
+    4.375630186607522,
+    4.410260373215043,
+    4.444890559822564
+   ],
+   "stopPct": 0.7977467543773641,
+   "score": 19,
+   "reversal": true,
+   "sentAt": 1796199321573,
+   "chatId": "-1005683656719",
+   "messageId": 157,
+   "live": false,
+   "trigT": 1796198400000,
+   "dot": true
   }
  ]
 }
