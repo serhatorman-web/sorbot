@@ -29,11 +29,11 @@ function pivotsOf(ind, tf) {
 }
 
 // Seviye bölgeleri: [{ p, lo, hi, str, n, tfs, day }] fiyata göre sıralı
-export function srZones(inds, tf, endT, atr) {
+export function srZones(inds, tf, endT, atr, look = LOOK) {
   const tfs = [tf, ...(UPPER_TF[tf] || [])].filter((x) => inds[x]?.k);
   const pts = [];
   tfs.forEach((x, n) => {
-    for (const p of pivotsOf(inds[x], x)) if (p.ok <= endT && p.t >= endT - LOOK * MS[x]) pts.push({ ...p, w: W[n] ?? 3 });
+    for (const p of pivotsOf(inds[x], x)) if (p.ok <= endT && p.t >= endT - look * MS[x]) pts.push({ ...p, w: W[n] ?? 3 });
   });
   // Önceki günün tepe/dibi
   const D = inds['1d']?.k;
@@ -68,28 +68,49 @@ export function zoneLabel(z, role) {
  * Seviyelere göre plan. dir 1 LONG / -1 SHORT. E giriş, a ATR (sinyal tf).
  * Stop: girişin arkasındaki ilk güçlü (≥2) bölgenin 0.25 ATR ötesi (bölge 0.5–3.5 ATR arasında olmalı).
  * TP: yön tarafındaki ilk 3 güçlü bölgenin 0.1 ATR önü (girişten ≥0.3 ATR). Eksik TP → son TP'den R katı.
- * Dönen: { sl, slLabel, tps, tpLabels, near } · sl null ise uygun destek/direnç yok (çağıran eski yönteme döner)
+ * Dönen: { sl, slLabel, tps, tpLabels, near, pull, warn } · sl null sadece hiç veri yoksa
  */
 export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   const zones = srZones(inds, tf, endT, a);
   const behind = zones.filter((z) => (E - (dir === 1 ? z.lo : z.hi)) * dir >= 0.5 * a).sort((x, y) => (y.p - x.p) * dir);
   const ahead = zones.filter((z) => ((dir === 1 ? z.lo : z.hi) - E) * dir >= 0.3 * a).sort((x, y) => (x.p - y.p) * dir);
-  const sz = behind.find((z) => z.str >= minStr && (E - (dir === 1 ? z.lo : z.hi)) * dir <= 3.5 * a);
+  const edge = (z) => (dir === 1 ? z.lo : z.hi);
+  // Stop bölgesi (kullanıcı 02.12: bütün sinyallerde gerçek seviye): güçlü ve 3.5 ATR içinde → zayıf da olur → daha uzak → tüm geçmiş
+  const far = srZones(inds, tf, endT, a, 100000);
+  const behindFar = far.filter((z) => (E - edge(z)) * dir >= 0.5 * a).sort((x, y) => (y.p - x.p) * dir);
+  const sz = behind.find((z) => z.str >= minStr && (E - edge(z)) * dir <= 3.5 * a)
+    || behind.find((z) => (E - edge(z)) * dir <= 3.5 * a) || behind[0] || behindFar[0];
   // En yakın seviyeler (giriş satırı için, güç şartı yok)
   const near = {
     behind: zones.filter((z) => (E - z.p) * dir > 0).sort((x, y) => (y.p - x.p) * dir)[0] || null,
     ahead: zones.filter((z) => (z.p - E) * dir > 0).sort((x, y) => (x.p - y.p) * dir)[0] || null,
   };
-  if (!sz) return { sl: null, near, zones };
-  const sl = (dir === 1 ? sz.lo : sz.hi) - dir * 0.25 * a;
+  // Hiç bölge yoksa: son 10 mumun gerçek dibi/tepesi (ATR sınırı uygulanmadan)
+  let sl, slLabel;
+  if (sz) { sl = edge(sz) - dir * 0.25 * a; slLabel = zoneLabel(sz, dir === 1 ? 'destek' : 'direnç'); } else {
+    const k = inds[tf].k; let n = k.t.length; while (n > 0 && k.t[n - 1] + MS[tf] > endT + MS[tf]) n--;
+    const sw = dir === 1 ? Math.min(...k.l.slice(Math.max(0, n - 10), n)) : Math.max(...k.h.slice(Math.max(0, n - 10), n));
+    if (!Number.isFinite(sw) || (E - sw) * dir <= 0) return { sl: null, near, zones };
+    sl = sw - dir * 0.25 * a; slLabel = `son 10 mumun ${dir === 1 ? 'dibi' : 'tepesi'}`;
+  }
   const R = Math.abs(E - sl);
+  const edge2 = (z) => (dir === 1 ? z.lo : z.hi); // öndeki bölgenin yakın kenarı
   // TP en az 0.25R uzakta olmalı (daha yakın seviye komisyonu karşılamaz; mesajda "hemen önde" uyarısı olarak görünür)
-  const tz = ahead.filter((z) => z.str >= minStr && ((dir === 1 ? z.lo : z.hi) - E) * dir >= 0.25 * R + 0.1 * a).slice(0, 3);
-  const tps = tz.map((z) => (dir === 1 ? z.lo : z.hi) - dir * 0.1 * a);
+  const okTp = (z) => (edge2(z) - E) * dir >= 0.25 * R + 0.1 * a;
+  const tz = ahead.filter((z) => z.str >= minStr && okTp(z)).slice(0, 3);
+  // 3 güçlü seviye yoksa: daha zayıf seviyeler, sonra tüm geçmişin seviyeleri (son TP'nin ötesinde)
+  for (const pool of [ahead, far.filter((z) => (edge2(z) - E) * dir >= 0.3 * a).sort((x, y) => (x.p - y.p) * dir)]) {
+    for (const z of pool) {
+      if (tz.length >= 3) break;
+      const lastE = tz.length ? edge2(tz[tz.length - 1]) : E;
+      if (okTp(z) && (edge2(z) - lastE) * dir >= 0.3 * a && !tz.includes(z)) tz.push(z);
+    }
+  }
+  const tps = tz.map((z) => edge2(z) - dir * 0.1 * a);
   const tpLabels = tz.map((z) => zoneLabel(z, dir === 1 ? 'direnç' : 'destek'));
   while (tps.length < 3) {
     const last = tps.length ? tps[tps.length - 1] : E;
-    tps.push(last + dir * R); tpLabels.push(`${dir === 1 ? 'üstte' : 'altta'} seviye yok · ${tps.length === 1 ? '1R' : '+1R'}`);
+    tps.push(last + dir * R); tpLabels.push(`${dir === 1 ? 'üstte' : 'altta'} hiç seviye yok (fiyat tüm verinin ${dir === 1 ? 'zirvesinde' : 'dibinde'}) · +1R`);
   }
   // Geri çekilme girişi: girişin arkasında, stoptan önce, 0.2–1.5 ATR uzaklıktaki güçlü bölgenin kenarı
   const pz = behind.concat(zones.filter((z) => (E - (dir === 1 ? z.hi : z.lo)) * dir >= 0.2 * a && (E - (dir === 1 ? z.lo : z.hi)) * dir < 0.5 * a))
@@ -99,5 +120,5 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   // Uyarı: hemen önde (0.5 ATR içinde) seviye varsa
   const ne = near.ahead && (dir === 1 ? near.ahead.lo : near.ahead.hi);
   const nz = near.ahead && Math.abs(ne - E) <= Math.max(0.5 * a, 0.25 * R) ? { p: ne, label: zoneLabel(near.ahead, dir === 1 ? 'direnç' : 'destek') } : null;
-  return { sl, slLabel: zoneLabel(sz, dir === 1 ? 'destek' : 'direnç'), tps, tpLabels, near, pull, warn: nz, zones };
+  return { sl, slLabel, tps, tpLabels, near, pull, warn: nz, zones };
 }
