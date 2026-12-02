@@ -27774,6 +27774,126 @@
    "live": true,
    "trigT": 1796178600000,
    "dot": true
+  },
+  {
+   "id": "BNBUSDT|15m|1|1796179455828",
+   "symbol": "BNBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 568.58,
+   "sl": 563.4268066165829,
+   "tps": [
+    573.7331933834172,
+    578.8863867668343,
+    584.0395801502515
+   ],
+   "stopPct": 0.9063268816027906,
+   "score": 68,
+   "reversal": false,
+   "sentAt": 1796179455828,
+   "chatId": "-1005602567721",
+   "messageId": 1584,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
+  },
+  {
+   "id": "COINUSDT|4h|-1|1796179456459",
+   "symbol": "COINUSDT",
+   "group": "NASDAQ",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 108.86,
+   "sl": 114.25899345495323,
+   "tps": [
+    103.46100654504677,
+    98.06201309009354,
+    92.66301963514032
+   ],
+   "stopPct": 4.959575101004251,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796179456459,
+   "chatId": "-1005780435640",
+   "messageId": 1074,
+   "live": true,
+   "trigT": 1796169600000,
+   "dot": true
+  },
+  {
+   "id": "MSTRUSDT|15m|1|1796179459708",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 84.38,
+   "sl": 83.44594559101603,
+   "tps": [
+    85.31405440898396,
+    86.24810881796793,
+    87.1821632269519
+   ],
+   "stopPct": 1.106961849945447,
+   "score": 38,
+   "reversal": false,
+   "sentAt": 1796179459708,
+   "chatId": "-1005780435640",
+   "messageId": 1075,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
+  },
+  {
+   "id": "CRCLUSDT|15m|1|1796179462961",
+   "symbol": "CRCLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 49.37,
+   "sl": 48.83768060625665,
+   "tps": [
+    49.90231939374335,
+    50.4346387874867,
+    50.96695818123005
+   ],
+   "stopPct": 1.0782244151171767,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796179462961,
+   "chatId": "-1005780435640",
+   "messageId": 1076,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
+  },
+  {
+   "id": "XPTUSDT|15m|1|1796179463586",
+   "symbol": "XPTUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1305.2,
+   "sl": 1295.078654987351,
+   "tps": [
+    1315.321345012649,
+    1325.4426900252981,
+    1335.5640350379472
+   ],
+   "stopPct": 0.7754631483794855,
+   "score": 13,
+   "reversal": true,
+   "sentAt": 1796179463586,
+   "chatId": "-1005977705189",
+   "messageId": 134,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
   }
  ]
 }
