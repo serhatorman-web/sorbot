@@ -53123,6 +53123,56 @@
    "trigT": 1796221800000,
    "dot": true,
    "trade": 69
+  },
+  {
+   "id": "MSFTUSDT|1h|-1|1796221995729",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 474.26,
+   "sl": 478.9695553134002,
+   "tps": [
+    469.5504446865998,
+    464.84088937319956,
+    460.13133405979937
+   ],
+   "stopPct": 0.9930323690381233,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796221995729,
+   "chatId": "-1005642138940",
+   "messageId": 129,
+   "live": true,
+   "trigT": 1796220000000,
+   "dot": true,
+   "trade": 75
+  },
+  {
+   "id": "NBISUSDT|15m|1|1796221996294",
+   "symbol": "NBISUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 101.73,
+   "sl": 99.21105811114498,
+   "tps": [
+    104.24894188885503,
+    106.76788377771005,
+    109.28682566656508
+   ],
+   "stopPct": 2.476105267723412,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796221996294,
+   "chatId": "-1005683656719",
+   "messageId": 449,
+   "live": true,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 82
   }
  ]
 }
