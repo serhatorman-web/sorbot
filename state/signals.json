@@ -50953,6 +50953,106 @@
    "live": false,
    "dot": false,
    "trade": 56
+  },
+  {
+   "id": "SOXSUSDT|1h|-1|1796216416176",
+   "symbol": "SOXSUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 44.64,
+   "sl": 46.29713498166865,
+   "tps": [
+    42.98286501833135,
+    41.325730036662705,
+    39.66859505499406
+   ],
+   "stopPct": 3.7122199410139958,
+   "score": 60,
+   "reversal": false,
+   "sentAt": 1796216416176,
+   "chatId": "-1005642138940",
+   "messageId": 98,
+   "live": false,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 71
+  },
+  {
+   "id": "AMDUSDT|1h|1|1796216419432",
+   "symbol": "AMDUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 451.03,
+   "sl": 443.47060908352836,
+   "tps": [
+    458.5893909164716,
+    466.1487818329432,
+    473.7081727494148
+   ],
+   "stopPct": 1.6760284053104262,
+   "score": 52,
+   "reversal": true,
+   "sentAt": 1796216419432,
+   "chatId": "-1005642138940",
+   "messageId": 99,
+   "live": false,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 68
+  },
+  {
+   "id": "SOLUSDT|15m|-1|1796216419947",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 72.33,
+   "sl": 72.80140676427433,
+   "tps": [
+    71.85859323572566,
+    71.38718647145133,
+    70.915779707177
+   ],
+   "stopPct": 0.6517444549624423,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796216419947,
+   "chatId": "-1005683656719",
+   "messageId": 349,
+   "live": false,
+   "trigT": 1796215500000,
+   "dot": true,
+   "trade": 58
+  },
+  {
+   "id": "DELLUSDT|1h|1|1796216422658",
+   "symbol": "DELLUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 340.18,
+   "sl": 334.43034567961104,
+   "tps": [
+    345.929654320389,
+    351.67930864077795,
+    357.4289629611669
+   ],
+   "stopPct": 1.6901799989384945,
+   "score": 27,
+   "reversal": true,
+   "sentAt": 1796216422658,
+   "chatId": "-1005642138940",
+   "messageId": 100,
+   "live": false,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 54
   }
  ]
 }
