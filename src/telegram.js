@@ -375,10 +375,13 @@ function standardPlan(sig, f, pct, long) {
   const lines = [];
   lines.push('🧾 <b>İşlem Planı</b>', HR);
   lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şu anki fiyat`);
+  const lv = sig.lv;
+  if (lv?.pull) lines.push(`📍 Geri çekilme girişi: <code>${f(lv.pull.p)}</code> (${long ? '-' : '+'}${(Math.abs(lv.pull.p - sig.entry) / sig.entry * 100).toFixed(2)}%) · ${esc(lv.pull.label)}`);
+  if (lv?.warn) lines.push(`⚠️ Hemen önde ${esc(lv.warn.label)}: <code>${f(lv.warn.p)}</code> (${(Math.abs(lv.warn.p - sig.entry) / sig.entry * 100).toFixed(2)}%)`);
   const tpNote = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
   const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
-  sig.tps.forEach((tp, i) => lines.push(`${nums[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${tpNote[i] && sig.tps.length === 3 ? ` · ${tpNote[i]}` : ''}`));
-  lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`);
+  sig.tps.forEach((tp, i) => lines.push(`${nums[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${lv ? ` · ${esc(lv.tpLabels[i])}` : tpNote[i] && sig.tps.length === 3 ? ` · ${tpNote[i]}` : ''}`));
+  lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} ${long ? 'altı' : 'üstü'}` : `son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`}`);
   // Risk/Ödül ve kaldıraç satırları kullanıcı isteğiyle kaldırıldı (02.12)
   return lines;
 }

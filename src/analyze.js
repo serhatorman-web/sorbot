@@ -2,6 +2,7 @@ import * as I from './indicators.js';
 import { config, UPPER_TF, TF_MS } from './config.js';
 import { featuresOf, SKOR_AGIRLIK } from './skor.js';
 import { ssl } from './ssl.js';
+import { srPlan } from './levels.js';
 
 const ok = Number.isFinite;
 const sgn = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
@@ -432,7 +433,13 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   dist = Math.min(Math.max(dist, config.slAtrMin * a), config.slAtrMax * a);
   let sl = entry - dir * dist;
   let tps = config.tpR.map((R) => entry + dir * dist * R);
-  // Supertrend ana sinyalinde de işlem planı aynı (kullanıcı 02.12): TP1/TP2/TP3, stop son 10 mumun dibi/tepesi
+  // Gerçek destek/direnç planı (kullanıcı 02.12): stop arkadaki güçlü bölgenin ötesi, TP'ler öndeki bölgeler (src/levels.js).
+  // Uygun bölge yoksa yukarıdaki eski plan (son 10 mum + 1/2/3R) kalır.
+  let lv = null;
+  if (!forced) {
+    const p = srPlan(inds, tf, now, dir, entry, a);
+    if (p.sl != null) { sl = p.sl; tps = p.tps; dist = Math.abs(entry - sl); lv = { slLabel: p.slLabel, tpLabels: p.tpLabels, pull: p.pull, warn: p.warn }; }
+  }
   const stopPct = (dist / entry) * 100;
   // Supertrend ve SSL al-sat hiçbir filtreyle kesilmez, kullanıcı 02.12: "normal al-sat gelsin, sakın kesme"
   if (!forced && !trig.stMain && stopPct > config.maxStopPct) return null;
@@ -447,7 +454,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     events: coreEvents(ind, trig.i, dir),
     sigBar: { t: ind.k.t[trig.i], chg: ((ind.k.c[trig.i] - ind.k.o[trig.i]) / ind.k.o[trig.i]) * 100, vol: ind.volSma[trig.i - 1] > 0 ? ind.k.v[trig.i] / ind.volSma[trig.i - 1] : 0 },
     kind: forced ? forced.kind : 'signal', pump: forced || null,
-    entry, sl, tps, stopPct, leverage, atr: a,
+    entry, sl, tps, stopPct, leverage, atr: a, lv,
     votes: v, agree, oppose, desc: describe(ind, last, btcTrend, benchName),
     trends, entryTrend, uppers,
     volRatio, takerBuy, rsi: r,
