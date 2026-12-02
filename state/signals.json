@@ -54097,6 +54097,56 @@
    "live": false,
    "dot": false,
    "trade": 72
+  },
+  {
+   "id": "VVVUSDT|15m|1|1796223794957",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 25.17,
+   "sl": 24.674557203461127,
+   "tps": [
+    25.665442796538876,
+    26.16088559307775,
+    26.656328389616625
+   ],
+   "stopPct": 1.9683861602656914,
+   "score": 54,
+   "reversal": false,
+   "sentAt": 1796223794957,
+   "chatId": "-1005683656719",
+   "messageId": 478,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 51
+  },
+  {
+   "id": "QCOMUSDT|15m|1|1796223798221",
+   "symbol": "QCOMUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 169.49,
+   "sl": 167.4868435741926,
+   "tps": [
+    171.49315642580743,
+    173.49631285161485,
+    175.49946927742226
+   ],
+   "stopPct": 1.1818729280827323,
+   "score": 46,
+   "reversal": true,
+   "sentAt": 1796223798221,
+   "chatId": "-1005683656719",
+   "messageId": 479,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 51
   }
  ]
 }
