@@ -1,6 +1,7 @@
 import * as I from './indicators.js';
 import { config, UPPER_TF, TF_MS } from './config.js';
 import { featuresOf, SKOR_AGIRLIK } from './skor.js';
+import { ssl } from './ssl.js';
 
 const ok = Number.isFinite;
 const sgn = (x) => (x > 0 ? 1 : x < 0 ? -1 : 0);
@@ -21,6 +22,7 @@ export function compute(k) {
     macd: I.macd(c),
     atr: I.atr(h, l, c, 14),
     st: I.supertrend(h, l, c, 10, 3),
+    ssl: ssl(k), // 2. sinyal sistemi: SSL Hybrid Advanced Buy/Sell
     obv: I.obv(c, v),
     cci: I.cci(h, l, c, 20),
     cmf: I.cmf(h, l, c, v, 20),
@@ -321,13 +323,20 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const forced = opts.forced || null;
   let trig = forced ? { i: last, dir: forced.dir, names: forced.names } : null;
   const now = opts.now ?? Date.now();
-  const stMain = !forced && config.signalSource === 'st' && config.stMainTfs.includes(tf);
+  // src: 'st' = 1. sistem (Supertrend), 'ssl' = 2. sistem (SSL Hybrid Advanced). İkisi aynı akış, sadece tetik farklı (kullanıcı 02.12)
+  const src = opts.src || 'st';
+  const stMain = !forced && (src === 'ssl' || config.signalSource === 'st') && config.stMainTfs.includes(tf);
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
     // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
     // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü (WaveTrend filtreleri uygulanmaz)
+    if (stMain && src === 'ssl') {
+      const sg = ind.ssl.signal[i];
+      if (sg) { trig = { i, dir: sg, names: [`SSL Hybrid ${sg === 1 ? 'Buy' : 'Sell'}`], stMain: true, ssl: true }; break; }
+      continue;
+    }
     if (stMain) {
       const sd = ind.st.dir;
       if (sd[i] && sd[i - 1] === -sd[i]) { trig = { i, dir: sd[i], names: [`Supertrend ${sd[i] === 1 ? 'AL' : 'SAT'} dönüşü`], supertrend: true, stMain: true }; break; }
@@ -428,7 +437,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain,
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.ssl ? 'ssl' : undefined,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu

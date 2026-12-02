@@ -68,6 +68,8 @@ export const config = {
   // TP1/TP2/TP3 + stop son 10 mumun dibi/tepesi + işlem skoru ≥50. SIGNAL_SOURCE=wt → eski WaveTrend yuvarlak sistemi.
   signalSource: (env.SIGNAL_SOURCE || 'st').toLowerCase(),
   stMainTfs: ['15m', '1h', '4h'],
+  // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
+  signalSystems: (env.SIGNAL_SYSTEMS || 'st,ssl').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
   // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.

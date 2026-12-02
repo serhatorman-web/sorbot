@@ -9,6 +9,8 @@ import { sendSignal } from './pending.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
+// Tekrar anahtarı: 2. sistem (SSL) kendi anahtarını kullanır, Supertrend sinyalini engellemez
+const sigKey = (s) => `${s.symbol}|${s.tf}|${s.dir}${s.src ? '|' + s.src : ''}`;
 const LIVE = process.argv.includes('--canli') || process.env.SORBOT_LIVE === '1';
 
 async function loadAll(symbol) {
@@ -71,8 +73,9 @@ export async function main() {
       const bench = b ? benchData[b.symbol] : null;
       const inds = benchData[sym] || (await loadAll(sym));
       const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
-      for (const tf of config.entryTimeframes) {
-        const s = evaluate(sym, tf, inds, bench, opts);
+      for (const tf of config.entryTimeframes) for (const src of config.signalSystems) {
+        if (src === 'ssl' && !config.stMainTfs.includes(tf)) continue;
+        const s = evaluate(sym, tf, inds, bench, { ...opts, src });
         if (s && LIVE) {
           // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
           if (s.triggerBarTime + TF_MS[tf] <= Date.now() || !s.fullConf) continue;
@@ -91,7 +94,7 @@ export async function main() {
 
   // Tekrar/cooldown filtresi + ön eleme (vadeli verileri en fazla 10 puan ekler)
   const fresh = candidates.filter((s) => {
-    const key = `${s.symbol}|${s.tf}|${s.dir}`;
+    const key = sigKey(s);
     const last = state.sent[key];
     return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
   });
@@ -119,7 +122,7 @@ export async function main() {
   finals.sort((a, b) => (b.confluence + b.supertrend) - (a.confluence + a.supertrend) || b.score - a.score);
   // Kota grup başına: kripto sinyalleri Nasdaq/Emtia sinyallerini bastırmasın
   const used = {};
-  const toSend = finals.filter((s) => { const c = channelFor(s); return !config.maxSignalsPerRun || (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
+  const toSend = finals.filter((s) => { const c = channelFor(s) + (s.src || ''); return !config.maxSignalsPerRun || (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
 
   let sendErrors = 0;
   for (const s of toSend) {
@@ -127,7 +130,7 @@ export async function main() {
     const msg = formatSignal(s, { tickSize: info.get(s.symbol).tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
     try {
       // Hız sınırı vb. hatada sinyal sıraya girer, fast.js her dakika tekrar dener (15 dk beklemez)
-      if (!(await sendSignal(s, channelFor(s), msg, signalButtons(s), state, `${s.symbol}|${s.tf}|${s.dir}`, s.triggerBarTime))) sendErrors++;
+      if (!(await sendSignal(s, channelFor(s), msg, signalButtons(s), state, sigKey(s), s.triggerBarTime))) sendErrors++;
     } catch (e) {
       sendErrors++;
       console.error(`❌ Telegram'a gönderilemedi ${s.symbol}: ${e.message}`);

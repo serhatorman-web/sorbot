@@ -330,7 +330,9 @@ export function formatSignal(sig, meta) {
   short.push(lines[0]);
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.stMain
+  short.push(sig.src === 'ssl'
+    ? `🔷 <b>SSL HYBRID ${long ? 'BUY' : 'SELL'}</b> · 2. sistem · ${tfText} mum kapanışı`
+    : sig.stMain
     ? `🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.dotSig
     ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`

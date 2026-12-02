@@ -17,7 +17,7 @@ const save = (q) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.
 const slim = (s) => ({
   symbol: s.symbol, group: s.group, tf: s.tf, pump: s.pump ? { kind: s.pump.kind } : null, dir: s.dir, entry: s.entry, sl: s.sl,
   tps: s.tps, stopPct: s.stopPct, score: s.score, reversal: s.reversal, live: s.live, triggerBarTime: s.triggerBarTime,
-  dotSig: s.dotSig, stMain: s.stMain, exit: s.exit, trade: s.trade ? { total: s.trade.total } : null,
+  dotSig: s.dotSig, stMain: s.stMain, src: s.src, exit: s.exit, trade: s.trade ? { total: s.trade.total } : null,
 });
 
 /**

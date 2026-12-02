@@ -43,7 +43,7 @@ export function recordSignal(sig, chatId, messageId) {
   db.signals = db.signals.filter((x) => x.sentAt > (x.exit === 'flip' ? Date.now() - 30 * 86400e3 : cutoff));
   const kind = sig.pump ? sig.pump.kind : 'signal';
   db.signals.push({
-    id: `${sig.symbol}|${sig.pump ? '5m' : sig.tf}|${sig.dir}|${Date.now()}`,
+    id: `${sig.symbol}|${sig.pump ? '5m' : sig.tf}|${sig.dir}${sig.src ? '|' + sig.src : ''}|${Date.now()}`, src: sig.src,
     symbol: sig.symbol, group: sig.group, tf: sig.pump ? '5m' : sig.tf, kind, dir: sig.dir,
     entry: sig.entry, sl: sig.sl, tps: sig.tps, stopPct: sig.stopPct, score: sig.score,
     reversal: !!sig.reversal, sentAt: Date.now(), chatId, messageId,

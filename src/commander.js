@@ -282,7 +282,8 @@ async function dailyReport(signals, track, health, force) {
   }
   const byTf = {};
   for (const { s, r } of Rs) {
-    const k = s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump';
+    // 2. sistem (SSL Hybrid) ayrı satırda: iki sistem canlıda karşılaştırılsın
+    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : '');
     (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
     if (st(s)?.hit >= 1 || (s.exit === 'flip' && r > 0)) byTf[k].win++;
     byTf[k].R += r;
