@@ -50730,6 +50730,56 @@
    "live": false,
    "dot": false,
    "trade": 64
+  },
+  {
+   "id": "ETHUSDT|4h|1|1796214065698",
+   "symbol": "ETHUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1685.02,
+   "sl": 1642.2013777942277,
+   "tps": [
+    1727.8386222057723,
+    1770.6572444115445,
+    1813.4758666173168
+   ],
+   "stopPct": 2.5411343607655854,
+   "score": 36,
+   "reversal": true,
+   "sentAt": 1796214065698,
+   "chatId": "-1005750386742",
+   "messageId": 151,
+   "live": true,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 46
+  },
+  {
+   "id": "NBISUSDT|1h|1|1796214075849",
+   "symbol": "NBISUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 99.93,
+   "sl": 97.04420927962057,
+   "tps": [
+    102.81579072037944,
+    105.70158144075887,
+    108.5873721611383
+   ],
+   "stopPct": 2.8878121889116706,
+   "score": 35,
+   "reversal": true,
+   "sentAt": 1796214075849,
+   "chatId": "-1005642138940",
+   "messageId": 95,
+   "live": true,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 51
   }
  ]
 }
