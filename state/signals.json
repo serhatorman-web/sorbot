@@ -41514,6 +41514,54 @@
    "live": true,
    "trigT": 1796196600000,
    "dot": true
+  },
+  {
+   "id": "COHRUSDT|15m|1|1796197279812",
+   "symbol": "COHRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 250.28,
+   "sl": 247.73757797749076,
+   "tps": [
+    252.82242202250924,
+    255.3648440450185,
+    257.90726606752776
+   ],
+   "stopPct": 1.0158310781961175,
+   "score": 43,
+   "reversal": false,
+   "sentAt": 1796197279812,
+   "chatId": "-1005683656719",
+   "messageId": 15,
+   "live": true,
+   "trigT": 1796196600000,
+   "dot": true
+  },
+  {
+   "id": "MSFTUSDT|15m|1|1796197283031",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 476.76,
+   "sl": 475.8382759430828,
+   "tps": [
+    477.6817240569172,
+    478.60344811383436,
+    479.52517217075155
+   ],
+   "stopPct": 0.19333082828198359,
+   "score": 28,
+   "reversal": true,
+   "sentAt": 1796197283031,
+   "chatId": "-1005683656719",
+   "messageId": 16,
+   "live": true,
+   "trigT": 1796196600000,
+   "dot": true
   }
  ]
 }
