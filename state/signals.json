@@ -45511,6 +45511,54 @@
    "live": true,
    "trigT": 1796201100000,
    "dot": true
+  },
+  {
+   "id": "SKDDUSDT|15m|1|1796201657452",
+   "symbol": "SKDDUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 7.601,
+   "sl": 7.462055623266158,
+   "tps": [
+    7.739944376733842,
+    7.878888753467684,
+    8.017833130201526
+   ],
+   "stopPct": 1.82797496031893,
+   "score": 43,
+   "reversal": true,
+   "sentAt": 1796201657452,
+   "chatId": "-1005683656719",
+   "messageId": 194,
+   "live": true,
+   "trigT": 1796201100000,
+   "dot": true
+  },
+  {
+   "id": "SKHYUSDT|15m|-1|1796201660659",
+   "symbol": "SKHYUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 131.35,
+   "sl": 132.6084256883659,
+   "tps": [
+    130.09157431163408,
+    128.83314862326816,
+    127.57472293490224
+   ],
+   "stopPct": 0.9580705659428381,
+   "score": 39,
+   "reversal": true,
+   "sentAt": 1796201660659,
+   "chatId": "-1005683656719",
+   "messageId": 195,
+   "live": true,
+   "trigT": 1796201100000,
+   "dot": true
   }
  ]
 }
