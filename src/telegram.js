@@ -305,7 +305,18 @@ export function formatSignal(sig, meta) {
   const tvInterval = ign ? '5' : { '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' }[sig.tf] || '60';
   lines.push(`🕒 ${time} · 📈 <a href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&amp;interval=${tvInterval}">Grafiği ${tfText} TradingView'da aç</a>`);
   lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
-  return lines.join('\n');
+
+  // Kısa görünüm (kullanıcı 02.12): kanalda sadece özet görünür, detay dokununca açılan bölümde
+  const short = [lines[0]];
+  if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
+  const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
+  short.push(sig.dotSig
+    ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend ${sig.score}/100`
+    : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
+  const tp1 = sig.tps[0];
+  short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
+    (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : ''));
+  return `${short.join('\n')}\n<blockquote expandable>📋 <b>Detay</b>\n${lines.slice(1).join('\n')}</blockquote>`;
 }
 
 const NUMS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
@@ -451,6 +462,11 @@ export async function send(text, chatId = config.telegramChatId, replyTo = null,
       }
       console.log(`⏳ Telegram hız sınırı, ${after} sn bekleniyor`);
       await sleep((after + 1) * 1000);
+      continue;
+    }
+    // Açılır detay bölümü reddedilirse sinyal kaybolmasın: düz metin olarak tekrar dene
+    if (res.status === 400 && text.includes('<blockquote')) {
+      text = text.replace(/<blockquote expandable>|<\/blockquote>/g, '');
       continue;
     }
     throw new Error(`Telegram HTTP ${res.status}: ${body}`);
