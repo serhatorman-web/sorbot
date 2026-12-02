@@ -52500,6 +52500,80 @@
    "trigT": 1796220000000,
    "dot": true,
    "trade": 50
+  },
+  {
+   "id": "TRUMPUSDT|15m|-1|1796220915363",
+   "symbol": "TRUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.79,
+   "sl": 0.804688861215986,
+   "tps": [
+    0.775311138784014,
+    0.760622277568028,
+    0.745933416352042
+   ],
+   "stopPct": 1.8593495210108866,
+   "score": 68,
+   "reversal": false,
+   "sentAt": 1796220915363,
+   "chatId": "-1005683656719",
+   "messageId": 424,
+   "live": false,
+   "trigT": 1796220000000,
+   "dot": true,
+   "trade": 70
+  },
+  {
+   "id": "INJUSDT|15m|-1|1796220918617",
+   "symbol": "INJUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 6.037,
+   "sl": 6.121659103491074,
+   "tps": [
+    5.952340896508926,
+    5.867681793017852,
+    5.783022689526779
+   ],
+   "stopPct": 1.4023373114307396,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796220918617,
+   "chatId": "-1005683656719",
+   "messageId": 425,
+   "live": false,
+   "trigT": 1796220000000,
+   "dot": true,
+   "trade": 65
+  },
+  {
+   "id": "EGLDUSDT|5m|-1|1796220926864",
+   "symbol": "EGLDUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 2.215,
+   "sl": 2.2238599999999997,
+   "tps": [
+    2.20614,
+    2.1972799999999997,
+    2.18842
+   ],
+   "stopPct": 0.4,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796220926864,
+   "chatId": "-1005683656719",
+   "messageId": 426,
+   "live": false,
+   "dot": false,
+   "trade": 86
   }
  ]
 }
