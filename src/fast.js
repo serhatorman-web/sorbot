@@ -6,6 +6,7 @@ import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, conf
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
+import { ensureChannels } from './channels.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -24,6 +25,7 @@ async function main() {
     } catch (e) { console.log(`canlı tarama hatası: ${e.message}`); }
   }
   if (!config.pumpAlerts) return;
+  await ensureChannels();
   const started = Date.now();
   const state = loadState();
   state.sent ||= {};

@@ -8,19 +8,23 @@ export const config = {
   telegramToken: env.TELEGRAM_BOT_TOKEN || '',
   telegramChatId: env.TELEGRAM_CHAT_ID || '', // özet ve hata uyarıları buraya
   // Sinyal kanalları (bot her kanalda yönetici). Bot API kanal kimliği: -100 + kanal no.
+  // 02.12 kanal düzeni (kullanıcı): BTC/ETH → kendi kanalı (15dk/1sa/4sa) · diğer 1sa ve 4sa → "SORBOT 1sa-4sa Sinyal"
+  // · diğer 15dk (ve 5dk pump/dump) → "SORBOT 15dk Sinyal". Emtia kanalı kaldırıldı.
+  // H1H4 / M15 kimlikleri boşsa bot onları adından kendisi bulur (channels.js) ve state/sent.json'a kaydeder.
   channels: {
     BTCETH: env.TELEGRAM_CHAT_BTCETH || '-1005750386742', // SORBOT BTC-ETH
-    KRIPTO: env.TELEGRAM_CHAT_KRIPTO || '-1005602567721', // SORBOT Kripto
-    NASDAQ: env.TELEGRAM_CHAT_NASDAQ || '-1005780435640', // SORBOT Nasdaq
-    EMTIA: env.TELEGRAM_CHAT_EMTIA || '-1005977705189', // SORBOT Emtia
+    H1H4: env.TELEGRAM_CHAT_H1H4 || '', // SORBOT 1sa-4sa Sinyal
+    M15: env.TELEGRAM_CHAT_M15 || '', // SORBOT 15dk Sinyal
   },
+  // Eski Kripto / Nasdaq / Emtia kanalları kullanıcı tarafından kaldırıldı. Yeni kanal bulunamazsa sinyal ana sohbete gider.
   dryRun: process.argv.includes('--dry') || bool('DRY_RUN', false),
 
   // Binance USDⓈ-M uç noktaları (sırayla denenir). fapi.binance.com GitHub (ABD) sunucularını 451 ile engelliyor,
   // www.binance.com aynı /fapi ve /futures/data uçlarını oradan da sunuyor.
   binanceBases: list('BINANCE_FAPI_BASES', 'https://www.binance.com,https://fapi.binance.com'),
 
-  symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
+  // Emtia sinyalleri kapalı (02.12, kullanıcı emtia kanalını kaldırdı). Geri açmak için SYMBOL_GROUPS=KRIPTO,NASDAQ,EMTIA
+  symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ').map((s) => s.toUpperCase()),
   entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h,4h'),
 
   // Erken pump/dump (5dk mumlar, her dakika kontrol): hareket BAŞLARKEN giriş sinyali.

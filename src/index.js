@@ -4,6 +4,7 @@ import { compute, evaluate, finalize } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 import { closeCheck } from './closecheck.js';
+import { ensureChannels } from './channels.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -17,6 +18,7 @@ async function loadAll(symbol) {
 
 export async function main() {
   const started = Date.now();
+  await ensureChannels(); // yeni kanalları adından bul (state okunmadan önce: sent.json'a yazar)
   const state = loadState();
   state.sent ||= {};
   state.alerts ||= {};

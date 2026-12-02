@@ -8,6 +8,7 @@ import { config, TF_MS, TF_LABEL, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
 import { send, chatTitle } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
+import { ensureChannels } from './channels.js';
 
 const TF5 = { ...TF_MS, '5m': 5 * 60e3 };
 const TFL = { ...TF_LABEL, '5m': '5dk' };
@@ -91,7 +92,11 @@ async function healthCheck(track) {
   if (config.telegramToken) {
     const bad = [];
     // Geçici ağ hatasında yanlış alarm vermesin: erişilemeyen kanal 10 sn sonra bir kez daha denenir
+    const notFound = await ensureChannels({ save: false }); // komutan sent.json'a yazmaz (git pull'u bozmasın)
+    const NAMES = { H1H4: 'SORBOT 1sa-4sa Sinyal', M15: 'SORBOT 15dk Sinyal', BTCETH: 'SORBOT BTC-ETH' };
+    if (notFound.length) issues.push(`Kanal bulunamadı: ${notFound.map((k) => NAMES[k]).join(', ')} → botu kanala yönetici olarak ekleyip kanala bir mesaj yazın (o zamana kadar sinyaller ana sohbete gidiyor)`);
     for (const [k, id] of Object.entries(config.channels)) {
+      if (!id) continue;
       if (await chatTitle(id)) continue;
       await new Promise((r) => setTimeout(r, 10000));
       if (!(await chatTitle(id))) bad.push(k);

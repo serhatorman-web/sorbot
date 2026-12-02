@@ -355,9 +355,12 @@ export async function chatTitle(chatId) {
 }
 
 // Sinyalin gideceği kanal: BTC/ETH → BTC-ETH kanalı, diğerleri grubunun kanalı
+// BTC/ETH → kendi kanalı · 1sa/4sa → "SORBOT 1sa-4sa Sinyal" · 15dk ve 5dk pump/dump → "SORBOT 15dk Sinyal"
 export function channelFor(sig) {
-  const key = ['BTCUSDT', 'ETHUSDT'].includes(sig.symbol) ? 'BTCETH' : sig.group;
-  return config.channels[key] || config.telegramChatId;
+  if (['BTCUSDT', 'ETHUSDT'].includes(sig.symbol)) return config.channels.BTCETH || config.telegramChatId;
+  const tf = sig.pump ? '5m' : sig.tf;
+  const key = tf === '1h' || tf === '4h' ? 'H1H4' : 'M15';
+  return config.channels[key] || config.telegramChatId; // kanal henüz bulunamadıysa ana sohbete (sinyal kaybolmasın)
 }
 
 // ---------- Sinyal butonları: Grafik · Claude'a sor · Binance'te işleme gir ----------
