@@ -48436,6 +48436,78 @@
    "live": true,
    "trigT": 1796205600000,
    "dot": true
+  },
+  {
+   "id": "MANTRAUSDT|15m|-1|1796206095484",
+   "symbol": "MANTRAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.002039,
+   "sl": 0.0020769264508107045,
+   "tps": [
+    0.0020010735491892955,
+    0.001963147098378591,
+    0.0019252206475678865
+   ],
+   "stopPct": 1.8600515355911964,
+   "score": 69,
+   "reversal": false,
+   "sentAt": 1796206095484,
+   "chatId": "-1005683656719",
+   "messageId": 288,
+   "live": true,
+   "trigT": 1796205600000,
+   "dot": true
+  },
+  {
+   "id": "REUSDT|15m|-1|1796206098690",
+   "symbol": "REUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.2057,
+   "sl": 0.20821166993970727,
+   "tps": [
+    0.20318833006029272,
+    0.20067666012058544,
+    0.19816499018087816
+   ],
+   "stopPct": 1.2210354592645982,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796206098690,
+   "chatId": "-1005683656719",
+   "messageId": 289,
+   "live": true,
+   "trigT": 1796205600000,
+   "dot": true
+  },
+  {
+   "id": "RKLBUSDT|15m|-1|1796206101939",
+   "symbol": "RKLBUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 55.71,
+   "sl": 56.25247842054722,
+   "tps": [
+    55.16752157945278,
+    54.62504315890556,
+    54.08256473835834
+   ],
+   "stopPct": 0.9737541205299216,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796206101939,
+   "chatId": "-1005683656719",
+   "messageId": 290,
+   "live": true,
+   "trigT": 1796205600000,
+   "dot": true
   }
  ]
 }
