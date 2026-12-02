@@ -51651,6 +51651,81 @@
    "trigT": 1796218200000,
    "dot": true,
    "trade": 32
+  },
+  {
+   "id": "MUUSDT|1h|1|1796219594824",
+   "symbol": "MUUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 716.14,
+   "sl": 701.996388961417,
+   "tps": [
+    730.283611038583,
+    744.427222077166,
+    758.570833115749
+   ],
+   "stopPct": 1.974978501212473,
+   "score": 47,
+   "reversal": true,
+   "sentAt": 1796219594824,
+   "chatId": "-1005642138940",
+   "messageId": 120,
+   "live": true,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 74
+  },
+  {
+   "id": "WIFUSDT|4h|1|1796219598222",
+   "symbol": "WIFUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.1399,
+   "sl": 0.13436554602039408,
+   "tps": [
+    0.14543445397960592,
+    0.15096890795921183,
+    0.15650336193881775
+   ],
+   "stopPct": 3.956007133385217,
+   "score": 36,
+   "reversal": true,
+   "sentAt": 1796219598222,
+   "chatId": "-1005642138940",
+   "messageId": 121,
+   "live": true,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 51
+  },
+  {
+   "id": "INTCUSDT|1h|1|1796219601608",
+   "symbol": "INTCUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 60.76,
+   "sl": 59.66782714727279,
+   "tps": [
+    61.85217285272721,
+    62.94434570545442,
+    64.03651855818163
+   ],
+   "stopPct": 1.79751950745097,
+   "score": 31,
+   "reversal": true,
+   "sentAt": 1796219601608,
+   "chatId": "-1005642138940",
+   "messageId": 122,
+   "live": true,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 54
   }
  ]
 }
