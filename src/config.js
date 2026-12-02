@@ -72,8 +72,8 @@ export const config = {
   // 02.12: 4 çok geç kaldı (ETH 08:45 kırmızı yuvarlak 08:48'de çıktı, en fazla 2.4 → sinyal 09:01'de; 57 sinyalin 52'si
   // kapanışa kaldı). 2: yuvarlak çıktıktan birkaç dk içinde gelir, saniyelik değmeler (NBIS 0.06, MSFT 1.1) yine elenir.
   liveDotMinGap: num('LIVE_DOT_MIN_GAP', 2),
-  // İşlem skoru bunun altındaki sinyaller gönderilmez (kullanıcı 02.12: geçmiş testte 0-29 → ~%40 kazanma, zarar; Telegram yükü)
-  minTradeScore: num('MIN_TRADE_SCORE', 30),
+  // İşlem skoru bunun altındaki sinyaller gönderilmez (kullanıcı 02.12: önce 30, sonra 50 → sinyallerin ~yarısı; 1sa ort +0.09R → +0.17R)
+  minTradeScore: num('MIN_TRADE_SCORE', 50),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır
   confluenceMin: num('CONFLUENCE_MIN', 4), // çoklu onay: 6 göstergeden en az kaçı son 3 mumda aynı yöne dönmeli
   // Sinyal onay mumunda hacim şartı yok (kullanıcının yönteminde hacim yok; ör. BTC 01.12 14:45 15dk onayı 0.6x hacimle
