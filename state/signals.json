@@ -44889,6 +44889,53 @@
    "live": true,
    "trigT": 1796199300000,
    "dot": true
+  },
+  {
+   "id": "BNCUSDT|4h|1|1796199616617",
+   "symbol": "BNCUSDT",
+   "group": "NASDAQ",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.036,
+   "sl": 2.8898586178073824,
+   "tps": [
+    3.1821413821926177,
+    3.3282827643852353,
+    3.474424146577853
+   ],
+   "stopPct": 4.813616014249592,
+   "score": 2,
+   "reversal": true,
+   "sentAt": 1796199616617,
+   "chatId": "-1005642138940",
+   "messageId": 33,
+   "live": true,
+   "trigT": 1796198400000,
+   "dot": true
+  },
+  {
+   "id": "BLESSUSDT|5m|-1|1796199623587",
+   "symbol": "BLESSUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.014651,
+   "sl": 0.015027579745814333,
+   "tps": [
+    0.014274420254185669,
+    0.013897840508371336,
+    0.013521260762557004
+   ],
+   "stopPct": 2.570334760865008,
+   "score": 56,
+   "reversal": false,
+   "sentAt": 1796199623587,
+   "chatId": "-1005683656719",
+   "messageId": 161,
+   "live": false,
+   "dot": false
   }
  ]
 }
