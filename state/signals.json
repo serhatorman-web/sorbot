@@ -29904,6 +29904,77 @@
    "messageId": 1729,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "ZROUSDT|15m|-1|1796182636287",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.0851,
+   "sl": 1.1071005585128748,
+   "tps": [
+    1.063099441487125,
+    1.0410988829742505,
+    1.0190983244613756
+   ],
+   "stopPct": 2.0275143777416647,
+   "score": 82,
+   "reversal": false,
+   "sentAt": 1796182636287,
+   "chatId": "-1005602567721",
+   "messageId": 1730,
+   "live": true,
+   "trigT": 1796182200000,
+   "dot": true
+  },
+  {
+   "id": "PUMPUSDT|15m|-1|1796182639538",
+   "symbol": "PUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.002867,
+   "sl": 0.0029038412617856343,
+   "tps": [
+    0.002830158738214366,
+    0.002793317476428732,
+    0.002756476214643098
+   ],
+   "stopPct": 1.2850108749785176,
+   "score": 57,
+   "reversal": true,
+   "sentAt": 1796182639538,
+   "chatId": "-1005602567721",
+   "messageId": 1731,
+   "live": true,
+   "trigT": 1796182200000,
+   "dot": true
+  },
+  {
+   "id": "ZROUSDT|5m|-1|1796182645551",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 1.0855,
+   "sl": 1.0966919046777415,
+   "tps": [
+    1.0743080953222583,
+    1.0631161906445168,
+    1.0519242859667752
+   ],
+   "stopPct": 1.031036819690609,
+   "score": 57,
+   "reversal": false,
+   "sentAt": 1796182645551,
+   "chatId": "-1005602567721",
+   "messageId": 1732,
+   "live": false,
+   "dot": false
   }
  ]
 }
