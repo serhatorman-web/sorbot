@@ -40242,6 +40242,78 @@
    "live": true,
    "trigT": 1796194800000,
    "dot": true
+  },
+  {
+   "id": "TQQQUSDT|15m|-1|1796195596345",
+   "symbol": "TQQQUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 51.41,
+   "sl": 52.04118202387444,
+   "tps": [
+    50.77881797612555,
+    50.1476359522511,
+    49.51645392837665
+   ],
+   "stopPct": 1.2277417309364873,
+   "score": 61,
+   "reversal": true,
+   "sentAt": 1796195596345,
+   "chatId": "-1005780435640",
+   "messageId": 1485,
+   "live": true,
+   "trigT": 1796194800000,
+   "dot": true
+  },
+  {
+   "id": "SMHUSDT|15m|-1|1796195599596",
+   "symbol": "SMHUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 455.54,
+   "sl": 459.1150355007906,
+   "tps": [
+    451.96496449920943,
+    448.38992899841884,
+    444.81489349762825
+   ],
+   "stopPct": 0.7847906881482616,
+   "score": 56,
+   "reversal": false,
+   "sentAt": 1796195599596,
+   "chatId": "-1005780435640",
+   "messageId": 1486,
+   "live": true,
+   "trigT": 1796194800000,
+   "dot": true
+  },
+  {
+   "id": "MMTUSDT|15m|1|1796195600253",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.1203,
+   "sl": 0.11814282984176534,
+   "tps": [
+    0.12245717015823467,
+    0.12461434031646933,
+    0.12677151047470397
+   ],
+   "stopPct": 1.7931589012756952,
+   "score": 16,
+   "reversal": true,
+   "sentAt": 1796195600253,
+   "chatId": "-1005602567721",
+   "messageId": 2261,
+   "live": true,
+   "trigT": 1796194800000,
+   "dot": true
   }
  ]
 }
