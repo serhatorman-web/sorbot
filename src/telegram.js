@@ -307,11 +307,24 @@ export function formatSignal(sig, meta) {
   lines.push('<i>Yatırım tavsiyesi değildir. Kaldıraçlı işlemde risk yönetimi sizin sorumluluğunuzdadır.</i>');
 
   // Kısa görünüm (kullanıcı 02.12): kanalda sadece özet görünür, detay dokununca açılan bölümde
-  const short = [lines[0]];
+  const short = [];
+  // En başta, dikkat çeken işlem skoru (geçmiş testle ağırlıklandırılmış, analyze.js tradeScore)
+  if (sig.trade) {
+    const t = sig.trade.total;
+    const [icon, label, sq] = t >= 80 ? ['💎', 'ÇOK GÜÇLÜ', '🟩'] : t >= 65 ? ['💪', 'GÜÇLÜ', '🟩'] : t >= 50 ? ['👍', 'ORTA', '🟨'] : t >= 30 ? ['⚠️', 'ZAYIF', '🟧'] : ['⛔', 'ÇOK ZAYIF', '🟥'];
+    const filled = Math.round(t / 10);
+    short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
+    const P = sig.trade.parts;
+    const names = { onay: 'Çekirdek onay', dyna: 'DynaRange yönde', supertrend: 'Supertrend yönde', gostergeler: 'Göstergeler ters değil', wt: 'WaveTrend açıklığı', hacim: 'Hacim', qqe: 'QQE MOD yönde' };
+    const max = { onay: 25, dyna: 15, supertrend: 20, gostergeler: 15, wt: 10, hacim: 10, qqe: 5 };
+    lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> (geçmiş ~40 bin yuvarlak sinyaliyle ağırlıklandırıldı)`,
+      ...Object.keys(max).map((k) => `${P[k] >= max[k] ? '✅' : P[k] > 0 ? '➖' : '❌'} ${names[k]}: ${P[k]}/${max[k]}`), '');
+  }
+  short.push(lines[0]);
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
   short.push(sig.dotSig
-    ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend ${sig.score}/100`
+    ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
     : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
   const tp1 = sig.tps[0];
   short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +

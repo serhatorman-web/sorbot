@@ -434,7 +434,31 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     priceChg4: ((ind.k.c[last] - ind.k.c[last - 4]) / ind.k.c[last - 4]) * 100, // OI değişimiyle aynı pencere
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
+    trade: tradeScore(ind, trig.i, dir),
   };
+}
+
+/**
+ * İşlem skoru (0-100): geçmiş testle ağırlıklandırıldı (tools/skor-test.mjs, 02.12, ~21 bin yuvarlak / zaman dilimi).
+ * 15dk: skor 0-29 → %46 kazanma, ort -0.19R · 80-100 → %54, +0.05R. 1sa: 0-29 → %44, -0.18R · 65+ → %52-55, +0.04..0.11R.
+ * Bileşenler: çekirdek onay, DynaRange ve Supertrend yönde, göstergeler ağır ters değil, WT açıklığı, hacim, QQE MOD.
+ */
+export function tradeScore(ind, i, dir) {
+  const ms = momentumStatus(ind, i, dir);
+  const d = wtDot(ind, i);
+  const net = votes(ind, i, 0, null).filter((x) => x.name !== 'WaveTrend').reduce((t, x) => t + x.vote * dir, 0);
+  const vol = ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1;
+  const gap = d.dir === dir ? d.gap : 0;
+  const p = {
+    onay: [0, 0, 5, 15, 25][ms?.core.length ?? 0],
+    dyna: ms?.late.dyna ? 15 : 0,
+    supertrend: (ind.st.dir[i] || 0) === dir ? 20 : 0,
+    gostergeler: net > -6 ? 15 : 0,
+    wt: gap >= 3 ? 10 : gap >= 1 ? 5 : 0,
+    hacim: vol >= 1.5 ? 10 : vol >= 0.8 ? 5 : 0,
+    qqe: ms?.late.qqe ? 5 : 0,
+  };
+  return { total: Object.values(p).reduce((a, b) => a + b, 0), parts: p };
 }
 
 // Vadeli verileri (funding, OI, L/S) ekleyip nihai puanı hesaplar
