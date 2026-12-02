@@ -121,7 +121,7 @@ async function healthCheck(track) {
 }
 
 // ---------- 2) SİNYAL TAKİBİ ----------
-const MAX_REPLIES = 40; // çalışma başına en fazla cevap (Telegram hız sınırı)
+const MAX_REPLIES = 80; // çalışma başına en fazla cevap (Telegram hız sınırı)
 // Her sinyal 3 parça: TP1/TP2/TP3'te 1/3 kapanır, TP1 sonrası stop girişe çekilir (rapordaki R hesabı buna göre)
 async function trackSignals(track) {
   const db = loadJson('signals.json', { signals: [] });
