@@ -44817,6 +44817,54 @@
    "live": false,
    "trigT": 1796198400000,
    "dot": true
+  },
+  {
+   "id": "SKYUSDT|15m|1|1796199378271",
+   "symbol": "SKYUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0517,
+   "sl": 0.05126834362230171,
+   "tps": [
+    0.052131656377698295,
+    0.052563312755396586,
+    0.05299496913309488
+   ],
+   "stopPct": 0.8349252953545294,
+   "score": 48,
+   "reversal": false,
+   "sentAt": 1796199378271,
+   "chatId": "-1005683656719",
+   "messageId": 158,
+   "live": true,
+   "trigT": 1796199300000,
+   "dot": true
+  },
+  {
+   "id": "REUSDT|15m|1|1796199381501",
+   "symbol": "REUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.2074,
+   "sl": 0.20527407748932577,
+   "tps": [
+    0.20952592251067423,
+    0.21165184502134846,
+    0.21377776753202268
+   ],
+   "stopPct": 1.0250349617522794,
+   "score": 20,
+   "reversal": false,
+   "sentAt": 1796199381501,
+   "chatId": "-1005683656719",
+   "messageId": 159,
+   "live": true,
+   "trigT": 1796199300000,
+   "dot": true
   }
  ]
 }
