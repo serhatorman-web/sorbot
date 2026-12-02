@@ -54197,6 +54197,56 @@
    "trigT": 1796223600000,
    "dot": true,
    "trade": 52
+  },
+  {
+   "id": "TSLAUSDT|1h|1|1796224395154",
+   "symbol": "TSLAUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 422.98,
+   "sl": 416.53806579624734,
+   "tps": [
+    429.4219342037527,
+    435.8638684075053,
+    442.305802611258
+   ],
+   "stopPct": 1.5229878962959618,
+   "score": 97,
+   "reversal": false,
+   "sentAt": 1796224395154,
+   "chatId": "-1005642138940",
+   "messageId": 138,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 93
+  },
+  {
+   "id": "ARBUSDT|15m|-1|1796224395596",
+   "symbol": "ARBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.11723,
+   "sl": 0.11945613761827206,
+   "tps": [
+    0.11500386238172794,
+    0.11277772476345588,
+    0.11055158714518382
+   ],
+   "stopPct": 1.898948748845911,
+   "score": 25,
+   "reversal": true,
+   "sentAt": 1796224395596,
+   "chatId": "-1005683656719",
+   "messageId": 482,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 51
   }
  ]
 }
