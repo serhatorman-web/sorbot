@@ -482,7 +482,8 @@ export function tradeScore(ind, i, dir, ctx = {}) {
   const d = wtDot(ind, i);
   const taker = ind.k.v[i] > 0 ? ind.k.tbv[i] / ind.k.v[i] : 0.5;
   const x = featuresOf({ f, core: ms?.core.length ?? 0, gap: d.dir === dir ? d.gap : 0,
-    vol: ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1, takerD: dir === 1 ? taker : 1 - taker });
+    vol: ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1, takerD: dir === 1 ? taker : 1 - taker,
+    ssl: ind.ssl ? (ind.ssl.baseline[i] === dir && ind.ssl.ssl1[i] === dir && ind.ssl.ssl2[i] === dir ? 1 : ind.ssl.baseline[i] === -dir ? -1 : 0) : 0 });
   const parts = {};
   let total = 0;
   for (const [k, max] of Object.entries(SKOR_AGIRLIK)) {
