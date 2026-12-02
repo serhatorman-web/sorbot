@@ -27,6 +27,7 @@ const bench = b.symbol === symbol ? inds : await load(b.symbol);
 const s = evaluate(symbol, tf, inds, bench, { group, benchName: b.name, isBench: b.symbol === symbol, now });
 const ind = inds[tf]; const n = ind.k.c.length; const last = n - 1;
 console.log(`son mum ${new Date(ind.k.t[last] + 3 * 3600e3).toISOString().slice(11, 16)} TR · evaluate → ${s ? `SİNYAL ${s.dir === 1 ? 'LONG' : 'SHORT'} stop %${s.stopPct.toFixed(2)}` : 'null'}`);
+if (s?.trade) console.log(`  İşlem skoru ${s.trade.total}/100 (sınır ${config.minTradeScore}) → ${s.trade.total >= config.minTradeScore ? 'GÖNDERİLİR' : 'GÖNDERİLMEZ'} · ` + Object.entries(s.trade.parts).map(([k, x]) => `${k} ${x.pts}/${x.max}`).join(', '));
 for (const dir of [1, -1]) {
   const c = confluenceAt(ind, last, dir);
   if (!c) continue;
