@@ -53223,6 +53223,81 @@
    "trigT": 1796220000000,
    "dot": true,
    "trade": 57
+  },
+  {
+   "id": "FETUSDT|15m|1|1796222715208",
+   "symbol": "FETUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.1223,
+   "sl": 0.12029049640265908,
+   "tps": [
+    0.12430950359734093,
+    0.12631900719468186,
+    0.1283285107920228
+   ],
+   "stopPct": 1.64309370183232,
+   "score": 76,
+   "reversal": false,
+   "sentAt": 1796222715208,
+   "chatId": "-1005683656719",
+   "messageId": 451,
+   "live": false,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 68
+  },
+  {
+   "id": "TIAUSDT|15m|1|1796222718527",
+   "symbol": "TIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.336,
+   "sl": 0.3303466253786734,
+   "tps": [
+    0.34165337462132667,
+    0.3473067492426533,
+    0.35296012386397996
+   ],
+   "stopPct": 1.6825519706329302,
+   "score": 69,
+   "reversal": false,
+   "sentAt": 1796222718527,
+   "chatId": "-1005683656719",
+   "messageId": 452,
+   "live": false,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 58
+  },
+  {
+   "id": "VIRTUALUSDT|15m|1|1796222721872",
+   "symbol": "VIRTUALUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.3588,
+   "sl": 0.35447272129616425,
+   "tps": [
+    0.36312727870383577,
+    0.3674545574076715,
+    0.3717818361115073
+   ],
+   "stopPct": 1.206042002183879,
+   "score": 61,
+   "reversal": true,
+   "sentAt": 1796222721872,
+   "chatId": "-1005683656719",
+   "messageId": 453,
+   "live": false,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 52
   }
  ]
 }
