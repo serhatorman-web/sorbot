@@ -421,16 +421,14 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   dist = Math.min(Math.max(dist, config.slAtrMin * a), config.slAtrMax * a);
   let sl = entry - dir * dist;
   let tps = config.tpR.map((R) => entry + dir * dist * R);
-  // Supertrend ana sinyali: stop = Supertrend çizgisi, sabit TP yok (çıkış ters dönüşte, komutan takip eder)
-  if (trig.stMain) { sl = ind.st.line[last]; dist = Math.abs(entry - sl); tps = []; }
+  // Supertrend ana sinyalinde de işlem planı aynı (kullanıcı 02.12): TP1/TP2/TP3, stop son 10 mumun dibi/tepesi
   const stopPct = (dist / entry) * 100;
-  if (!forced && stopPct > (trig.stMain ? config.stMaxStopPct : config.maxStopPct)) return null;
-  if (trig.stMain && !(dist > 0)) return null;
+  if (!forced && stopPct > config.maxStopPct) return null;
   let leverage = Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct)));
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, exit: trig.stMain ? 'flip' : undefined,
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu

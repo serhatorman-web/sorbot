@@ -294,7 +294,6 @@ export function formatSignal(sig, meta) {
   } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
   if (ign) lines.push(...ignitionPlan(sig, f, pct, long));
-  else if (sig.stMain) lines.push(...supertrendPlan(sig, f, long, tfText));
   else lines.push(...standardPlan(sig, f, pct, long));
   lines.push('');
   lines.push(...volumeSection(sig, meta, ex));
@@ -330,13 +329,12 @@ export function formatSignal(sig, meta) {
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
   short.push(sig.stMain
-    ? `🔔 Supertrend ${long ? 'AL' : 'SAT'} · ${core} · trend uyumu ${sig.score}/100`
+    ? `🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.dotSig
     ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
     : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
   const tp1 = sig.tps[0];
-  if (sig.stMain) short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop (Supertrend) <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%) · 🔄 Çıkış: ters dönüşte`);
-  else short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
+  short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
     (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : ''));
   return `${short.join('\n')}\n<blockquote expandable>📋 <b>Detay</b>\n${lines.slice(1).join('\n')}</blockquote>`;
 }

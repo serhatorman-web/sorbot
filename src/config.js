@@ -64,12 +64,10 @@ export const config = {
   // RSI/StochRSI/MACD onayı beklenmez, mesajda "onay N/4 · ⏳ … bekleniyor" olarak yazılır.
   // (ZEC 1sa: yuvarlak 20:00, 4/4 ancak 21:00'de → çok geç.) DOT_ONLY=false ile eski 4/4 kuralına dönülür.
   dotOnly: bool('DOT_ONLY', true),
-  // ANA SİNYAL (kullanıcı 02.12): 15dk/1sa/4sa'da Supertrend (10,3) AL/SAT dönüşü. Orijinal kullanım: dönüşte gir,
-  // ters dönüşte çık (sabit TP yok, stop = Supertrend çizgisi). Test: 4sa skor≥50 işlem başı +%1.43, PF 1.31 (tools/orijinal-test.mjs).
-  // SIGNAL_SOURCE=wt → eski WaveTrend yuvarlak sistemi.
+  // ANA SİNYAL (kullanıcı 02.12): 15dk/1sa/4sa'da Supertrend (10,3) AL/SAT dönüşü (mum kapanışı). İşlem planı eskisi gibi:
+  // TP1/TP2/TP3 + stop son 10 mumun dibi/tepesi + işlem skoru ≥50. SIGNAL_SOURCE=wt → eski WaveTrend yuvarlak sistemi.
   signalSource: (env.SIGNAL_SOURCE || 'st').toLowerCase(),
   stMainTfs: ['15m', '1h', '4h'],
-  stMaxStopPct: num('ST_MAX_STOP_PCT', 15), // Supertrend çizgisi bundan uzaksa (aşırı volatil) sinyal yok
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
   // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
