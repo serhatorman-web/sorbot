@@ -53398,6 +53398,81 @@
    "trigT": 1796222700000,
    "dot": true,
    "trade": 57
+  },
+  {
+   "id": "JTOUSDT|15m|1|1796222834079",
+   "symbol": "JTOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.232,
+   "sl": 0.2285873012428913,
+   "tps": [
+    0.2354126987571087,
+    0.23882539751421739,
+    0.2422380962713261
+   ],
+   "stopPct": 1.4709908435813328,
+   "score": 60,
+   "reversal": false,
+   "sentAt": 1796222834079,
+   "chatId": "-1005683656719",
+   "messageId": 458,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 55
+  },
+  {
+   "id": "ONDOUSDT|15m|1|1796222837384",
+   "symbol": "ONDOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.2823,
+   "sl": 0.2793283200571285,
+   "tps": [
+    0.2852716799428715,
+    0.288243359885743,
+    0.2912150398286145
+   ],
+   "stopPct": 1.0526673548960355,
+   "score": 51,
+   "reversal": true,
+   "sentAt": 1796222837384,
+   "chatId": "-1005683656719",
+   "messageId": 459,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 52
+  },
+  {
+   "id": "RENDERUSDT|15m|1|1796222840685",
+   "symbol": "RENDERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.297,
+   "sl": 1.2837430645728278,
+   "tps": [
+    1.310256935427172,
+    1.3235138708543441,
+    1.3367708062815162
+   ],
+   "stopPct": 1.0221230090340865,
+   "score": 51,
+   "reversal": true,
+   "sentAt": 1796222840685,
+   "chatId": "-1005683656719",
+   "messageId": 460,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 55
   }
  ]
 }
