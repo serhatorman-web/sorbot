@@ -52949,6 +52949,56 @@
    "trigT": 1796220900000,
    "dot": true,
    "trade": 52
+  },
+  {
+   "id": "MSFTUSDT|15m|-1|1796221695759",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 476.46,
+   "sl": 478.4158362210058,
+   "tps": [
+    474.50416377899415,
+    472.54832755798833,
+    470.5924913369825
+   ],
+   "stopPct": 0.41049326722197454,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796221695759,
+   "chatId": "-1005683656719",
+   "messageId": 442,
+   "live": true,
+   "trigT": 1796220900000,
+   "dot": true,
+   "trade": 84
+  },
+  {
+   "id": "NVDAUSDT|15m|-1|1796221699066",
+   "symbol": "NVDAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 153.36,
+   "sl": 155.2674590672543,
+   "tps": [
+    151.45254093274573,
+    149.54508186549148,
+    147.6376227982372
+   ],
+   "stopPct": 1.2437787345163442,
+   "score": 42,
+   "reversal": false,
+   "sentAt": 1796221699066,
+   "chatId": "-1005683656719",
+   "messageId": 443,
+   "live": true,
+   "trigT": 1796220900000,
+   "dot": true,
+   "trade": 57
   }
  ]
 }
