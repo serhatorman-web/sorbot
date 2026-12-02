@@ -59721,6 +59721,32 @@
    "live": false,
    "dot": false,
    "trade": 86
+  },
+  {
+   "id": "COTIUSDT|15m|-1|ssl|1796239817352",
+   "src": "ssl",
+   "symbol": "COTIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.007837,
+   "sl": 0.007897752326552578,
+   "tps": [
+    0.00782070093062103,
+    0.007788700930621031,
+    0.007762700930621031
+   ],
+   "stopPct": 0.7751987565723794,
+   "score": 52,
+   "reversal": false,
+   "sentAt": 1796239817352,
+   "chatId": "-1005683656719",
+   "messageId": 640,
+   "live": false,
+   "trigT": 1796238900000,
+   "dot": false,
+   "trade": 63
   }
  ]
 }
