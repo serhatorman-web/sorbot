@@ -41,11 +41,12 @@ async function healthCheck(track) {
       const runs = (await gh('/actions/workflows/sorbot.yml/runs?per_page=10')).workflow_runs || [];
       const active = runs.find((r) => r.status === 'in_progress');
       const queued = runs.find((r) => r.status === 'queued' || r.status === 'waiting' || r.status === 'pending');
-      // Takılma kontrolü: iş "çalışıyor" görünse de 15 dk'da bir yazılan tam tarama kaydı 30 dk'dır gelmiyorsa
+      // Takılma kontrolü: iş "çalışıyor" görünse de 15 dk'da bir yazılan tam tarama kaydı 20 dk'dır gelmiyorsa
       // iş takılmıştır (ör. 01.12 21:18–22:15 hiç sinyal gitmedi) → iptal et ve yeniden başlat
       const hb = loadJson('health.json', null);
       const hbT = Date.parse(hb?.lastScan || hb?.lastScanHour || 0);
-      const stuck = active && now - Date.parse(active.run_started_at) > 30 * 60e3 && now - hbT > 30 * 60e3;
+      // 20 dk: komutan :07/:22/:37/:52'de bakar → takılma en geç ~20 dk'da yakalanır (02.12 16:17 TR takılması 35 dk sürmüştü)
+      const stuck = active && now - Date.parse(active.run_started_at) > 20 * 60e3 && now - hbT > 20 * 60e3;
       if (stuck) {
         info.scanner = `❌ Tarama işi #${active.run_number} takıldı (son tam tarama ${fmtTime(hbT)})`;
         issues.push(`Tarama işi #${active.run_number} takılmıştı (son tam tarama ${fmtTime(hbT)}) → komutan iptal edip yeniden başlattı`);
