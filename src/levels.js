@@ -7,7 +7,8 @@ import { TF_MS, UPPER_TF } from './config.js';
 const MS = { ...TF_MS, '1d': 864e5 };
 export const TFL = { '5m': '5dk', '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d': 'günlük' };
 const PIV = { '5m': 5, '15m': 5, '1h': 5, '4h': 4, '1d': 3 }; // pivot: sağında/solunda bu kadar mum daha düşük/yüksek
-const LOOK = 300; // her zaman diliminde geriye bakılan mum
+const LOOK = 300;
+const TP_MIN_R = [1, 2, 3]; // TP1/TP2/TP3 en az bu kadar R uzakta (kullanıcı 02.12) // her zaman diliminde geriye bakılan mum
 const W = [1, 2, 3]; // güç: sinyal tf 1, 1. üst tf 2, 2. üst tf 3
 
 // Pivotlar bir kez hesaplanır, ind üzerinde saklanır. ok: pivotun onaylandığı an (sağdaki L mum kapanınca)
@@ -95,22 +96,18 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   }
   const R = Math.abs(E - sl);
   const edge2 = (z) => (dir === 1 ? z.lo : z.hi); // öndeki bölgenin yakın kenarı
-  // TP en az 0.25R uzakta olmalı (daha yakın seviye komisyonu karşılamaz; mesajda "hemen önde" uyarısı olarak görünür)
-  const okTp = (z) => (edge2(z) - E) * dir >= 0.25 * R + 0.1 * a;
-  const tz = ahead.filter((z) => z.str >= minStr && okTp(z)).slice(0, 3);
-  // 3 güçlü seviye yoksa: daha zayıf seviyeler, sonra tüm geçmişin seviyeleri (son TP'nin ötesinde)
-  for (const pool of [ahead, far.filter((z) => (edge2(z) - E) * dir >= 0.3 * a).sort((x, y) => (x.p - y.p) * dir)]) {
-    for (const z of pool) {
-      if (tz.length >= 3) break;
-      const lastE = tz.length ? edge2(tz[tz.length - 1]) : E;
-      if (okTp(z) && (edge2(z) - lastE) * dir >= 0.3 * a && !tz.includes(z)) tz.push(z);
-    }
-  }
-  const tps = tz.map((z) => edge2(z) - dir * 0.1 * a);
-  const tpLabels = tz.map((z) => zoneLabel(z, dir === 1 ? 'direnç' : 'destek'));
-  while (tps.length < 3) {
-    const last = tps.length ? tps[tps.length - 1] : E;
-    tps.push(last + dir * R); tpLabels.push(`${dir === 1 ? 'üstte' : 'altta'} hiç seviye yok (fiyat tüm verinin ${dir === 1 ? 'zirvesinde' : 'dibinde'}) · +1R`);
+  // TP'ler (kullanıcı 02.12: "TP'ler çok kısa"): TP1 en az 1R, TP2 en az 2R, TP3 en az 3R uzakta;
+  // o mesafeden sonraki İLK gerçek seviye seçilir (önce güçlü, yoksa zayıf, yoksa tüm geçmiş). Ötede seviye yoksa tam o R hedefi.
+  const farAhead = far.filter((z) => (edge2(z) - E) * dir > 0).sort((x, y) => (x.p - y.p) * dir);
+  const tps = [], tpLabels = [];
+  let prev = E;
+  for (const m of TP_MIN_R) {
+    const minP = E + dir * Math.max(m * R, Math.abs(prev - E) + 0.5 * R);
+    const past = (z) => (edge2(z) - dir * 0.1 * a - minP) * dir >= 0;
+    const z = ahead.find((x) => x.str >= minStr && past(x)) || ahead.find(past) || farAhead.find(past);
+    if (z) { tps.push(edge2(z) - dir * 0.1 * a); tpLabels.push(zoneLabel(z, dir === 1 ? 'direnç' : 'destek')); }
+    else { tps.push(minP); tpLabels.push(`${m}R hedefi (${dir === 1 ? 'üstünde' : 'altında'} seviye yok)`); }
+    prev = tps[tps.length - 1];
   }
   // Geri çekilme girişi: girişin arkasında, stoptan önce, 0.2–1.5 ATR uzaklıktaki güçlü bölgenin kenarı
   const pz = behind.concat(zones.filter((z) => (E - (dir === 1 ? z.hi : z.lo)) * dir >= 0.2 * a && (E - (dir === 1 ? z.lo : z.hi)) * dir < 0.5 * a))
