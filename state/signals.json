@@ -55272,6 +55272,81 @@
    "trigT": 1796225400000,
    "dot": true,
    "trade": 54
+  },
+  {
+   "id": "MSTRUSDT|15m|1|1796227216447",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 85.06,
+   "sl": 82.99889126565607,
+   "tps": [
+    87.12110873434393,
+    89.18221746868787,
+    91.24332620303178
+   ],
+   "stopPct": 2.4231233650880903,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796227216447,
+   "chatId": "-1005683656719",
+   "messageId": 516,
+   "live": false,
+   "trigT": 1796226300000,
+   "dot": true,
+   "trade": 64
+  },
+  {
+   "id": "XMRUSDT|4h|-1|1796227216948",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 384.6,
+   "sl": 403.65646420578537,
+   "tps": [
+    365.5435357942147,
+    346.48707158842933,
+    327.430607382644
+   ],
+   "stopPct": 4.954878888659736,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796227216948,
+   "chatId": "-1005642138940",
+   "messageId": 147,
+   "live": false,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 66
+  },
+  {
+   "id": "BTCUSDT|15m|1|1796227217194",
+   "symbol": "BTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 59683.2,
+   "sl": 59116.38409107,
+   "tps": [
+    60250.01590892999,
+    60816.83181785999,
+    61383.64772678998
+   ],
+   "stopPct": 0.949707637877988,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796227217194,
+   "chatId": "-1005750386742",
+   "messageId": 228,
+   "live": false,
+   "trigT": 1796226300000,
+   "dot": true,
+   "trade": 20
   }
  ]
 }
