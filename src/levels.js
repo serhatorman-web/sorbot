@@ -119,6 +119,6 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   const pull = pz ? { p: dir === 1 ? pz.hi : pz.lo, label: zoneLabel(pz, dir === 1 ? 'destek' : 'direnç') } : null;
   // Uyarı: hemen önde (0.5 ATR içinde) seviye varsa
   const ne = near.ahead && (dir === 1 ? near.ahead.lo : near.ahead.hi);
-  const nz = near.ahead && Math.abs(ne - E) <= Math.max(0.5 * a, 0.25 * R) ? { p: ne, label: zoneLabel(near.ahead, dir === 1 ? 'direnç' : 'destek') } : null;
+  const nz = near.ahead && Math.abs(ne - E) <= Math.max(0.5 * a, 0.25 * R) ? { p: ne, inside: (ne - E) * dir <= 0, label: zoneLabel(near.ahead, dir === 1 ? 'direnç' : 'destek') } : null;
   return { sl, slLabel, tps, tpLabels, near, pull, warn: nz, zones };
 }
