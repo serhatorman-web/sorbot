@@ -33645,6 +33645,54 @@
    "messageId": 2003,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "MMTUSDT|15m|-1|1796186716171",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.121,
+   "sl": 0.12440201294373983,
+   "tps": [
+    0.11759798705626016,
+    0.11419597411252033,
+    0.1107939611687805
+   ],
+   "stopPct": 2.811580945239531,
+   "score": 48,
+   "reversal": false,
+   "sentAt": 1796186716171,
+   "chatId": "-1005602567721",
+   "messageId": 2004,
+   "live": false,
+   "trigT": 1796185800000,
+   "dot": true
+  },
+  {
+   "id": "UVXYUSDT|15m|-1|1796186716923",
+   "symbol": "UVXYUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 18.92,
+   "sl": 19.08248094319531,
+   "tps": [
+    18.757519056804693,
+    18.595038113609384,
+    18.432557170414075
+   ],
+   "stopPct": 0.8587787695312311,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796186716923,
+   "chatId": "-1005780435640",
+   "messageId": 1327,
+   "live": false,
+   "trigT": 1796185800000,
+   "dot": true
   }
  ]
 }
