@@ -293,9 +293,9 @@ export function formatSignal(sig, meta) {
     lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
   } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   lines.push('');
-  if (ign) lines.push(...ignitionPlan(sig, f, pct, long));
-  else lines.push(...standardPlan(sig, f, pct, long));
-  lines.push('');
+  // İşlem planı (kullanıcı 02.12): skor varsa detayda "İşlem skoru" satırının hemen altında, yoksa burada
+  const plan = ign ? ignitionPlan(sig, f, pct, long) : standardPlan(sig, f, pct, long);
+  if (!sig.trade) lines.push(...plan, '');
   lines.push(...volumeSection(sig, meta, ex));
   lines.push('');
   lines.push(...trendSection(sig));
@@ -321,7 +321,7 @@ export function formatSignal(sig, meta) {
     const up = sig.uppers || [];
     const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k === 'Çekirdek onay' ? `Çekirdek onay (WaveTrend + RSI + StochRSI + MACD ${sig.mstat?.core.length ?? '-'}/4)` : k);
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
-    lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> · bütün göstergeler, geçmiş ~62 bin sinyalle ağırlıklandırıldı`,
+    lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> · bütün göstergeler, geçmiş ~62 bin sinyalle ağırlıklandırıldı`, '', ...plan, '', '📊 <b>Skor detayı</b>',
       ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
       '<i>Diğer göstergeler (MA50, MA200, StochRSI, QQE MOD, DynaRange, Ichimoku, OBV, CCI, EWO, VWAP…) da test edildi; yukarıdakilerle aynı bilgiyi taşıdıkları için ayrıca puan almıyor.</i>', '');
   }
@@ -334,8 +334,9 @@ export function formatSignal(sig, meta) {
     ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
     : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
   const tp1 = sig.tps[0];
-  short.push(`💰 Giriş <code>${f(sig.entry)}</code> · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)` +
-    (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : ''));
+  // Sıra (kullanıcı 02.12): Giriş · TP1 · Stop
+  short.push(`💰 Giriş <code>${f(sig.entry)}</code>` + (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : '') +
+    ` · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)`);
   return `${short.join('\n')}\n<blockquote expandable>📋 <b>Detay</b>\n${lines.slice(1).join('\n')}</blockquote>`;
 }
 
