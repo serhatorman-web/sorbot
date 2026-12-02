@@ -44630,6 +44630,30 @@
    "messageId": 115,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "MRNAUSDT|1h|1|1796198778507",
+   "symbol": "MRNAUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 239.12,
+   "sl": 235.23310635597002,
+   "tps": [
+    243.00689364403,
+    246.89378728805997,
+    250.78068093208995
+   ],
+   "stopPct": 1.6254991820132076,
+   "score": 45,
+   "reversal": false,
+   "sentAt": 1796198778507,
+   "chatId": "-1005642138940",
+   "messageId": 32,
+   "live": true,
+   "trigT": 1796198400000,
+   "dot": true
   }
  ]
 }
