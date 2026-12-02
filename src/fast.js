@@ -5,7 +5,7 @@ import * as B from './binance.js';
 import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
-import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
+import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } from './symbols.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal, flushPending } from './pending.js';
 
@@ -16,6 +16,8 @@ async function loadAll(symbol) {
 }
 
 async function main() {
+  // Nabız: döngü her dakika yaşadığını yazar → komutan 9 dk nabız görmezse işi yeniden başlatır (src/nabiz.js)
+  if (!config.dryRun) { try { saveJson('health.json', { ...loadJson('health.json', {}), lastLoop: new Date(Math.floor(Date.now() / 60e3) * 60e3).toISOString() }); } catch {} }
   // Önce önceki taramalarda Telegram hız sınırına takılıp sıraya giren sinyaller (her dakika denenir)
   try { await flushPending(); } catch (e) { console.log(`sıra hatası: ${e.message}`); }
   // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onayı mum kapanmadan oluştuğu dakika gönderilir.

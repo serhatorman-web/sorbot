@@ -162,7 +162,7 @@ export async function main() {
     if (LIVE) return;
     // Komutan için kalp atışı: saatte bir değişir (her taramada commit olmasın diye saate yuvarlanır)
     // lastScan: her tam taramada (15 dk) güncellenir → komutan tarayıcının takıldığını 30 dk içinde anlar
-    saveJson('health.json', { lastScanHour: new Date(Math.floor(Date.now() / 3600e3) * 3600e3).toISOString(), lastScan: new Date(Math.floor(Date.now() / 900e3) * 900e3).toISOString(), symbols: symbols.length });
+    saveJson('health.json', { lastLoop: new Date(Math.floor(Date.now() / 60e3) * 60e3).toISOString(), lastScanHour: new Date(Math.floor(Date.now() / 3600e3) * 3600e3).toISOString(), lastScan: new Date(Math.floor(Date.now() / 900e3) * 900e3).toISOString(), symbols: symbols.length });
   }
 }
 

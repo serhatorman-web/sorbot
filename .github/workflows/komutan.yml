@@ -61,7 +61,14 @@ jobs:
             # sonraki xx:07 / :22 / :37 / :52 (UTC)
             next=$(( ((now - 420) / 900 + 1) * 900 + 420 ))
             [ "$next" -ge "$end" ] && break
-            sleep $(( next - now ))
+            # Arada her 2 dakikada tarama işinin nabzına bak (takılırsa ~10 dk içinde yeniden başlatılır)
+            while [ $(( $(date +%s) + 120 )) -lt "$next" ]; do
+              sleep 120
+              timeout 60 git pull -q --rebase || git rebase --abort 2>/dev/null || true
+              timeout 90 node src/nabiz.js || true
+            done
+            now=$(date +%s)
+            sleep $(( next > now ? next - now : 0 ))
             echo "===== $(date -u +%H:%M:%S) UTC komutan ====="
             timeout 60 git pull -q --rebase || true   # tarayıcının yazdığı yeni sinyalleri al
             timeout 600 node src/commander.js || true
