@@ -53473,6 +53473,56 @@
    "trigT": 1796222700000,
    "dot": true,
    "trade": 55
+  },
+  {
+   "id": "TAOUSDT|15m|1|1796222954617",
+   "symbol": "TAOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 183.18,
+   "sl": 180.73963681680152,
+   "tps": [
+    185.6203631831985,
+    188.06072636639698,
+    190.50108954959546
+   ],
+   "stopPct": 1.3322214123804361,
+   "score": 55,
+   "reversal": false,
+   "sentAt": 1796222954617,
+   "chatId": "-1005683656719",
+   "messageId": 461,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 56
+  },
+  {
+   "id": "ATOMUSDT|15m|1|1796222957884",
+   "symbol": "ATOMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.192,
+   "sl": 1.1772436145141123,
+   "tps": [
+    1.2067563854858876,
+    1.2215127709717752,
+    1.2362691564576629
+   ],
+   "stopPct": 1.2379518025073555,
+   "score": 43,
+   "reversal": true,
+   "sentAt": 1796222957884,
+   "chatId": "-1005683656719",
+   "messageId": 462,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 52
   }
  ]
 }
