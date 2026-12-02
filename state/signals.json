@@ -28300,6 +28300,53 @@
    "messageId": 1594,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "DRAMUSDT|1h|-1|1796180056595",
+   "symbol": "DRAMUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 41.96,
+   "sl": 43.308104982316124,
+   "tps": [
+    40.61189501768388,
+    39.263790035367755,
+    37.91568505305163
+   ],
+   "stopPct": 3.2128336089516747,
+   "score": 33,
+   "reversal": false,
+   "sentAt": 1796180056595,
+   "chatId": "-1005780435640",
+   "messageId": 1105,
+   "live": true,
+   "trigT": 1796176800000,
+   "dot": true
+  },
+  {
+   "id": "NVDAUSDT|5m|-1|1796180061480",
+   "symbol": "NVDAUSDT",
+   "group": "NASDAQ",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 154.27,
+   "sl": 155.78362593383196,
+   "tps": [
+    152.75637406616806,
+    151.24274813233612,
+    149.72912219850417
+   ],
+   "stopPct": 0.9811537783314619,
+   "score": 59,
+   "reversal": false,
+   "sentAt": 1796180061480,
+   "chatId": "-1005780435640",
+   "messageId": 1106,
+   "live": false,
+   "dot": false
   }
  ]
 }
