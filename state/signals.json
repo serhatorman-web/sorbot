@@ -54972,6 +54972,56 @@
    "trigT": 1796224500000,
    "dot": true,
    "trade": 60
+  },
+  {
+   "id": "INTCUSDT|1h|-1|1796224754560",
+   "symbol": "INTCUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 59.56,
+   "sl": 61.66900587441955,
+   "tps": [
+    57.45099412558046,
+    55.34198825116091,
+    53.232982376741376
+   ],
+   "stopPct": 3.5409769550361707,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796224754560,
+   "chatId": "-1005642138940",
+   "messageId": 141,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 54
+  },
+  {
+   "id": "DOGEUSDT|4h|-1|1796224757872",
+   "symbol": "DOGEUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.05857,
+   "sl": 0.0610461044307145,
+   "tps": [
+    0.05609389556928549,
+    0.053617791138570986,
+    0.05114168670785648
+   ],
+   "stopPct": 4.22759848167066,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796224757872,
+   "chatId": "-1005642138940",
+   "messageId": 142,
+   "live": true,
+   "trigT": 1796212800000,
+   "dot": true,
+   "trade": 58
   }
  ]
 }
