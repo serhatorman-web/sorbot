@@ -260,7 +260,7 @@ export function formatSignal(sig, meta) {
   const ms = sig.stMain ? null : sig.mstat;
   if (ms) {
     const onayTf = sig.confTf || tfText;
-    const side = long ? 'AL' : 'SAT';
+    const side = long ? '🟢 AL' : '🔴 SAT';
     const missing = CORE.filter((n) => !ms.core.includes(n));
     lines.push(ms.core.length === 4
       ? `🎯 <b>SİNYAL ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
@@ -274,7 +274,7 @@ export function formatSignal(sig, meta) {
     const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
     lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
   }
-  if (sig.supertrend && !sig.stMain) lines.push(`🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
+  if (sig.supertrend && !sig.stMain) lines.push(`${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   if (!sig.stMain && sig.wtDot && sig.wtDot.dir) {
     const d0 = sig.wtDot;
     const when = d0.barsAgo === 0 ? 'bu mumda' : `${d0.barsAgo} mum önce`;
@@ -329,9 +329,9 @@ export function formatSignal(sig, meta) {
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
   short.push(sig.src === 'ssl'
-    ? `🔷 <b>SSL HYBRID ${long ? 'AL' : 'SAT'}</b> · 2. sistem · ${tfText} mum kapanışı`
+    ? `${long ? '🟢' : '🔴'} <b>SSL HYBRID ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.stMain
-    ? `🔔 <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
+    ? `${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.dotSig
     ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
     : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
