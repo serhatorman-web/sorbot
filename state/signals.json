@@ -51800,6 +51800,56 @@
    "live": false,
    "dot": false,
    "trade": 71
+  },
+  {
+   "id": "MMTUSDT|15m|-1|1796220015244",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1144,
+   "sl": 0.11949157074284332,
+   "tps": [
+    0.10930842925715668,
+    0.10421685851431338,
+    0.09912528777147006
+   ],
+   "stopPct": 4.450673726261637,
+   "score": 70,
+   "reversal": false,
+   "sentAt": 1796220015244,
+   "chatId": "-1005683656719",
+   "messageId": 402,
+   "live": false,
+   "trigT": 1796219100000,
+   "dot": true,
+   "trade": 70
+  },
+  {
+   "id": "SAMSUNGUSDT|1h|1|1796220015668",
+   "symbol": "SAMSUNGUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 147.15,
+   "sl": 144.69129952241252,
+   "tps": [
+    149.6087004775875,
+    152.06740095517497,
+    154.52610143276246
+   ],
+   "stopPct": 1.6708803789245563,
+   "score": 33,
+   "reversal": true,
+   "sentAt": 1796220015668,
+   "chatId": "-1005642138940",
+   "messageId": 124,
+   "live": false,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 68
   }
  ]
 }
