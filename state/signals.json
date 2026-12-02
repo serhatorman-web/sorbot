@@ -30406,6 +30406,54 @@
    "messageId": 1825,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "AKEUSDT|15m|1|1796183956428",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.000946,
+   "sl": 0.0009123004234671927,
+   "tps": [
+    0.0009796995765328073,
+    0.0010133991530656146,
+    0.0010470987295984218
+   ],
+   "stopPct": 3.562323100719585,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796183956428,
+   "chatId": "-1005602567721",
+   "messageId": 1826,
+   "live": true,
+   "trigT": 1796183100000,
+   "dot": true
+  },
+  {
+   "id": "AAVEUSDT|15m|1|1796183959666",
+   "symbol": "AAVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 96.93,
+   "sl": 95.82744020940065,
+   "tps": [
+    98.03255979059936,
+    99.13511958119872,
+    100.23767937179808
+   ],
+   "stopPct": 1.137480440110758,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796183959666,
+   "chatId": "-1005602567721",
+   "messageId": 1827,
+   "live": true,
+   "trigT": 1796183100000,
+   "dot": true
   }
  ]
 }
