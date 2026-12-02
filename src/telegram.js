@@ -352,9 +352,10 @@ function ignitionPlan(sig, f, pct, long) {
   L.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şimdi (piyasa emri)`);
   L.push(`🏃 En fazla <code>${f(g.chaseLimit)}</code> seviyesine kadar gir; fiyat bunu geçtiyse geç kaldın, girme`);
   L.push(`📍 Kırılan seviye: <code>${f(g.breakLevel)}</code> (${g.burst ? '1 saatlik' : '2 saatlik'} ${long ? 'zirve' : 'dip'})`);
-  L.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · kırılan seviyenin ${long ? 'altı' : 'üstü'}; fiyat geri dönerse hareket başarısız`);
+  const lv = sig.lv;
+  L.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} ${long ? 'altı' : 'üstü'}` : `kırılan seviyenin ${long ? 'altı' : 'üstü'}`}; fiyat geri dönerse hareket başarısız`);
   const notes = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
-  sig.tps.forEach((tp, i) => L.push(`${NUMS[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${notes[i] ? ` · ${notes[i]}` : ''}`));
+  sig.tps.forEach((tp, i) => L.push(`${NUMS[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${lv ? ` · ${esc(lv.tpLabels[i])}` : notes[i] ? ` · ${notes[i]}` : ''}`));
   const rr = Math.abs(sig.tps[sig.tps.length - 1] - sig.entry) / Math.abs(sig.entry - sig.sl);
   L.push(`⚖️ Risk/Ödül: <b>1:${rr.toFixed(1)}</b> · 🔧 Maks. kaldıraç: <b>${sig.leverage}x</b> → stop olursa teminatın yaklaşık %${(sig.stopPct * sig.leverage).toFixed(0)} kadarı gider`);
   L.push('⏱️ Sinyal ~15 dk geçerli. Ani hareketlerde fitil sık olur; stopu mutlaka koy.');

@@ -8,6 +8,7 @@ import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } from './symbols.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal, flushPending } from './pending.js';
+import { srPlan } from './levels.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -121,6 +122,13 @@ async function main() {
       Object.assign(s, { fullConf: !!c5?.core, confLate: c5?.late || null, confTf: '5dk', mstat: momentumStatus(h.ind5, h.i, g.dir), events: coreEvents(h.ind5, h.i, g.dir), sigBar: null });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
+      // Pump/dump da gerçek destek/dirençle (kullanıcı 02.12): 5dk + 15dk + 1sa seviyeleri
+      const sp = srPlan({ ...inds, '5m': h.ind5 }, '5m', Date.now(), g.dir, g.entry, h.ind5.atr[h.i]);
+      if (sp.sl != null) {
+        const stopPct = (Math.abs(g.entry - sp.sl) / g.entry) * 100;
+        Object.assign(s, { sl: sp.sl, tps: sp.tps, stopPct, leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / stopPct))),
+          lv: { slLabel: sp.slLabel, tpLabels: sp.tpLabels, pull: sp.pull, warn: sp.warn } });
+      }
       finalize(s, await B.futuresExtras(h.sym, '5m'));
       if (!scoreOk(s)) continue; // düşük işlem skoru (BTC/ETH hariç)
       const ch = channelFor(s);
