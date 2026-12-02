@@ -96,7 +96,8 @@ export async function main() {
   const fresh = candidates.filter((s) => {
     const key = sigKey(s);
     const last = state.sent[key];
-    return !(last && s.triggerBarTime - last < config.cooldownBars * TF_MS[s.tf]);
+    // SSL: her al/sat etiketi gider (sadece aynı mum ikinci kez gönderilmez)
+    return !(last && s.triggerBarTime - last < (s.src === 'ssl' ? 1 : config.cooldownBars) * TF_MS[s.tf]);
   });
   // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
   // Güçlü çoklu onay (≥5/6 gösterge birden) trend dönüşünün başında olabilir → ayrı baraj (CONF_MIN_SCORE)
@@ -112,7 +113,8 @@ export async function main() {
   await B.pool(pre, 6, async (s) => {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
-    if (s.score >= minOf(s) && scoreOk(s)) finals.push(s);
+    // SSL'de işlem skoru barajı yok: skor mesajda bilgi olarak görünür (kullanıcı 02.12)
+    if (s.score >= minOf(s) && (s.src === 'ssl' || scoreOk(s))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
