@@ -69,6 +69,8 @@ export const config = {
   signalSource: (env.SIGNAL_SOURCE || 'st').toLowerCase(),
   stMainTfs: ['15m', '1h', '4h'],
   // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
+  // Komutanın sinyal altına yazdığı TP/stop sonuç cevapları (kullanıcı 03.12 kapattı). Açmak için RESULT_REPLIES=1
+  resultReplies: bool('RESULT_REPLIES', false),
   signalSystems: (env.SIGNAL_SYSTEMS || 'st,ssl').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).

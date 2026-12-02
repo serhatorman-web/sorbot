@@ -188,6 +188,8 @@ async function trackSignals(track) {
       const key = `${ev.type}`;
       if (st.reported.includes(key)) continue;
       if (now - ev.t > 3 * 3600e3 + (TF5[s.tf] || 0)) { st.reported.push(key); continue; } // olay mumu 3 saatten eski
+      // Kullanıcı 03.12: sinyallerin altına sonuç cevabı yazılmaz (takip sürer; saatlik ve günlük rapor bu kayıttan)
+      if (!config.resultReplies) { st.reported.push(key); continue; }
       if (sent >= MAX_REPLIES) continue;
       let text = null;
       const n = Number(ev.type.slice(2));
