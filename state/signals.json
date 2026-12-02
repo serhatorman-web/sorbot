@@ -27654,6 +27654,54 @@
    "live": true,
    "trigT": 1796178600000,
    "dot": true
+  },
+  {
+   "id": "BMNRUSDT|15m|1|1796179276203",
+   "symbol": "BMNRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 14.06,
+   "sl": 13.944151151170887,
+   "tps": [
+    14.175848848829114,
+    14.291697697658227,
+    14.40754654648734
+   ],
+   "stopPct": 0.8239605179880042,
+   "score": 33,
+   "reversal": false,
+   "sentAt": 1796179276203,
+   "chatId": "-1005780435640",
+   "messageId": 1073,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
+  },
+  {
+   "id": "XRPUSDT|15m|1|1796179276804",
+   "symbol": "XRPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.9462,
+   "sl": 0.9407704896998208,
+   "tps": [
+    0.9516295103001793,
+    0.9570590206003585,
+    0.9624885309005378
+   ],
+   "stopPct": 0.5738226907819954,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796179276804,
+   "chatId": "-1005602567721",
+   "messageId": 1581,
+   "live": true,
+   "trigT": 1796178600000,
+   "dot": true
   }
  ]
 }
