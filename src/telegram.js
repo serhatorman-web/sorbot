@@ -257,7 +257,7 @@ export function formatSignal(sig, meta) {
   }
   // Tüm sinyallerde aynı onay formatı: çekirdek 4'lü (WaveTrend, RSI, StochRSI, MACD) + arkadan gelen QQE MOD / DynaRange
   // Supertrend ana sinyalinde onay / yuvarlak / trend uyumu satırları yazılmaz (kullanıcı 02.12)
-  const ms = sig.stMain ? null : sig.mstat;
+  const ms = null; // onay / arkadan gelen onay satırları kaldırıldı (kullanıcı 02.12)
   if (ms) {
     const onayTf = sig.confTf || tfText;
     const side = long ? '🟢 AL' : '🔴 SAT';
@@ -275,13 +275,13 @@ export function formatSignal(sig, meta) {
     lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
   }
   if (sig.supertrend && !sig.stMain) lines.push(`${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
-  if (!sig.stMain && sig.wtDot && sig.wtDot.dir) {
+  if (false && sig.wtDot && sig.wtDot.dir) { // WaveTrend yuvarlak satırı kaldırıldı (kullanıcı 02.12)
     const d0 = sig.wtDot;
     const when = d0.barsAgo === 0 ? 'bu mumda' : `${d0.barsAgo} mum önce`;
     lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
   }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
-  if (sig.stMain) {
+  if (true) { // Güven Skoru / yuvarlak / onay 4/4 satırları kaldırıldı (kullanıcı 02.12); işlem skoru en üstte
     // özetteki "SUPERTREND AL/SAT · mum kapanışı" satırı yeterli
   } else if (sig.dotSig) {
     // Yuvarlak modu: sinyal yuvarlak çıktığı an gider; diğer onaylar yukarıdaki "Sinyal onay N/4" satırında
@@ -326,15 +326,15 @@ export function formatSignal(sig, meta) {
       '');
   }
   short.push(lines[0]);
-  if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
+  // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
+  if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
   short.push(sig.src === 'ssl'
     ? `${long ? '🟢' : '🔴'} <b>SSL HYBRID ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.stMain
     ? `${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
-    : sig.dotSig
-    ? `${long ? '🟢 Yeşil' : '🔴 Kırmızı'} yuvarlak · ${core} · trend uyumu ${sig.score}/100`
-    : `🎯 Skor ${sig.score}/100${core ? ` · ${core}` : ''}`);
+    : null);
+  if (short[short.length - 1] == null) short.pop();
   const tp1 = sig.tps[0];
   // Sıra (kullanıcı 02.12): Giriş · TP1 · Stop
   short.push(`💰 Giriş <code>${f(sig.entry)}</code>` + (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : '') +
