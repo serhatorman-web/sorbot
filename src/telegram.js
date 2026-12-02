@@ -316,7 +316,7 @@ export function formatSignal(sig, meta) {
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
     const up = sig.uppers || [];
-    const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k);
+    const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k === 'Çekirdek onay' ? `Çekirdek onay (WaveTrend + RSI + StochRSI + MACD ${sig.mstat?.core.length ?? '-'}/4)` : k);
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
     lines.splice(1, 0, `🏆 <b>İşlem skoru ${t}/100</b> · bütün göstergeler, geçmiş ~62 bin sinyalle ağırlıklandırıldı`,
       ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
