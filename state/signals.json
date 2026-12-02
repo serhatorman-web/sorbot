@@ -55072,6 +55072,56 @@
    "trigT": 1796223600000,
    "dot": true,
    "trade": 70
+  },
+  {
+   "id": "MSTRUSDT|15m|-1|1796225414777",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 83.89,
+   "sl": 85.86945154989,
+   "tps": [
+    81.91054845011,
+    79.93109690022,
+    77.95164535033
+   ],
+   "stopPct": 2.3595798663607135,
+   "score": 35,
+   "reversal": false,
+   "sentAt": 1796225414777,
+   "chatId": "-1005683656719",
+   "messageId": 511,
+   "live": false,
+   "trigT": 1796224500000,
+   "dot": true,
+   "trade": 54
+  },
+  {
+   "id": "SYRUPUSDT|15m|-1|1796225418114",
+   "symbol": "SYRUPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.07547,
+   "sl": 0.07696903250312154,
+   "tps": [
+    0.07397096749687845,
+    0.0724719349937569,
+    0.07097290249063536
+   ],
+   "stopPct": 1.9862627575480927,
+   "score": 20,
+   "reversal": false,
+   "sentAt": 1796225418115,
+   "chatId": "-1005683656719",
+   "messageId": 512,
+   "live": false,
+   "trigT": 1796224500000,
+   "dot": true,
+   "trade": 51
   }
  ]
 }
