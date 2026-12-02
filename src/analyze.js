@@ -334,7 +334,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü (WaveTrend filtreleri uygulanmaz)
     if (stMain && src === 'ssl') {
       const sg = ind.ssl.signal[i];
-      if (sg) { trig = { i, dir: sg, names: [`SSL Hybrid ${sg === 1 ? 'Buy' : 'Sell'}`], stMain: true, ssl: true }; break; }
+      if (sg) { trig = { i, dir: sg, names: [`SSL Hybrid ${sg === 1 ? 'AL' : 'SAT'}`], stMain: true, ssl: true }; break; }
       continue;
     }
     if (stMain) {
