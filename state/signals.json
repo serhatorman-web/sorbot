@@ -51203,6 +51203,81 @@
    "trigT": 1796216400000,
    "dot": true,
    "trade": 57
+  },
+  {
+   "id": "PROMUSDT|15m|-1|1796216525052",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 4.268,
+   "sl": 4.321207229933851,
+   "tps": [
+    4.214792770066149,
+    4.161585540132298,
+    4.108378310198447
+   ],
+   "stopPct": 1.2466548719271573,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796216525052,
+   "chatId": "-1005683656719",
+   "messageId": 356,
+   "live": false,
+   "trigT": 1796215500000,
+   "dot": true,
+   "trade": 74
+  },
+  {
+   "id": "ZROUSDT|15m|-1|1796216528363",
+   "symbol": "ZROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.0708,
+   "sl": 1.0843230126195045,
+   "tps": [
+    1.0572769873804955,
+    1.043753974760991,
+    1.0302309621414865
+   ],
+   "stopPct": 1.2628887392140928,
+   "score": 82,
+   "reversal": false,
+   "sentAt": 1796216528363,
+   "chatId": "-1005683656719",
+   "messageId": 357,
+   "live": true,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 82
+  },
+  {
+   "id": "BCHUSDT|1h|1|1796216528773",
+   "symbol": "BCHUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 213.54,
+   "sl": 210.93828929371054,
+   "tps": [
+    216.14171070628944,
+    218.7434214125789,
+    221.34513211886835
+   ],
+   "stopPct": 1.2183715960894692,
+   "score": 22,
+   "reversal": true,
+   "sentAt": 1796216528773,
+   "chatId": "-1005642138940",
+   "messageId": 101,
+   "live": true,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 53
   }
  ]
 }
