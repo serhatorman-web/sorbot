@@ -39307,6 +39307,53 @@
    "live": false,
    "trigT": 1796193000000,
    "dot": true
+  },
+  {
+   "id": "VVVUSDT|15m|-1|1796194395798",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 24.562,
+   "sl": 24.957993706619707,
+   "tps": [
+    24.166006293380295,
+    23.77001258676059,
+    23.374018880140884
+   ],
+   "stopPct": 1.6122209373003245,
+   "score": 52,
+   "reversal": false,
+   "sentAt": 1796194395798,
+   "chatId": "-1005602567721",
+   "messageId": 2227,
+   "live": true,
+   "trigT": 1796193900000,
+   "dot": true
+  },
+  {
+   "id": "MONUSDT|5m|1|1796194400648",
+   "symbol": "MONUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "pump",
+   "dir": 1,
+   "entry": 0.00956,
+   "sl": 0.0092732,
+   "tps": [
+    0.009846800000000001,
+    0.010133600000000001,
+    0.010420400000000002
+   ],
+   "stopPct": 3.0000000000000004,
+   "score": 17,
+   "reversal": false,
+   "sentAt": 1796194400648,
+   "chatId": "-1005602567721",
+   "messageId": 2228,
+   "live": false,
+   "dot": false
   }
  ]
 }
