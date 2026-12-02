@@ -44559,6 +44559,77 @@
    "messageId": 112,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "TIAUSDT|15m|1|1796198719073",
+   "symbol": "TIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.3296,
+   "sl": 0.32504869010313225,
+   "tps": [
+    0.33415130989686775,
+    0.33870261979373545,
+    0.3432539296906032
+   ],
+   "stopPct": 1.380858585214725,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796198719073,
+   "chatId": "-1005683656719",
+   "messageId": 113,
+   "live": true,
+   "trigT": 1796198400000,
+   "dot": true
+  },
+  {
+   "id": "AKEUSDT|15m|1|1796198722321",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.000874,
+   "sl": 0.0008493848963865469,
+   "tps": [
+    0.0008986151036134531,
+    0.0009232302072269061,
+    0.0009478453108403592
+   ],
+   "stopPct": 2.816373411150237,
+   "score": 17,
+   "reversal": true,
+   "sentAt": 1796198722321,
+   "chatId": "-1005683656719",
+   "messageId": 114,
+   "live": true,
+   "trigT": 1796198400000,
+   "dot": true
+  },
+  {
+   "id": "CYSUSDT|5m|1|1796198730252",
+   "symbol": "CYSUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "pump",
+   "dir": 1,
+   "entry": 0.04702,
+   "sl": 0.046733195051023295,
+   "tps": [
+    0.047306804948976704,
+    0.04759360989795341,
+    0.04788041484693011
+   ],
+   "stopPct": 0.6099637366582399,
+   "score": 37,
+   "reversal": false,
+   "sentAt": 1796198730252,
+   "chatId": "-1005683656719",
+   "messageId": 115,
+   "live": false,
+   "dot": false
   }
  ]
 }
