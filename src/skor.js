@@ -1,8 +1,9 @@
 // İşlem skoru özellikleri: her biri sinyal yönüne göre +1 lehte / 0 nötr / -1 aleyhte.
 // Aynı fonksiyon hem geçmiş testte (tools/skor-agirlik.mjs) hem canlı sinyalde (analyze.js tradeScore) kullanılır.
+// MA200 yok: EMA200 ile %90 aynı yönü gösteriyor; kullanıcı EMA200 kullanıyor (02.12)
 export const FEATURES = [
   'Üst trend 1', 'Üst trend 2', 'BTC yönü', 'Kendi trendi',
-  'RSI', 'StochRSI', 'MACD', 'EMA50', 'MA50', 'EMA200', 'MA200', 'Supertrend', 'OBV', 'CCI', 'CMF', 'EWO',
+  'RSI', 'StochRSI', 'MACD', 'EMA50', 'MA50', 'EMA200', 'Supertrend', 'OBV', 'CCI', 'CMF', 'EWO',
   'Momentum', 'VWAP', 'Hacim', 'Ichimoku', 'QQE MOD', 'DynaRange',
   'Çekirdek onay', 'WT açıklığı', 'Hacim gücü', 'Alıcı oranı',
 ];
