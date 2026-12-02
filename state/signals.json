@@ -47118,6 +47118,54 @@
    "live": true,
    "trigT": 1796202900000,
    "dot": true
+  },
+  {
+   "id": "YBUSDT|1h|1|1796203333813",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.06777,
+   "sl": 0.06530036797221672,
+   "tps": [
+    0.07023963202778327,
+    0.07270926405556655,
+    0.07517889608334982
+   ],
+   "stopPct": 3.6441375649745833,
+   "score": 70,
+   "reversal": false,
+   "sentAt": 1796203333813,
+   "chatId": "-1005642138940",
+   "messageId": 43,
+   "live": true,
+   "trigT": 1796202000000,
+   "dot": true
+  },
+  {
+   "id": "FARTCOINUSDT|15m|-1|1796203334316",
+   "symbol": "FARTCOINUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0845,
+   "sl": 0.08579358142322514,
+   "tps": [
+    0.08320641857677487,
+    0.08191283715354973,
+    0.0806192557303246
+   ],
+   "stopPct": 1.5308655896155476,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796203334316,
+   "chatId": "-1005683656719",
+   "messageId": 251,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
   }
  ]
 }
