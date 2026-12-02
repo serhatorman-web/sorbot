@@ -113,8 +113,8 @@ export async function main() {
   await B.pool(pre, 6, async (s) => {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
-    // Supertrend/SSL al-sat'ta işlem skoru barajı yok: skor mesajda gerçek değeriyle görünür (kullanıcı 02.12)
-    if (s.score >= minOf(s) && (s.stMain || scoreOk(s))) finals.push(s);
+    // Supertrend al-sat'ta işlem skoru barajı yok; SSL'de işlem skoru ≥50 (BTC/ETH hariç) (kullanıcı 02.12)
+    if (s.score >= minOf(s) && ((s.stMain && s.src !== 'ssl') || scoreOk(s))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
