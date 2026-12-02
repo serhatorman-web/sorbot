@@ -323,7 +323,7 @@ export function formatSignal(sig, meta) {
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
     lines.splice(1, 0, ...plan, '', '📊 <b>Skor detayı</b>',
       ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
-      '<i>Diğer göstergeler (MA50, MA200, StochRSI, QQE MOD, DynaRange, Ichimoku, OBV, CCI, EWO, VWAP…) da test edildi; yukarıdakilerle aynı bilgiyi taşıdıkları için ayrıca puan almıyor.</i>', '');
+      '');
   }
   short.push(lines[0]);
   if (ign) short.push(lines[1 + (ign.burst ? 1 : 0)]);
