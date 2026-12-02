@@ -185,8 +185,15 @@ async function trackSignals(track) {
       else if (ev.type === 'basabas') text = `⚖️ <b>Girişten kapandı</b> · ${head} · TP${st.hit} sonrası fiyat girişe döndü, kâr alınan kısım cepte`;
       else if (ev.type === 'sure') text = `⌛ <b>Takip süresi doldu</b> · ${head} · son fiyat ${sign(st.lastPct ?? 0)}`;
       if (text) {
+        // Seviyeler (kullanıcı 02.12): giriş, her TP fiyatı (✅ vuruldu / ⏳ bekleniyor) ve stop
+        const d = dec(s.entry);
+        const hitNow = ev.type.startsWith('tp') ? n : st.hit;
+        const stopNow = hitNow > 0 ? s.entry : s.sl;
+        const lv = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`,
+          ...s.tps.map((tp, j) => `${j < hitNow ? '✅' : '⏳'} TP${j + 1} <code>${tp.toFixed(d)}</code> (${sign(pctOf(s, tp))})`),
+          `🛑 Stop <code>${stopNow.toFixed(d)}</code>${hitNow > 0 ? ' (girişe çekildi)' : ` (${sign(-s.stopPct)})`}`];
         try {
-          await send(`🛡️ ${text}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
+          await send(`🛡️ ${text}\n${lv.join('\n')}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
           st.reported.push(key);
         } catch (e) { console.log(`cevap gönderilemedi: ${e.message}`); }
       }
