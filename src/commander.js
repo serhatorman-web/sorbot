@@ -121,18 +121,22 @@ async function healthCheck(track) {
 }
 
 // ---------- 2) SİNYAL TAKİBİ ----------
+const MAX_REPLIES = 40; // çalışma başına en fazla cevap (Telegram hız sınırı)
 // Her sinyal 3 parça: TP1/TP2/TP3'te 1/3 kapanır, TP1 sonrası stop girişe çekilir (rapordaki R hesabı buna göre)
 async function trackSignals(track) {
   const db = loadJson('signals.json', { signals: [] });
   track.signals ||= {};
   const open = db.signals.filter((s) => !(track.signals[s.id]?.closed));
+  // Aynı sembol + zaman dilimi için mumlar bir kez çekilir (sinyal sayısı binleri buldu, 03.12)
+  const needOf = (s) => Math.min(1000, Math.ceil((now - s.sentAt) / TF5[s.tf]) + 3);
+  const need = {}; for (const s of open) if (s.exit !== 'flip') { const k = `${s.symbol}|${s.tf}`; need[k] = Math.max(need[k] || 0, needOf(s)); }
+  const kc = {}; const kl = (sym, tf) => (kc[`${sym}|${tf}`] ||= B.klines(sym, tf, need[`${sym}|${tf}`]));
   await B.pool(open, 4, async (s) => {
     const st = (track.signals[s.id] ||= { hit: 0, closed: false, events: [] });
     try {
       const tfms = TF5[s.tf];
       if (s.exit === 'flip') { await trackFlip(s, st, tfms); return; }
-      const need = Math.min(1000, Math.ceil((now - s.sentAt) / tfms) + 3);
-      const k = await B.klines(s.symbol, s.tf, need);
+      const k = await kl(s.symbol, s.tf);
       // Sinyalden sonra kapanan ve daha önce işlenmemiş mumlar (+ şu anki fiyat, kaydedilmeden)
       const bars = [];
       for (let i = 0; i < k.t.length; i++) {
@@ -149,19 +153,19 @@ async function trackSignals(track) {
         if (s.dir === 1 ? lo <= stop : lo >= stop) {
           st.closed = true;
           st.result = st.hit === 0 ? 'stop' : 'basabas';
-          st.events.push({ type: st.result, t: b.t });
+          st.events.push({ type: st.result, t: b.t, at: now });
           break;
         }
         while (st.hit < s.tps.length && (s.dir === 1 ? hi >= s.tps[st.hit] : hi <= s.tps[st.hit])) {
           st.hit++;
-          st.events.push({ type: `tp${st.hit}`, t: b.t });
+          st.events.push({ type: `tp${st.hit}`, t: b.t, at: now });
           stop = s.entry;
           if (st.hit === s.tps.length) { st.closed = true; st.result = 'tp3'; }
         }
       }
       if (!st.closed && (now - s.sentAt) / tfms >= (MAX_BARS[s.tf] || 96)) {
         st.closed = true; st.result = 'sure'; st.lastPct = pctOf(s, k.livePrice);
-        st.events.push({ type: 'sure', t: now });
+        st.events.push({ type: 'sure', t: now, at: now });
       }
       st.lastPrice = k.livePrice;
     } catch (e) {
@@ -169,7 +173,11 @@ async function trackSignals(track) {
     }
   });
 
-  // Yeni olayları sinyalin altına cevap olarak yaz
+  // Takip sonucu hemen kaydedilir: cevaplar uzun sürüp iş zaman aşımına düşse de ilerleme kaybolmaz (03.12)
+  if (!config.dryRun) saveJson('tracking.json', track);
+  // Yeni olayları sinyalin altına cevap olarak yaz. 3 saatten eski olaylar cevapsız işaretlenir,
+  // çalışma başına en fazla MAX_REPLIES cevap (birikmiş yüzlerce cevap komutanı kilitliyordu, 02.12)
+  let sent = 0;
   for (const s of db.signals) {
     const st = track.signals[s.id];
     if (!st) continue;
@@ -179,6 +187,8 @@ async function trackSignals(track) {
     for (const ev of st.events) {
       const key = `${ev.type}`;
       if (st.reported.includes(key)) continue;
+      if (now - ev.t > 3 * 3600e3 + (TF5[s.tf] || 0)) { st.reported.push(key); continue; } // olay mumu 3 saatten eski
+      if (sent >= MAX_REPLIES) continue;
       let text = null;
       const n = Number(ev.type.slice(2));
       if (ev.type.startsWith('tp')) {
@@ -197,7 +207,8 @@ async function trackSignals(track) {
           const lvF = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`, `🚪 Çıkış <code>${(st.exitPrice ?? st.lastPrice ?? s.entry).toFixed(d)}</code> (${sign(st.pct ?? st.lastPct ?? 0)})`];
           try {
             await send(`🛡️ ${text}\n${lvF.join('\n')}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
-            st.reported.push(key);
+            st.reported.push(key); sent++;
+            if (sent % 10 === 0 && !config.dryRun) saveJson('tracking.json', track);
           } catch (e) { console.log(`cevap gönderilemedi: ${e.message}`); }
           continue;
         }
@@ -208,7 +219,8 @@ async function trackSignals(track) {
           `🛑 Stop <code>${stopNow.toFixed(d)}</code>${hitNow > 0 ? ' (girişe çekildi)' : ` (${sign(-s.stopPct)})`}`];
         try {
           await send(`🛡️ ${text}\n${lv.join('\n')}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
-          st.reported.push(key);
+          st.reported.push(key); sent++;
+          if (sent % 10 === 0 && !config.dryRun) saveJson('tracking.json', track);
         } catch (e) { console.log(`cevap gönderilemedi: ${e.message}`); }
       }
     }
@@ -234,13 +246,13 @@ async function trackFlip(s, st, tfms) {
     st.lastT = k.t[i];
     if (sd[i] === -s.dir) {
       st.closed = true; st.result = 'donus'; st.exitPrice = k.c[i]; st.pct = pctOf(s, k.c[i]);
-      st.events.push({ type: 'donus', t: k.t[i] + tfms });
+      st.events.push({ type: 'donus', t: k.t[i] + tfms, at: now });
       break;
     }
   }
   st.lastPrice = k.livePrice; st.lastPct = pctOf(s, k.livePrice);
   if (!st.closed && since >= (MAX_BARS_FLIP[s.tf] || 240)) {
-    st.closed = true; st.result = 'sure'; st.events.push({ type: 'sure', t: now });
+    st.closed = true; st.result = 'sure'; st.events.push({ type: 'sure', t: now, at: now });
   }
 }
 
@@ -248,14 +260,65 @@ async function trackFlip(s, st, tfms) {
 function resultR(s, st) {
   if (!st) return 0;
   if (s.exit === 'flip') return ((st.closed && st.result === 'donus' ? st.pct : st.lastPct) ?? 0) / s.stopPct;
-  const parts = [1, 2, 3].slice(0, st.hit).reduce((a, r) => a + r / 3, 0);
+  const risk = Math.abs(s.entry - s.sl) || 1;
+  const parts = s.tps.slice(0, st.hit).reduce((a, tp) => a + Math.abs(tp - s.entry) / risk / 3, 0);
   if (st.result === 'stop') return -1;
   if (st.result === 'sure') return parts + (((st.lastPct ?? 0) / s.stopPct) * (3 - st.hit)) / 3;
   if (!st.closed) return parts + (((pctOf(s, st.lastPrice ?? s.entry)) / s.stopPct) * (3 - st.hit)) / 3;
   return parts;
 }
 
-// ---------- 3) GÜNLÜK RAPOR ----------
+// ---------- 3) SAATLİK RAPOR (kullanıcı 03.12: "komutan saat başı sinyalleri kontrol etsin ve rapor versin") ----------
+async function hourlyReport(signals, track, health, force) {
+  const fmt = (o) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, ...o }).format(new Date(now));
+  const hourTR = Number(new Intl.DateTimeFormat('en-GB', { timeZone: config.timezone, hour: '2-digit', hour12: false }).format(new Date(now)));
+  const key = `${fmt({ dateStyle: 'short' })} ${hourTR}`;
+  if (!force && (track.lastHourly === key || hourTR === 0)) return; // 00:00'da günlük rapor gider
+  const H = 3600e3; const st = (s) => track.signals?.[s.id];
+  const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
+  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : 'Supertrend');
+  const fresh = signals.filter((s) => now - s.sentAt < H);
+  const bySys = {}; for (const s of fresh) { const k = sys(s); (bySys[k] ||= { L: 0, S: 0 })[s.dir === 1 ? 'L' : 'S']++; }
+  // Son 1 saatteki sonuçlar
+  const ev = { tp1: [], tp2: [], tp3: [], stop: [], basabas: [], sure: [], donus: [] };
+  // Olay hem bu saatte fark edilmiş hem de mumu son 1 saatte (+1 mum) olmalı: gecikmeli takip birikmesi rapora yığılmasın
+  for (const s of signals) for (const e of st(s)?.events || []) if (now - (e.at ?? e.t) < H && now - e.t < H + (TF5[s.tf] || 0) && ev[e.type]) ev[e.type].push(s);
+  const names = (a) => { const u = [...new Set(a.map((s) => `#${s.symbol.replace('USDT', '')} ${TFL[s.tf]}`))]; return u.length ? ' · ' + u.slice(0, 6).join(', ') + (u.length > 6 ? ` +${u.length - 6}` : '') : ''; };
+  // Açık sinyaller: şu an kârda / zararda
+  const open = signals.filter((s) => st(s) && !st(s).closed && st(s).lastPrice != null);
+  const pnl = open.map((s) => ({ s, r: resultR(s, st(s)) }));
+  const up = pnl.filter((x) => x.r > 0).length;
+  const openR = pnl.length ? pnl.reduce((a, x) => a + x.r, 0) / pnl.length : 0;
+  // Bugün (00:00'dan beri)
+  const midnight = now - ((hourTR * 60 + new Date(now).getUTCMinutes()) * 60e3);
+  const today = signals.filter((s) => s.sentAt >= midnight);
+  const settled = today.filter((s) => st(s)?.closed || st(s)?.hit >= 1);
+  const tRate = settled.length ? (100 * settled.filter((s) => st(s)?.hit >= 1).length) / settled.length : null;
+  const tR = today.length ? today.reduce((a, s) => a + resultR(s, st(s)), 0) / today.length : 0;
+  const sg = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(2)}R`;
+  const lines = [
+    `🛡️ <b>KOMUTAN SAATLİK RAPOR</b> · ${hh(now - H)}–${hh(now)}`,
+    '',
+    `📨 <b>Son 1 saat: ${fresh.length} yeni sinyal</b>`,
+    ...(Object.entries(bySys).map(([k, v]) => `${k}: 🟢 ${v.L} LONG · 🔴 ${v.S} SHORT`)),
+    '',
+    '📊 <b>Son 1 saatteki sonuçlar</b>',
+    `🏆 TP3: ${ev.tp3.length}${names(ev.tp3)}`,
+    `🎯 TP2: ${ev.tp2.length}${names(ev.tp2)}`,
+    `✅ TP1: ${ev.tp1.length}${names(ev.tp1)}`,
+    `🛑 Stop: ${ev.stop.length}${names(ev.stop)}`,
+    ...(ev.basabas.length ? [`⚖️ Girişten kapanan: ${ev.basabas.length}${names(ev.basabas)}`] : []),
+    ...(ev.sure.length ? [`⌛ Süresi dolan: ${ev.sure.length}`] : []),
+    '',
+    `⏳ <b>Açık sinyal: ${open.length}</b> · kârda ${up} · zararda ${open.length - up} · ort ${sg(openR)}`,
+    `📅 Bugün: ${today.length} sinyal · TP1'e ulaşma ${tRate == null ? '-' : '%' + tRate.toFixed(0)} · ort ${sg(tR)}`,
+    health.issues.length ? `⚠️ Sistem: ${health.issues.join(' · ')}` : '✅ Sistem sorunsuz',
+  ];
+  await send(lines.join('\n'));
+  track.lastHourly = key;
+}
+
+// ---------- 4) GÜNLÜK RAPOR ----------
 async function dailyReport(signals, track, health, force) {
   const today = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short' }).format(new Date(now));
   const hourTR = Number(new Intl.DateTimeFormat('en-GB', { timeZone: config.timezone, hour: '2-digit', hour12: false }).format(new Date(now)));
@@ -322,6 +385,7 @@ async function main() {
   const health = await healthCheck(track);
   const signals = await trackSignals(track);
   await dailyReport(signals, track, health, process.argv.includes('--rapor') || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
+  await hourlyReport(signals, track, health, process.argv.includes('--saatlik'));
   if (!config.dryRun) saveJson('tracking.json', track);
   console.log(`Komutan: ${health.issues.length} sorun · ${signals.length} kayıtlı sinyal takip edildi`);
   console.log(Object.values(health.info).join('\n'));
