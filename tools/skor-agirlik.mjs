@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import { featuresOf, FEATURES } from '../src/skor.js';
 
 const tfs = ['15m', '1h', '4h'];
-const data = Object.fromEntries(tfs.map((t) => [t, JSON.parse(fs.readFileSync(new URL(`./ind-veri-${t}.json`, import.meta.url)))]));
+// SKOR_VERI=st → Supertrend dönüş verisi (../veri/ind-veri-st-<tf>.json, tools/indikator-test.mjs <tf> 1500 st)
+const SRC = process.env.SKOR_VERI === 'st' ? '-st' : '';
+const data = Object.fromEntries(tfs.map((t) => [t, JSON.parse(fs.readFileSync(new URL(`../../veri/ind-veri${SRC}-${t}.json`, import.meta.url)))]));
 const split = (rows) => { const s = [...rows].sort((a, b) => a.t - b.t); const m = s.length >> 1; return [s.slice(0, m), s.slice(m)]; };
 
 function ridge(rows, lambda = 50) {
@@ -36,6 +38,12 @@ const table = (rows, sc, label) => {
   }
 };
 
+// 0) Karşılaştırma: önceki (WaveTrend verisiyle öğrenilmiş) skor bu veride
+const oldW = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../veri/skor-agirlik-wt-eski.json', import.meta.url))); } catch { return null; } })();
+if (oldW && SRC) {
+  const oldSc = (r) => { const f = featuresOf(r); f['Çekirdek onay'] = r.core === 4 ? 1 : r.core <= 2 ? -1 : 0; return Math.round(Object.entries(oldW).reduce((t, [k, m]) => t + (m * ((f[k] ?? 0) + 1)) / 2, 0)); };
+  for (const t of tfs) table(split(data[t])[1], oldSc, `${t} · YENİ dönem · ÖNCEKİ skor (WaveTrend verisiyle öğrenilmiş)`);
+}
 // 1) Doğrulama: eski yarıdan öğren, yeni yarıda test
 const train = tfs.flatMap((t) => split(data[t])[0]);
 const wTrain = ridge(train);

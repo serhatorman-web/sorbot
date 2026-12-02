@@ -9,6 +9,7 @@ import { compute, momentumStatus, wtDot, votes, trendOf } from '../src/analyze.j
 
 const tf = process.argv[2] || '15m';
 const bars = Number(process.argv[3] || 1500);
+const MODE = process.argv[4] || 'wt'; // wt: WaveTrend yuvarlakları · st: Supertrend dönüşleri (ana sinyal, 02.12)
 const HOLD = { '15m': 96, '1h': 72, '4h': 42 }[tf];
 const MS = { ...TF_MS, '1d': 86400e3 };
 const txt = fs.readFileSync(new URL('../symbols.txt', import.meta.url), 'utf8');
@@ -44,9 +45,10 @@ await B.pool(syms, 3, async (s) => {
     const last = { 1: -1e9, '-1': -1e9 };
     for (let i = 220; i < k.c.length - 2; i++) {
       const d = wtDot(ind, i);
-      if (!d.dir || d.barsAgo !== 0 || i - last[d.dir] < 4) continue;
-      last[d.dir] = i;
-      const dir = d.dir;
+      const sd = ind.st.dir;
+      const dir = MODE === 'st' ? (sd[i] && sd[i - 1] === -sd[i] ? sd[i] : 0) : d.barsAgo === 0 ? d.dir : 0;
+      if (!dir || i - last[dir] < 4) continue;
+      last[dir] = i;
       const closeT = k.t[i] + MS[tf];
       const bi = upperIdx(btc[tf], closeT, MS[tf]);
       const btcTrend = bi > 210 ? trendOf(btc[tf], bi) : 0;
@@ -62,11 +64,11 @@ await B.pool(syms, 3, async (s) => {
       rows.push({
         t: k.t[i], sym: s, f,
         core: ms?.core.length ?? 0, qqeC: ms?.late.qqe ? 1 : 0, dynaC: ms?.late.dyna ? 1 : 0,
-        gap: d.gap, lvl: d.level * dir, vol, takerD, rsiD,
+        gap: d.dir === dir ? d.gap : 0, lvl: d.level * dir, vol, takerD, rsiD,
         ...trade(k, ind, i, dir),
       });
     }
   } catch (e) { console.log(s, e.message); }
 });
-fs.writeFileSync(new URL(`./ind-veri-${tf}.json`, import.meta.url), JSON.stringify(rows));
+fs.writeFileSync(new URL(`../../veri/ind-veri${MODE === 'st' ? '-st' : ''}-${tf}.json`, import.meta.url), JSON.stringify(rows));
 console.log(`${tf}: ${rows.length} yuvarlak kaydedildi`);
