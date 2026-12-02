@@ -53798,6 +53798,81 @@
    "trigT": 1796222700000,
    "dot": true,
    "trade": 53
+  },
+  {
+   "id": "ETHFIUSDT|1h|1|1796223375438",
+   "symbol": "ETHFIUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.4727,
+   "sl": 0.4558190400327957,
+   "tps": [
+    0.4895809599672043,
+    0.5064619199344086,
+    0.5233428799016129
+   ],
+   "stopPct": 3.5711783302738076,
+   "score": 64,
+   "reversal": true,
+   "sentAt": 1796223375438,
+   "chatId": "-1005642138940",
+   "messageId": 131,
+   "live": true,
+   "trigT": 1796220000000,
+   "dot": true,
+   "trade": 62
+  },
+  {
+   "id": "XPLUSDT|1h|1|1796223378778",
+   "symbol": "XPLUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.04707,
+   "sl": 0.04612252464741504,
+   "tps": [
+    0.04801747535258496,
+    0.048964950705169916,
+    0.04991242605775487
+   ],
+   "stopPct": 2.0129070588165656,
+   "score": 49,
+   "reversal": true,
+   "sentAt": 1796223378778,
+   "chatId": "-1005642138940",
+   "messageId": 132,
+   "live": true,
+   "trigT": 1796220000000,
+   "dot": true,
+   "trade": 51
+  },
+  {
+   "id": "XRPUSDT|15m|1|1796223379210",
+   "symbol": "XRPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.9431,
+   "sl": 0.9341270419076028,
+   "tps": [
+    0.9520729580923973,
+    0.9610459161847945,
+    0.9700188742771918
+   ],
+   "stopPct": 0.9514323075386752,
+   "score": 31,
+   "reversal": false,
+   "sentAt": 1796223379210,
+   "chatId": "-1005683656719",
+   "messageId": 474,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 50
   }
  ]
 }
