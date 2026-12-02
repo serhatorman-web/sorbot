@@ -47453,6 +47453,54 @@
    "messageId": 262,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "ICPUSDT|1h|-1|1796204355726",
+   "symbol": "ICPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 1.944,
+   "sl": 1.9857920855285087,
+   "tps": [
+    1.9022079144714912,
+    1.8604158289429824,
+    1.8186237434144736
+   ],
+   "stopPct": 2.1497986382977765,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796204355726,
+   "chatId": "-1005642138940",
+   "messageId": 46,
+   "live": true,
+   "trigT": 1796202000000,
+   "dot": true
+  },
+  {
+   "id": "XRPUSDT|1h|-1|1796204358920",
+   "symbol": "XRPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.9411,
+   "sl": 0.9587410735034116,
+   "tps": [
+    0.9234589264965885,
+    0.9058178529931769,
+    0.8881767794897653
+   ],
+   "stopPct": 1.8745163641920728,
+   "score": 67,
+   "reversal": false,
+   "sentAt": 1796204358920,
+   "chatId": "-1005642138940",
+   "messageId": 47,
+   "live": true,
+   "trigT": 1796202000000,
+   "dot": true
   }
  ]
 }
