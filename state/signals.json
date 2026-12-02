@@ -49982,6 +49982,106 @@
    "trigT": 1796209200000,
    "dot": true,
    "trade": 51
+  },
+  {
+   "id": "SOLUSDT|15m|1|1796212275923",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 72.61,
+   "sl": 72.10635902207036,
+   "tps": [
+    73.11364097792963,
+    73.61728195585927,
+    74.1209229337889
+   ],
+   "stopPct": 0.6936248146668984,
+   "score": 44,
+   "reversal": false,
+   "sentAt": 1796212275923,
+   "chatId": "-1005683656719",
+   "messageId": 329,
+   "live": true,
+   "trigT": 1796211900000,
+   "dot": true,
+   "trade": 53
+  },
+  {
+   "id": "WIFUSDT|1h|1|1796212276352",
+   "symbol": "WIFUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.1381,
+   "sl": 0.1347800333132806,
+   "tps": [
+    0.1414199666867194,
+    0.14473993337343882,
+    0.14805990006015823
+   ],
+   "stopPct": 2.404030910006815,
+   "score": 38,
+   "reversal": true,
+   "sentAt": 1796212276352,
+   "chatId": "-1005642138940",
+   "messageId": 82,
+   "live": true,
+   "trigT": 1796209200000,
+   "dot": true,
+   "trade": 62
+  },
+  {
+   "id": "ONDOUSDT|15m|1|1796212279286",
+   "symbol": "ONDOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.281,
+   "sl": 0.27835321275554314,
+   "tps": [
+    0.2836467872444569,
+    0.2862935744889138,
+    0.2889403617333707
+   ],
+   "stopPct": 0.9419171688458657,
+   "score": 32,
+   "reversal": true,
+   "sentAt": 1796212279286,
+   "chatId": "-1005683656719",
+   "messageId": 330,
+   "live": true,
+   "trigT": 1796211900000,
+   "dot": true,
+   "trade": 55
+  },
+  {
+   "id": "1000SHIBUSDT|1h|1|1796212279563",
+   "symbol": "1000SHIBUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.003663,
+   "sl": 0.003587952707422207,
+   "tps": [
+    0.003738047292577793,
+    0.0038130945851555863,
+    0.0038881418777333794
+   ],
+   "stopPct": 2.0487931361668883,
+   "score": 31,
+   "reversal": true,
+   "sentAt": 1796212279563,
+   "chatId": "-1005642138940",
+   "messageId": 83,
+   "live": true,
+   "trigT": 1796209200000,
+   "dot": true,
+   "trade": 56
   }
  ]
 }
