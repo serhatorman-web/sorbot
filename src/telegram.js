@@ -218,7 +218,7 @@ function indicatorSection(sig) {
   const sum = net >= 0.6 ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
     : net >= 0.3 ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
       : net > 0 ? `↗️ İndikatörler ${side} yönüne hafif eğilimli`
-        : '⚠️ <b>İndikatörler bu yönü desteklemiyor</b>';
+        : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
   L.push('');
   L.push(`🧭 Özet: ${sum}`);
   return L;
