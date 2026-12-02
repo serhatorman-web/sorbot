@@ -41250,6 +41250,126 @@
    "live": true,
    "trigT": 1796195700000,
    "dot": true
+  },
+  {
+   "id": "TRXUSDT|15m|-1|1796196619491",
+   "symbol": "TRXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.29052,
+   "sl": 0.29103242969633597,
+   "tps": [
+    0.29000757030366403,
+    0.2894951406073281,
+    0.28898271091099215
+   ],
+   "stopPct": 0.1763836212088509,
+   "score": 49,
+   "reversal": false,
+   "sentAt": 1796196619491,
+   "chatId": "-1005683656719",
+   "messageId": 4,
+   "live": false,
+   "trigT": 1796195700000,
+   "dot": true
+  },
+  {
+   "id": "CRWVUSDT|15m|-1|1796196622694",
+   "symbol": "CRWVUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 48.72,
+   "sl": 49.22938101372635,
+   "tps": [
+    48.210618986273644,
+    47.70123797254729,
+    47.191856958820935
+   ],
+   "stopPct": 1.045527532279053,
+   "score": 49,
+   "reversal": true,
+   "sentAt": 1796196622694,
+   "chatId": "-1005683656719",
+   "messageId": 5,
+   "live": false,
+   "trigT": 1796195700000,
+   "dot": true
+  },
+  {
+   "id": "AAVEUSDT|15m|1|1796196625980",
+   "symbol": "AAVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 96.65,
+   "sl": 96.20733002488737,
+   "tps": [
+    97.09266997511264,
+    97.53533995022528,
+    97.97800992533791
+   ],
+   "stopPct": 0.45801342484494195,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796196625980,
+   "chatId": "-1005683656719",
+   "messageId": 6,
+   "live": false,
+   "trigT": 1796195700000,
+   "dot": true
+  },
+  {
+   "id": "BABAUSDT|15m|-1|1796196629262",
+   "symbol": "BABAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 88.66,
+   "sl": 89.10967147423882,
+   "tps": [
+    88.21032852576117,
+    87.76065705152234,
+    87.31098557728352
+   ],
+   "stopPct": 0.5071864135335286,
+   "score": 34,
+   "reversal": false,
+   "sentAt": 1796196629262,
+   "chatId": "-1005683656719",
+   "messageId": 7,
+   "live": false,
+   "trigT": 1796195700000,
+   "dot": true
+  },
+  {
+   "id": "NBISUSDT|15m|1|1796196632501",
+   "symbol": "NBISUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 98.37,
+   "sl": 97.64387867753443,
+   "tps": [
+    99.09612132246558,
+    99.82224264493115,
+    100.54836396739672
+   ],
+   "stopPct": 0.7381532199507714,
+   "score": 26,
+   "reversal": false,
+   "sentAt": 1796196632501,
+   "chatId": "-1005683656719",
+   "messageId": 8,
+   "live": false,
+   "trigT": 1796195700000,
+   "dot": true
   }
  ]
 }
