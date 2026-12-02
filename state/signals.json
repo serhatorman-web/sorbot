@@ -46926,6 +46926,54 @@
    "live": true,
    "trigT": 1796202900000,
    "dot": true
+  },
+  {
+   "id": "NVDAUSDT|15m|1|1796203034624",
+   "symbol": "NVDAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 154.04,
+   "sl": 152.39329084972636,
+   "tps": [
+    155.68670915027363,
+    157.33341830054727,
+    158.9801274508209
+   ],
+   "stopPct": 1.0690139900504003,
+   "score": 26,
+   "reversal": false,
+   "sentAt": 1796203034624,
+   "chatId": "-1005683656719",
+   "messageId": 245,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
+  },
+  {
+   "id": "QCOMUSDT|15m|1|1796203037864",
+   "symbol": "QCOMUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 168.55,
+   "sl": 167.72833132501265,
+   "tps": [
+    169.37166867498738,
+    170.19333734997474,
+    171.0150060249621
+   ],
+   "stopPct": 0.48749253929834735,
+   "score": 17,
+   "reversal": true,
+   "sentAt": 1796203037864,
+   "chatId": "-1005683656719",
+   "messageId": 246,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
   }
  ]
 }
