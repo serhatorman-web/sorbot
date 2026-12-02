@@ -51726,6 +51726,56 @@
    "trigT": 1796216400000,
    "dot": true,
    "trade": 54
+  },
+  {
+   "id": "DOGEUSDT|1h|1|1796219654381",
+   "symbol": "DOGEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.05949,
+   "sl": 0.058656577244669696,
+   "tps": [
+    0.06032342275533031,
+    0.06115684551066061,
+    0.06199026826599092
+   ],
+   "stopPct": 1.4009459662637511,
+   "score": 61,
+   "reversal": true,
+   "sentAt": 1796219654381,
+   "chatId": "-1005642138940",
+   "messageId": 123,
+   "live": true,
+   "trigT": 1796216400000,
+   "dot": true,
+   "trade": 60
+  },
+  {
+   "id": "SOLUSDT|15m|1|1796219654774",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 72.5,
+   "sl": 71.99965642975741,
+   "tps": [
+    73.00034357024259,
+    73.50068714048518,
+    74.00103071072778
+   ],
+   "stopPct": 0.690129062403575,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796219654774,
+   "chatId": "-1005683656719",
+   "messageId": 400,
+   "live": true,
+   "trigT": 1796219100000,
+   "dot": true,
+   "trade": 53
   }
  ]
 }
