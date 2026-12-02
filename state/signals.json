@@ -46543,6 +46543,53 @@
    "live": true,
    "trigT": 1796202000000,
    "dot": true
+  },
+  {
+   "id": "XLMUSDT|15m|-1|1796202257809",
+   "symbol": "XLMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.12305,
+   "sl": 0.12416867538765684,
+   "tps": [
+    0.12193132461234317,
+    0.12081264922468633,
+    0.1196939738370295
+   ],
+   "stopPct": 0.9091226230449702,
+   "score": 84,
+   "reversal": false,
+   "sentAt": 1796202257809,
+   "chatId": "-1005683656719",
+   "messageId": 231,
+   "live": true,
+   "trigT": 1796202000000,
+   "dot": true
+  },
+  {
+   "id": "WLFIUSDT|5m|-1|1796202265380",
+   "symbol": "WLFIUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.01384,
+   "sl": 0.014061010165490764,
+   "tps": [
+    0.013618989834509236,
+    0.013397979669018472,
+    0.013176969503527708
+   ],
+   "stopPct": 1.5968942593263302,
+   "score": 66,
+   "reversal": false,
+   "sentAt": 1796202265381,
+   "chatId": "-1005683656719",
+   "messageId": 232,
+   "live": false,
+   "dot": false
   }
  ]
 }
