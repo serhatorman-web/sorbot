@@ -53298,6 +53298,106 @@
    "trigT": 1796221800000,
    "dot": true,
    "trade": 52
+  },
+  {
+   "id": "SPCXUSDT|15m|1|1796222775483",
+   "symbol": "SPCXUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 137.91,
+   "sl": 136.50224759539688,
+   "tps": [
+    139.3177524046031,
+    140.72550480920623,
+    142.13325721380932
+   ],
+   "stopPct": 1.0207761617019135,
+   "score": 78,
+   "reversal": false,
+   "sentAt": 1796222775483,
+   "chatId": "-1005683656719",
+   "messageId": 454,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 83
+  },
+  {
+   "id": "MSTRUSDT|15m|1|1796222778760",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 84.5,
+   "sl": 83.01428991847077,
+   "tps": [
+    85.98571008152923,
+    87.47142016305845,
+    88.95713024458769
+   ],
+   "stopPct": 1.7582367828748287,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796222778760,
+   "chatId": "-1005683656719",
+   "messageId": 455,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 73
+  },
+  {
+   "id": "INJUSDT|15m|1|1796222782039",
+   "symbol": "INJUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 6.107,
+   "sl": 6.01266849476316,
+   "tps": [
+    6.2013315052368405,
+    6.295663010473681,
+    6.389994515710521
+   ],
+   "stopPct": 1.5446455745348011,
+   "score": 51,
+   "reversal": true,
+   "sentAt": 1796222782039,
+   "chatId": "-1005683656719",
+   "messageId": 456,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 54
+  },
+  {
+   "id": "ETHFIUSDT|15m|1|1796222785379",
+   "symbol": "ETHFIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.4652,
+   "sl": 0.45971461106245814,
+   "tps": [
+    0.47068538893754186,
+    0.4761707778750837,
+    0.4816561668126256
+   ],
+   "stopPct": 1.179146375223959,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796222785379,
+   "chatId": "-1005683656719",
+   "messageId": 457,
+   "live": true,
+   "trigT": 1796222700000,
+   "dot": true,
+   "trade": 57
   }
  ]
 }
