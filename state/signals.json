@@ -41370,6 +41370,78 @@
    "live": false,
    "trigT": 1796195700000,
    "dot": true
+  },
+  {
+   "id": "FETUSDT|15m|-1|1796196678072",
+   "symbol": "FETUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1194,
+   "sl": 0.1205210018297635,
+   "tps": [
+    0.11827899817023652,
+    0.11715799634047303,
+    0.11603699451070953
+   ],
+   "stopPct": 0.9388625039895231,
+   "score": 70,
+   "reversal": false,
+   "sentAt": 1796196678072,
+   "chatId": "-1005683656719",
+   "messageId": 9,
+   "live": true,
+   "trigT": 1796196600000,
+   "dot": true
+  },
+  {
+   "id": "VVVUSDT|15m|1|1796196681279",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 24.83,
+   "sl": 24.441961400765074,
+   "tps": [
+    25.218038599234923,
+    25.606077198469848,
+    25.994115797704772
+   ],
+   "stopPct": 1.5627813098466563,
+   "score": 43,
+   "reversal": false,
+   "sentAt": 1796196681279,
+   "chatId": "-1005683656719",
+   "messageId": 10,
+   "live": true,
+   "trigT": 1796196600000,
+   "dot": true
+  },
+  {
+   "id": "ASTERUSDT|15m|-1|1796196684497",
+   "symbol": "ASTERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.4813,
+   "sl": 0.4849864576783608,
+   "tps": [
+    0.4776135423216392,
+    0.47392708464327843,
+    0.47024062696491764
+   ],
+   "stopPct": 0.7659376019864509,
+   "score": 37,
+   "reversal": false,
+   "sentAt": 1796196684497,
+   "chatId": "-1005683656719",
+   "messageId": 11,
+   "live": true,
+   "trigT": 1796196600000,
+   "dot": true
   }
  ]
 }
