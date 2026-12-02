@@ -1,6 +1,7 @@
 // İşlem skoru özellikleri: her biri sinyal yönüne göre +1 lehte / 0 nötr / -1 aleyhte.
 // Aynı fonksiyon hem geçmiş testte (tools/skor-agirlik.mjs) hem canlı sinyalde (analyze.js tradeScore) kullanılır.
 // 02.12: 'Çekirdek onay' (WaveTrend+RSI+StochRSI+MACD sayısı) kullanıcı isteğiyle kaldırıldı; kalan ağırlıklar 100'e ölçeklendi.
+// 02.12: kullanıcı isteğiyle WaveTrend, StochRSI, DynaRange, QQE MOD skora 3er puanla eklendi (testte etkileri ~0, eşik ≥50 biraz gevşedi); önceki: ../veri/skor-agirlik-0212-oncesi.json
 // Supertrend dönüşlerinde test (../veri/ind-veri-st-*.json, görülmemiş yarı): skor≥50 1sa +0.157R (çekirdekli +0.168R), fark önemsiz.
 // StochRSI ve WaveTrend tek başına aday yapıldığında da ağırlık almadı (Supertrend verisinde etkisiz).
 // MA50 ve MA200 yok: EMA50/EMA200 ile %87-90 aynı yönü gösteriyor, sonuç aynı; kullanıcı EMA50/EMA200 kullanıyor (02.12)

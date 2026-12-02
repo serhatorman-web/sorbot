@@ -323,8 +323,6 @@ export function formatSignal(sig, meta) {
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
     lines.splice(1, 0, ...plan, '', '📊 <b>Skor detayı</b>',
       ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
-      // Kullanıcı (02.12): StochRSI ve WaveTrend de listede görünsün. Testte skora etkileri çıkmadığı için puan almazlar.
-      ...['StochRSI', 'WaveTrend'].map((nm) => { const v = (sig.votes || []).find((x) => x.name === nm)?.vote * sig.dir || 0; return `${v > 0 ? '✅' : v < 0 ? '❌' : '➖'} ${nm}: bilgi (puan yok)`; }),
       '');
   }
   short.push(lines[0]);

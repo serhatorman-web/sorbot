@@ -332,6 +332,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
     // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü (WaveTrend filtreleri uygulanmaz)
+    // Supertrend/SSL al-sat sadece yeni kapanan mumda gönderilir: mum 5 dk'dan önce kapandıysa bayat sayılır (kullanıcı 02.12: zamanında gelsin)
+    if (stMain && ind.k.t[i] + TF_MS[tf] < now - 5 * 60e3) break;
     if (stMain && src === 'ssl') {
       const sg = ind.ssl.signal[i];
       if (sg) { trig = { i, dir: sg, names: [`SSL Hybrid ${sg === 1 ? 'AL' : 'SAT'}`], stMain: true, ssl: true }; break; }
