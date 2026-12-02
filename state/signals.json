@@ -48633,6 +48633,81 @@
    "trigT": 1796205600000,
    "dot": true,
    "trade": 55
+  },
+  {
+   "id": "TRXUSDT|15m|-1|1796207414449",
+   "symbol": "TRXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.29337,
+   "sl": 0.2938922811230467,
+   "tps": [
+    0.2928477188769533,
+    0.29232543775390657,
+    0.2918031566308599
+   ],
+   "stopPct": 0.1780281293406693,
+   "score": 36,
+   "reversal": false,
+   "sentAt": 1796207414449,
+   "chatId": "-1005683656719",
+   "messageId": 292,
+   "live": false,
+   "trigT": 1796206500000,
+   "dot": true,
+   "trade": 39
+  },
+  {
+   "id": "SPCXUSDT|15m|1|1796207417668",
+   "symbol": "SPCXUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 135.42,
+   "sl": 134.86994958053484,
+   "tps": [
+    135.97005041946514,
+    136.5201008389303,
+    137.07015125839544
+   ],
+   "stopPct": 0.4061810806861256,
+   "score": 21,
+   "reversal": false,
+   "sentAt": 1796207417668,
+   "chatId": "-1005683656719",
+   "messageId": 293,
+   "live": false,
+   "trigT": 1796206500000,
+   "dot": true,
+   "trade": 42
+  },
+  {
+   "id": "XMRUSDT|15m|1|1796207420910",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 384.18,
+   "sl": 378.9744476089813,
+   "tps": [
+    389.38555239101873,
+    394.59110478203746,
+    399.7966571730562
+   ],
+   "stopPct": 1.3549774561452255,
+   "score": 5,
+   "reversal": true,
+   "sentAt": 1796207420910,
+   "chatId": "-1005683656719",
+   "messageId": 294,
+   "live": false,
+   "trigT": 1796205600000,
+   "dot": true,
+   "trade": 12
   }
  ]
 }
