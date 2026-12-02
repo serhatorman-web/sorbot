@@ -481,3 +481,8 @@ export function finalize(sig, ex) {
   sig.score = Math.round(Math.max(0, Math.min(100, sum)));
   return sig;
 }
+
+// İşlem skoru sınırı (MIN_TRADE_SCORE). BTC/ETH kanalına sınır uygulanmaz (kullanıcı 02.12): düşük skorlu
+// BTC/ETH sinyalleri de gider, mesajda ⚠️ ZAYIF / ⛔ ÇOK ZAYIF etiketiyle.
+export const SCORE_FREE = new Set(['BTCUSDT', 'ETHUSDT']);
+export const scoreOk = (s) => SCORE_FREE.has(s.symbol) || (s.trade?.total ?? 100) >= config.minTradeScore;

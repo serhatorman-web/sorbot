@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal } from './symbols.js';
@@ -120,7 +120,7 @@ async function main() {
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
         leverage: Math.max(1, Math.min(config.maxLeverage, Math.floor(config.maxMarginLossPct / g.stopPct))) });
       finalize(s, await B.futuresExtras(h.sym, '5m'));
-      if ((s.trade?.total ?? 100) < config.minTradeScore) continue; // düşük işlem skoru
+      if (!scoreOk(s)) continue; // düşük işlem skoru (BTC/ETH hariç)
       const ch = channelFor(s);
       if (config.maxSignalsPerRun && (used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
       tick ||= await B.tickers24h().catch(() => new Map());
@@ -149,7 +149,7 @@ async function main() {
       const key = `${f.sym}|5m|${s.dir}`;
       if (state.sent[key] && s.triggerBarTime - state.sent[key] < config.cooldownBars * 5 * 60e3) continue;
       finalize(s, await B.futuresExtras(f.sym, '5m'));
-      if ((s.trade?.total ?? 100) < config.minTradeScore) continue; // düşük işlem skoru
+      if (!scoreOk(s)) continue; // düşük işlem skoru (BTC/ETH hariç)
       const ch = channelFor(s);
       tick ||= await B.tickers24h().catch(() => new Map());
       const t = tick.get(f.sym);

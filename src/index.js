@@ -1,6 +1,6 @@
 import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize } from './analyze.js';
+import { compute, evaluate, finalize, scoreOk } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 import { closeCheck } from './closecheck.js';
@@ -107,7 +107,7 @@ export async function main() {
   await B.pool(pre, 6, async (s) => {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
-    if (s.score >= minOf(s) && (s.trade?.total ?? 100) >= config.minTradeScore) finals.push(s);
+    if (s.score >= minOf(s) && scoreOk(s)) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
