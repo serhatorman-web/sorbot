@@ -40050,6 +40050,54 @@
    "live": true,
    "trigT": 1796194800000,
    "dot": true
+  },
+  {
+   "id": "1000LUNCUSDT|15m|1|1796195235691",
+   "symbol": "1000LUNCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.04586,
+   "sl": 0.04544163072837685,
+   "tps": [
+    0.04627836927162315,
+    0.0466967385432463,
+    0.047115107814869446
+   ],
+   "stopPct": 0.9122749054146302,
+   "score": 32,
+   "reversal": false,
+   "sentAt": 1796195235691,
+   "chatId": "-1005602567721",
+   "messageId": 2244,
+   "live": true,
+   "trigT": 1796194800000,
+   "dot": true
+  },
+  {
+   "id": "XPDUSDT|15m|-1|1796195236328",
+   "symbol": "XPDUSDT",
+   "group": "EMTIA",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 902.21,
+   "sl": 912.1854645811505,
+   "tps": [
+    892.2345354188495,
+    882.2590708376989,
+    872.2836062565484
+   ],
+   "stopPct": 1.1056699195476158,
+   "score": 23,
+   "reversal": false,
+   "sentAt": 1796195236328,
+   "chatId": "-1005977705189",
+   "messageId": 210,
+   "live": true,
+   "trigT": 1796194800000,
+   "dot": true
   }
  ]
 }
