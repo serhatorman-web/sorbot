@@ -55222,6 +55222,56 @@
    "trigT": 1796223600000,
    "dot": true,
    "trade": 73
+  },
+  {
+   "id": "ONEUSDT|15m|-1|1796226315845",
+   "symbol": "ONEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0008825,
+   "sl": 0.0008938531803246281,
+   "tps": [
+    0.000871146819675372,
+    0.000859793639350744,
+    0.000848440459026116
+   ],
+   "stopPct": 1.2864793568983603,
+   "score": 68,
+   "reversal": false,
+   "sentAt": 1796226315845,
+   "chatId": "-1005683656719",
+   "messageId": 514,
+   "live": false,
+   "trigT": 1796225400000,
+   "dot": true,
+   "trade": 71
+  },
+  {
+   "id": "ETHFIUSDT|15m|-1|1796226319070",
+   "symbol": "ETHFIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.4629,
+   "sl": 0.47347650879220615,
+   "tps": [
+    0.4523234912077938,
+    0.4417469824155877,
+    0.43117047362338157
+   ],
+   "stopPct": 2.284836636899146,
+   "score": 29,
+   "reversal": true,
+   "sentAt": 1796226319070,
+   "chatId": "-1005683656719",
+   "messageId": 515,
+   "live": false,
+   "trigT": 1796225400000,
+   "dot": true,
+   "trade": 54
   }
  ]
 }
