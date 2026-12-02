@@ -46590,6 +46590,30 @@
    "messageId": 232,
    "live": false,
    "dot": false
+  },
+  {
+   "id": "SKYUSDT|15m|-1|1796202375387",
+   "symbol": "SKYUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.05151,
+   "sl": 0.05191262502252301,
+   "tps": [
+    0.05110737497747699,
+    0.050704749954953984,
+    0.050302124932430976
+   ],
+   "stopPct": 0.7816443846301844,
+   "score": 46,
+   "reversal": false,
+   "sentAt": 1796202375387,
+   "chatId": "-1005683656719",
+   "messageId": 233,
+   "live": true,
+   "trigT": 1796202000000,
+   "dot": true
   }
  ]
 }
