@@ -42594,6 +42594,54 @@
    "live": true,
    "trigT": 1796197500000,
    "dot": true
+  },
+  {
+   "id": "RENDERUSDT|15m|1|1796198297454",
+   "symbol": "RENDERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.286,
+   "sl": 1.2749896090932573,
+   "tps": [
+    1.2970103909067427,
+    1.3080207818134855,
+    1.3190311727202282
+   ],
+   "stopPct": 0.8561734764185628,
+   "score": 22,
+   "reversal": true,
+   "sentAt": 1796198297454,
+   "chatId": "-1005683656719",
+   "messageId": 59,
+   "live": true,
+   "trigT": 1796197500000,
+   "dot": true
+  },
+  {
+   "id": "HBARUSDT|15m|1|1796198300665",
+   "symbol": "HBARUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.05087,
+   "sl": 0.05049436672421748,
+   "tps": [
+    0.051245633275782514,
+    0.05162126655156503,
+    0.051996899827347544
+   ],
+   "stopPct": 0.7384180770247988,
+   "score": 14,
+   "reversal": true,
+   "sentAt": 1796198300665,
+   "chatId": "-1005683656719",
+   "messageId": 60,
+   "live": true,
+   "trigT": 1796197500000,
+   "dot": true
   }
  ]
 }
