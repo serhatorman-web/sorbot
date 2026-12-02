@@ -46854,6 +46854,78 @@
    "live": false,
    "trigT": 1796201100000,
    "dot": true
+  },
+  {
+   "id": "SOXSUSDT|15m|-1|1796202976144",
+   "symbol": "SOXSUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 45.18,
+   "sl": 45.82674057882893,
+   "tps": [
+    44.53325942117107,
+    43.886518842342134,
+    43.2397782635132
+   ],
+   "stopPct": 1.4314753847475268,
+   "score": 49,
+   "reversal": false,
+   "sentAt": 1796202976144,
+   "chatId": "-1005683656719",
+   "messageId": 242,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
+  },
+  {
+   "id": "VELVETUSDT|15m|1|1796202979385",
+   "symbol": "VELVETUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.09881,
+   "sl": 0.0970767409258384,
+   "tps": [
+    0.10054325907416159,
+    0.10227651814832318,
+    0.10400977722248478
+   ],
+   "stopPct": 1.7541332599550596,
+   "score": 37,
+   "reversal": false,
+   "sentAt": 1796202979385,
+   "chatId": "-1005683656719",
+   "messageId": 243,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
+  },
+  {
+   "id": "INTCUSDT|15m|1|1796202982623",
+   "symbol": "INTCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 60.5,
+   "sl": 60.045259246320924,
+   "tps": [
+    60.954740753679076,
+    61.40948150735815,
+    61.86422226103723
+   ],
+   "stopPct": 0.751637609386902,
+   "score": 28,
+   "reversal": false,
+   "sentAt": 1796202982623,
+   "chatId": "-1005683656719",
+   "messageId": 244,
+   "live": true,
+   "trigT": 1796202900000,
+   "dot": true
   }
  ]
 }
