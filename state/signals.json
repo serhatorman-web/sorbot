@@ -53023,6 +53023,81 @@
    "live": false,
    "dot": false,
    "trade": 84
+  },
+  {
+   "id": "BCHUSDT|15m|1|1796221874653",
+   "symbol": "BCHUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 214.12,
+   "sl": 212.34005961475913,
+   "tps": [
+    215.89994038524088,
+    217.67988077048176,
+    219.45982115572264
+   ],
+   "stopPct": 0.8312817042970658,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796221874653,
+   "chatId": "-1005683656719",
+   "messageId": 445,
+   "live": true,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 62
+  },
+  {
+   "id": "MRVLUSDT|15m|1|1796221877969",
+   "symbol": "MRVLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 147.06,
+   "sl": 143.45605782400983,
+   "tps": [
+    150.66394217599017,
+    154.26788435198034,
+    157.87182652797048
+   ],
+   "stopPct": 2.4506610743847164,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796221877969,
+   "chatId": "-1005683656719",
+   "messageId": 446,
+   "live": true,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 83
+  },
+  {
+   "id": "APTUSDT|15m|1|1796221881281",
+   "symbol": "APTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.3836,
+   "sl": 0.379928905437425,
+   "tps": [
+    0.38727109456257497,
+    0.39094218912514994,
+    0.3946132836877249
+   ],
+   "stopPct": 0.957011095561776,
+   "score": 57,
+   "reversal": false,
+   "sentAt": 1796221881281,
+   "chatId": "-1005683656719",
+   "messageId": 447,
+   "live": true,
+   "trigT": 1796221800000,
+   "dot": true,
+   "trade": 52
   }
  ]
 }
