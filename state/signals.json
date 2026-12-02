@@ -54048,6 +54048,55 @@
    "trigT": 1796223600000,
    "dot": true,
    "trade": 70
+  },
+  {
+   "id": "GOOGLUSDT|1h|-1|1796223735851",
+   "symbol": "GOOGLUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 294.13,
+   "sl": 299.1982904415724,
+   "tps": [
+    289.0617095584276,
+    283.9934191168552,
+    278.9251286752828
+   ],
+   "stopPct": 1.7231463779867413,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796223735851,
+   "chatId": "-1005642138940",
+   "messageId": 137,
+   "live": true,
+   "trigT": 1796223600000,
+   "dot": true,
+   "trade": 53
+  },
+  {
+   "id": "KITEUSDT|5m|-1|1796223742276",
+   "symbol": "KITEUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.11099,
+   "sl": 0.11143396,
+   "tps": [
+    0.11054604000000001,
+    0.11010208,
+    0.10965812000000001
+   ],
+   "stopPct": 0.4,
+   "score": 56,
+   "reversal": false,
+   "sentAt": 1796223742276,
+   "chatId": "-1005683656719",
+   "messageId": 477,
+   "live": false,
+   "dot": false,
+   "trade": 72
   }
  ]
 }
