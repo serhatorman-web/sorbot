@@ -104022,6 +104022,58 @@
    "trigT": 1796315400000,
    "dot": false,
    "trade": 57
+  },
+  {
+   "id": "HUSDT|1h|-1|tf|1796317220720",
+   "src": "tf",
+   "symbol": "HUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0062,
+   "sl": 0.006493617567568674,
+   "tps": [
+    0.005906382432431326,
+    0.005612764864862652,
+    0.005319147297293978
+   ],
+   "stopPct": 4.7357672188495785,
+   "score": 93,
+   "reversal": false,
+   "sentAt": 1796317220720,
+   "chatId": "-1005642138940",
+   "messageId": 588,
+   "live": false,
+   "trigT": 1796313600000,
+   "dot": false,
+   "trade": 93
+  },
+  {
+   "id": "SOLUSDT|1h|1|tf|1796317223966",
+   "src": "tf",
+   "symbol": "SOLUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 68.48,
+   "sl": 67.01719198314682,
+   "tps": [
+    70.94687679325872,
+    72.44687679325872,
+    73.86687679325873
+   ],
+   "stopPct": 2.136109837694492,
+   "score": 21,
+   "reversal": true,
+   "sentAt": 1796317223966,
+   "chatId": "-1005642138940",
+   "messageId": 589,
+   "live": false,
+   "trigT": 1796313600000,
+   "dot": false,
+   "trade": 47
   }
  ]
 }
