@@ -100724,6 +100724,84 @@
    "trigT": 1796304600000,
    "dot": false,
    "trade": 54
+  },
+  {
+   "id": "SPACEUSDT|1h|-1|tf|1796306420400",
+   "src": "tf",
+   "symbol": "SPACEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.005843,
+   "sl": 0.006096031025081407,
+   "tps": [
+    0.005346012410032562,
+    0.004990012410032563,
+    0.004793012410032563
+   ],
+   "stopPct": 4.330498461088593,
+   "score": 62,
+   "reversal": true,
+   "sentAt": 1796306420400,
+   "chatId": "-1005642138940",
+   "messageId": 573,
+   "live": false,
+   "trigT": 1796302800000,
+   "dot": false,
+   "trade": 73
+  },
+  {
+   "id": "RIVERUSDT|1h|-1|tf|1796306423620",
+   "src": "tf",
+   "symbol": "RIVERUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.8471,
+   "sl": 1.023968449935202,
+   "tps": [
+    0.6465873799740808,
+    0.49336310012959594,
+    0.31649465019439393
+   ],
+   "stopPct": 20.87928815195396,
+   "score": 51,
+   "reversal": false,
+   "sentAt": 1796306423620,
+   "chatId": "-1005642138940",
+   "messageId": 574,
+   "live": false,
+   "trigT": 1796302800000,
+   "dot": false,
+   "trade": 68
+  },
+  {
+   "id": "KITEUSDT|1h|1|tf|1796306426880",
+   "src": "tf",
+   "symbol": "KITEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.11109,
+   "sl": 0.10817876002289689,
+   "tps": [
+    0.11481750400915876,
+    0.11799750400915876,
+    0.12017750400915876
+   ],
+   "stopPct": 2.620613896033039,
+   "score": 27,
+   "reversal": true,
+   "sentAt": 1796306426880,
+   "chatId": "-1005642138940",
+   "messageId": 575,
+   "live": false,
+   "trigT": 1796302800000,
+   "dot": false,
+   "trade": 37
   }
  ]
 }
