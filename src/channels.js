@@ -6,7 +6,9 @@ import { config } from './config.js';
 import { statePath } from './symbols.js';
 
 // H1H4 = "SORBOT 1sa Sinyal" (eski adı 1sa-4sa) · H4: adında "4sa" geçen ama "1sa" geçmeyen kanal (kullanıcı 03.12 açtı)
-const PATTERNS = { H1H4: /1\s*sa/i, M15: /15\s*dk/i, H4: /^(?!.*1\s*sa).*\b4\s*sa/i };
+// BE1/BE4: "SORBOT BTC-ETH 1sa" / "SORBOT BTC-ETH 4sa" (03.12). Diğerleri adında BTC geçen kanalı almaz.
+const PATTERNS = { H1H4: /^(?!.*btc).*1\s*sa/i, M15: /^(?!.*btc).*15\s*dk/i, H4: /^(?!.*btc)(?!.*1\s*sa).*\b4\s*sa/i,
+  BE1: /btc.*1\s*sa/i, BE4: /^(?!.*1\s*sa).*btc.*\b4\s*sa/i };
 
 function readState() { try { return JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { return { sent: {}, alerts: {} }; } }
 
