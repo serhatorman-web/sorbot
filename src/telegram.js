@@ -222,12 +222,12 @@ export function indicatorSection(sig) {
   const d = sig.wtDot;
   const dotAgainst = d && d.dir === -sig.dir && d.barsAgo <= 20;
   // Özet, üstteki işlem skoruyla aynı ölçekte (kullanıcı 03.12: ETH 1sa 12 lehte/5 aleyhte, skor 68 SAT iken "hafif eğilimli" yazıyordu)
-  // puan = (lehte + nötr/2) / toplam: 85+ güçlü şekilde destekliyor · 55+ destekliyor · 45–54 kararsız · altı desteklemiyor
+  // puan = (lehte + nötr/2) / toplam: 85+ güçlü şekilde destekliyor · 55+ destekliyor · 50–54 kararsız · altı desteklemiyor
   const pts = Math.round((100 * (sig.agree + neutral / 2)) / total);
   void share;
   let sum = pts >= 85 ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
     : pts >= 55 ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
-      : pts >= 45 ? `⚖️ İndikatörler kararsız, ${side} yönüne net destek yok`
+      : pts >= 50 ? `⚖️ İndikatörler kararsız, ${side} yönüne net destek yok`
         : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
   const warns = [];
   if (momWeak) warns.push(`⚠️ momentum henüz teyit etmiyor (${momOk}/${momVs.length})`);
@@ -329,12 +329,12 @@ export function formatSignal(sig, meta) {
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
-    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · 55+ AL · 45–54 NÖTR · 45 altı ZAYIF AL (SHORT'ta SAT; kullanıcı 03.12, hepsi gönderilir)
+    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · 55+ AL · 50–54 NÖTR · 50 altı ZAYIF AL (SHORT'ta SAT; kullanıcı 03.12, hepsi gönderilir)
     const side = long ? 'AL' : 'SAT';
     // İkon ve çubuk yönle: AL yeşil, SAT kırmızı (kullanıcı 03.12)
     const dot = long ? '🟢' : '🔴', bar = long ? '🟩' : '🟥';
     const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar]
-      : t >= 45 ? ['⚪', 'NÖTR', '⬛'] : [`${dot}⚠️`, `ZAYIF ${side}`, bar];
+      : t >= 50 ? ['⚪', 'NÖTR', '⬛'] : [`${dot}⚠️`, `ZAYIF ${side}`, bar];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
