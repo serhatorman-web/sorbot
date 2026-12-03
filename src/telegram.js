@@ -411,11 +411,13 @@ export async function chatTitle(chatId) {
 }
 
 // Sinyalin gideceği kanal: BTC/ETH → BTC-ETH kanalı, diğerleri grubunun kanalı
-// BTC/ETH → kendi kanalı · 1sa/4sa → "SORBOT 1sa-4sa Sinyal" · 15dk ve 5dk pump/dump → "SORBOT 15dk Sinyal"
+// BTC/ETH → kendi kanalı · 1sa → "SORBOT 1sa Sinyal" · 4sa → "SORBOT 4sa Sinyal" (03.12) · 15dk ve 5dk pump/dump → "SORBOT 15dk Sinyal"
 export function channelFor(sig) {
   if (['BTCUSDT', 'ETHUSDT'].includes(sig.symbol)) return config.channels.BTCETH || config.telegramChatId;
   const tf = sig.pump ? '5m' : sig.tf;
-  const key = tf === '1h' || tf === '4h' ? 'H1H4' : 'M15';
+  // 4sa kanalı henüz bulunamadıysa 1sa kanalına (sinyal kaybolmasın)
+  if (tf === '4h') return config.channels.H4 || config.channels.H1H4 || config.telegramChatId;
+  const key = tf === '1h' ? 'H1H4' : 'M15';
   return config.channels[key] || config.telegramChatId; // kanal henüz bulunamadıysa ana sohbete (sinyal kaybolmasın)
 }
 

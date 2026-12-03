@@ -13,7 +13,8 @@ export const config = {
   // H1H4 / M15 kimlikleri boşsa bot onları adından kendisi bulur (channels.js) ve state/sent.json'a kaydeder.
   channels: {
     BTCETH: env.TELEGRAM_CHAT_BTCETH || '-1005750386742', // SORBOT BTC-ETH
-    H1H4: env.TELEGRAM_CHAT_H1H4 || '-1005642138940', // SORBOT 1sa-4sa Sinyal (02.12 10:30 bot tarafından bulundu)
+    H1H4: env.TELEGRAM_CHAT_H1H4 || '-1005642138940', // SORBOT 1sa Sinyal (eski adı 1sa-4sa; 03.12'den beri sadece 1sa)
+    H4: env.TELEGRAM_CHAT_H4 || '', // SORBOT 4sa Sinyal (03.12 açıldı; boşsa bot adından bulur)
     M15: env.TELEGRAM_CHAT_M15 || '-1005683656719', // SORBOT 15dk Sinyal (02.12 10:30 bot tarafından bulundu)
   },
   // Eski Kripto / Nasdaq / Emtia kanalları kullanıcı tarafından kaldırıldı. Yeni kanal bulunamazsa sinyal ana sohbete gider.

@@ -1,11 +1,12 @@
-// Yeni Telegram kanallarını adından bulur: "SORBOT 1sa-4sa Sinyal" → H1H4, "SORBOT 15dk Sinyal" → M15.
+// Yeni Telegram kanallarını adından bulur: "SORBOT 1sa Sinyal" → H1H4, "SORBOT 4sa Sinyal" → H4, "SORBOT 15dk Sinyal" → M15.
 // Bot bir kanala yönetici olarak eklenince (ya da kanala mesaj yazılınca) Telegram getUpdates'te o kanalın kimliğini verir.
 // Bulunan kimlikler state/sent.json içine "channels" olarak kaydedilir (repo'ya yazılır), sonraki çalıştırmalar oradan okur.
 import fs from 'node:fs';
 import { config } from './config.js';
 import { statePath } from './symbols.js';
 
-const PATTERNS = { H1H4: /1\s*sa.*4\s*sa/i, M15: /15\s*dk/i };
+// H1H4 = "SORBOT 1sa Sinyal" (eski adı 1sa-4sa) · H4: adında "4sa" geçen ama "1sa" geçmeyen kanal (kullanıcı 03.12 açtı)
+const PATTERNS = { H1H4: /1\s*sa/i, M15: /15\s*dk/i, H4: /^(?!.*1\s*sa).*\b4\s*sa/i };
 
 function readState() { try { return JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { return { sent: {}, alerts: {} }; } }
 
