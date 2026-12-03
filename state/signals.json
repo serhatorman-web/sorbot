@@ -108770,6 +108770,58 @@
    "trigT": 1796328000000,
    "dot": false,
    "trade": 45
+  },
+  {
+   "id": "TRXUSDT|15m|-1|ax|1796329822089",
+   "src": "ax",
+   "symbol": "TRXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.2814,
+   "sl": 0.2828800900320645,
+   "tps": [
+    0.2799199099679355,
+    0.27843981993587097,
+    0.27695972990380646
+   ],
+   "stopPct": 0.525973714308638,
+   "score": 88,
+   "reversal": false,
+   "sentAt": 1796329822089,
+   "chatId": "-1005683656719",
+   "messageId": 2239,
+   "live": false,
+   "trigT": 1796328900000,
+   "dot": false,
+   "trade": 78
+  },
+  {
+   "id": "FIGHTUSDT|15m|-1|ax|1796329825383",
+   "src": "ax",
+   "symbol": "FIGHTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.020295,
+   "sl": 0.02120143224103272,
+   "tps": [
+    0.01883257289641309,
+    0.01672057289641309,
+    0.013094572896413088
+   ],
+   "stopPct": 4.466283523196454,
+   "score": 44,
+   "reversal": true,
+   "sentAt": 1796329825383,
+   "chatId": "-1005683656719",
+   "messageId": 2240,
+   "live": false,
+   "trigT": 1796328900000,
+   "dot": false,
+   "trade": 68
   }
  ]
 }
