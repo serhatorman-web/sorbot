@@ -329,7 +329,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // src: 'st' = 1. sistem (Supertrend), 'ssl' = 2. sistem (SSL Hybrid Advanced). İkisi aynı akış, sadece tetik farklı (kullanıcı 02.12)
   const src = opts.src || 'st';
   // 'tf' = TrendFlex_Algo (03.12 kullanıcı: 'sadece trendflex ana sinyal, diğerlerini kapat, baraj koyma')
-  const stMain = !forced && (src === 'ssl' || src === 'tf' || config.signalSource === 'st') && config.stMainTfs.includes(tf);
+  const stMain = !forced && (src === 'ssl' || src === 'tf' || src === 'wt' || config.signalSource === 'st') && config.stMainTfs.includes(tf);
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
@@ -341,6 +341,13 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     if (stMain && src === 'tf') {
       const sg = ind.tflex.signal[i];
       if (sg) { trig = { i, dir: sg, names: [`TrendFlex ${sg === 1 ? 'AL' : 'SAT'}`], stMain: true, tflex: true }; break; }
+      continue;
+    }
+    // 'wt' = 2. ana sinyal WaveTrend (kullanıcı 03.12: 'yeşil ve kırmızı yuvarlakta sinyal gelsin'): wt1/wt2 kesişimi, filtre yok
+    if (stMain && src === 'wt') {
+      const w1 = ind.wt.wt1, w2 = ind.wt.wt2;
+      const sg = w1[i] > w2[i] && w1[i - 1] <= w2[i - 1] ? 1 : w1[i] < w2[i] && w1[i - 1] >= w2[i - 1] ? -1 : 0;
+      if (sg) { trig = { i, dir: sg, names: [`WaveTrend ${sg === 1 ? 'yeşil' : 'kırmızı'} yuvarlak`], stMain: true, wtMain: true }; break; }
       continue;
     }
     if (stMain && src === 'ssl') {
@@ -455,7 +462,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.ssl ? 'ssl' : trig.tflex ? 'tf' : undefined,
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.ssl ? 'ssl' : trig.tflex ? 'tf' : trig.wtMain ? 'wt' : undefined,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
@@ -471,7 +478,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
     // TrendFlex (kullanıcı 03.12): güven skoru = mesajdaki BÜTÜN indikatörler, eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
-    trade: trig.tflex ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
+    trade: trig.tflex || trig.wtMain ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
   };
 }
 

@@ -329,7 +329,7 @@ export function formatSignal(sig, meta) {
     const side = long ? 'AL' : 'SAT';
     // İkon ve çubuk yönle: AL yeşil, SAT kırmızı (kullanıcı 03.12)
     const dot = long ? '🟢' : '🔴', bar = long ? '🟩' : '🟥';
-    const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar] : ['⚪', `NÖTR (TrendFlex ${side})`, '🟨'];
+    const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar] : ['⚪', `NÖTR (${sig.src === 'wt' ? 'WaveTrend' : 'TrendFlex'} ${side})`, '🟨'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
@@ -344,7 +344,9 @@ export function formatSignal(sig, meta) {
   // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
   if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.src === 'tf'
+  short.push(sig.src === 'wt'
+    ? `${long ? '🟢' : '🔴'} <b>WAVETREND ${long ? 'AL · yeşil yuvarlak' : 'SAT · kırmızı yuvarlak'}</b> · ${tfText} mum kapanışı`
+    : sig.src === 'tf'
     ? `${long ? '🟢' : '🔴'} <b>TRENDFLEX ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.src === 'ssl'
     ? `${long ? '🟢' : '🔴'} <b>SSL HYBRID ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`

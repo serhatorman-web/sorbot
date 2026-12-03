@@ -304,7 +304,8 @@ async function lateSend(m, s, info, tick) {
 // ---------- 2b) KAÇAN SİNYAL KONTROLÜ (kullanıcı 03.12: "komutan kontrol etsin") ----------
 // Her turda: son kontrolden bu yana kapanan 15dk/1sa/4sa mumlarında Supertrend dönüşü ve SSL Hybrid AL/SAT
 // etiketlerini botla aynı formülle yeniden hesaplar, gönderilen sinyallerle karşılaştırır; gelmeyen varsa hemen bildirir.
-const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX' };
+const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', wt: 'WAVETREND' };
+const WT_START = '2026-12-03T19:00:00.000Z'; // WaveTrend ana sinyal açılışı: öncesi kaçan sayılmaz
 async function missedCheck(signals, track) {
   const to = now - 8 * 60e3; const from = Math.max(track.lastMissCheck ?? to - 3600e3, now - 3 * 3600e3);
   if (to <= from) return [];
@@ -317,7 +318,7 @@ async function missedCheck(signals, track) {
       try {
         const k = await B.klines(sym, tf);
         const n = k.c.length; if (n < 120) continue;
-        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k).signal;
+        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k).signal; const W = compute(k).wt;
         for (let i = n - 1; i > 0; i--) {
           const closeT = k.t[i] + TF_MS[tf]; if (closeT <= from) break; if (closeT > to) continue;
           checked++;
@@ -326,6 +327,9 @@ async function missedCheck(signals, track) {
           if (config.signalSystems.includes('ssl') && sg[i]) list.push([sg[i], 'ssl']);
           // TrendFlex 03.12'de açıldı: açılıştan önce kapanan mumlar kaçan sayılmaz
           if (config.signalSystems.includes('tf') && tg[i] && closeT >= Date.parse('2026-12-03T13:30:00.000Z')) list.push([tg[i], 'tf']);
+          // WaveTrend 2. ana sinyal 03.12 akşam açıldı
+          const wd = W.wt1[i] > W.wt2[i] && W.wt1[i - 1] <= W.wt2[i - 1] ? 1 : W.wt1[i] < W.wt2[i] && W.wt1[i - 1] >= W.wt2[i - 1] ? -1 : 0;
+          if (config.signalSystems.includes('wt') && wd && closeT >= Date.parse(WT_START)) list.push([wd, 'wt']);
           for (const [dir, src] of list) if (!sent(sym, tf, dir, src, k.t[i])) miss.push({ sym, tf, dir, src, t: k.t[i] });
         }
       } catch (e) { console.log('kaçan kontrol', sym, tf, e.message); }
@@ -367,7 +371,7 @@ async function hourlyReport(signals, track, health, force) {
   if (!force && (track.lastHourly === key || hourTR === 0)) return; // 00:00'da günlük rapor gider
   const H = 3600e3; const st = (s) => track.signals?.[s.id];
   const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
-  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : 'Supertrend');
+  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : s.src === 'wt' ? 'WaveTrend' : 'Supertrend');
   const fresh = signals.filter((s) => now - s.sentAt < H);
   const bySys = {}; for (const s of fresh) { const k = sys(s); (bySys[k] ||= { L: 0, S: 0 })[s.dir === 1 ? 'L' : 'S']++; }
   // Son 1 saatteki sonuçlar
@@ -438,7 +442,7 @@ async function dailyReport(signals, track, health, force) {
   const byTf = {};
   for (const { s, r } of Rs) {
     // 2. sistem (SSL Hybrid) ayrı satırda: iki sistem canlıda karşılaştırılsın
-    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : '');
+    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : s.src === 'wt' ? ' · WaveTrend' : '');
     (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
     if (st(s)?.hit >= 1 || (s.exit === 'flip' && r > 0)) byTf[k].win++;
     byTf[k].R += r;
