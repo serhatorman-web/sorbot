@@ -325,11 +325,12 @@ export function formatSignal(sig, meta) {
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
-    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · 55+ AL · altı NÖTR (SHORT'ta SAT; kullanıcı 03.12 tablosu, NÖTR de gönderilir); çubuk hep yeşil (kullanıcı 03.12 sınırları)
+    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · 55+ AL · 45–54 NÖTR · 45 altı ZAYIF AL (SHORT'ta SAT; kullanıcı 03.12, hepsi gönderilir)
     const side = long ? 'AL' : 'SAT';
     // İkon ve çubuk yönle: AL yeşil, SAT kırmızı (kullanıcı 03.12)
     const dot = long ? '🟢' : '🔴', bar = long ? '🟩' : '🟥';
-    const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar] : ['⚪', `NÖTR (${sig.src === 'ax' ? 'Apex' : 'TrendFlex'} ${side})`, '🟨'];
+    const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar]
+      : t >= 45 ? ['⚪', `NÖTR (${sig.src === 'ax' ? 'Apex' : 'TrendFlex'} ${side})`, '🟨'] : [`${dot}⚠️`, `ZAYIF ${side}`, '🟧'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
