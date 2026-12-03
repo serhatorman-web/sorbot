@@ -9,6 +9,8 @@ import * as B from './binance.js';
 import { send, chatTitle } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
 import { supertrend } from './indicators.js';
+import { ssl } from './ssl.js';
+import { loadSymbols } from './symbols.js';
 import { ensureChannels } from './channels.js';
 
 const TF5 = { ...TF_MS, '5m': 5 * 60e3 };
@@ -270,6 +272,46 @@ function resultR(s, st) {
   return parts;
 }
 
+// ---------- 2b) KAÇAN SİNYAL KONTROLÜ (kullanıcı 03.12: "komutan kontrol etsin") ----------
+// Her turda: son kontrolden bu yana kapanan 15dk/1sa/4sa mumlarında Supertrend dönüşü ve SSL Hybrid AL/SAT
+// etiketlerini botla aynı formülle yeniden hesaplar, gönderilen sinyallerle karşılaştırır; gelmeyen varsa hemen bildirir.
+async function missedCheck(signals, track) {
+  const to = now - 8 * 60e3; const from = Math.max(track.lastMissCheck ?? to - 3600e3, now - 3 * 3600e3);
+  if (to <= from) return [];
+  const tfs = config.entryTimeframes.filter((t) => config.stMainTfs.includes(t));
+  const syms = [...loadSymbols().keys()]; const miss = []; let checked = 0;
+  const sent = (sym, tf, dir, isSsl, t0) => signals.some((s) => s.symbol === sym && s.tf === tf && s.kind === 'signal' && s.dir === dir &&
+    (s.src === 'ssl') === isSsl && (s.trigT === t0 || (s.sentAt >= t0 + TF_MS[tf] - 60e3 && s.sentAt <= t0 + 2 * TF_MS[tf] + 20 * 60e3)));
+  await B.pool(syms, 6, async (sym) => {
+    for (const tf of tfs) {
+      try {
+        const k = await B.klines(sym, tf);
+        const n = k.c.length; if (n < 120) continue;
+        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal;
+        for (let i = n - 1; i > 0; i--) {
+          const closeT = k.t[i] + TF_MS[tf]; if (closeT <= from) break; if (closeT > to) continue;
+          checked++;
+          const list = [];
+          if (config.signalSystems.includes('st') && sd[i] && sd[i - 1] === -sd[i]) list.push([sd[i], false]);
+          if (config.signalSystems.includes('ssl') && sg[i]) list.push([sg[i], true]);
+          for (const [dir, isSsl] of list) if (!sent(sym, tf, dir, isSsl, k.t[i])) miss.push({ sym, tf, dir, isSsl, t: k.t[i] });
+        }
+      } catch (e) { console.log('kaçan kontrol', sym, tf, e.message); }
+    }
+  });
+  track.lastMissCheck = to;
+  (track.missed ||= []).push(...miss.map((m) => ({ ...m, at: now })));
+  track.missed = track.missed.filter((m) => now - m.at < 26 * 3600e3);
+  console.log(`Kaçan sinyal kontrolü: ${checked} mum, ${miss.length} kaçan`);
+  if (miss.length) {
+    const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
+    const rows = miss.slice(0, 25).map((m) => `${m.dir === 1 ? '🟢' : '🔴'} #${m.sym.replace('USDT', '')} ${TFL[m.tf]} ${m.isSsl ? 'SSL HYBRID' : 'SUPERTREND'} ${m.dir === 1 ? 'AL' : 'SAT'} · ${hh(m.t)} mumu`);
+    if (!config.dryRun) await send(['⚠️ <b>KOMUTAN: GELMEYEN SİNYAL</b>', 'Grafikte oluşan ama kanala gönderilmeyen sinyaller:', '', ...rows, ...(miss.length > 25 ? [`+${miss.length - 25} tane daha`] : [])].join('\n'));
+    else console.log(rows.join('\n'));
+  }
+  return miss;
+}
+
 // ---------- 3) SAATLİK RAPOR (kullanıcı 03.12: "komutan saat başı sinyalleri kontrol etsin ve rapor versin") ----------
 async function hourlyReport(signals, track, health, force) {
   const fmt = (o) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, ...o }).format(new Date(now));
@@ -314,6 +356,7 @@ async function hourlyReport(signals, track, health, force) {
     '',
     `⏳ <b>Açık sinyal: ${open.length}</b> · kârda ${up} · zararda ${open.length - up} · ort ${sg(openR)}`,
     `📅 Bugün: ${today.length} sinyal · TP1'e ulaşma ${tRate == null ? '-' : '%' + tRate.toFixed(0)} · ort ${sg(tR)}`,
+    (() => { const m = (track.missed || []).filter((x) => now - x.at < H); return m.length ? `⚠️ Gelmeyen sinyal: ${m.length} (komutan ayrıca bildirdi)` : '✅ Gelmeyen sinyal yok (grafikle karşılaştırıldı)'; })(),
     health.issues.length ? `⚠️ Sistem: ${health.issues.join(' · ')}` : '✅ Sistem sorunsuz',
   ];
   await send(lines.join('\n'));
@@ -386,6 +429,7 @@ async function main() {
   const track = loadJson('tracking.json', {});
   const health = await healthCheck(track);
   const signals = await trackSignals(track);
+  await missedCheck(signals, track).catch((e) => console.log('kaçan kontrol hatası', e.message));
   await dailyReport(signals, track, health, process.argv.includes('--rapor') || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
   await hourlyReport(signals, track, health, process.argv.includes('--saatlik'));
   if (!config.dryRun) saveJson('tracking.json', track);
