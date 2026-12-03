@@ -5,7 +5,7 @@
 //  3) Günlük rapor: her gece 00:00'da (TR) son 24 saatin sonuçlarını ve sistem durumunu ana sohbete gönderir.
 // Kullanım: node src/commander.js [--dry] [--rapor]   (GitHub'da her 15 dk "komutan.yml" ile çalışır)
 import { config, TF_MS, TF_LABEL, GROUP_LABEL, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
-import { compute, evaluate, finalize, scoreOk, sslScoreOk } from './analyze.js';
+import { compute, evaluate, finalize, scoreOk } from './analyze.js';
 import * as B from './binance.js';
 import { send, chatTitle, formatSignal, channelFor, signalButtons } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
@@ -331,9 +331,10 @@ async function missedCheck(signals, track) {
   const groupOf = loadSymbols(); let filtered = 0;
   await B.pool(miss, 4, async (m) => {
     try { m.sig = await signalAt(m, groupOf); } catch (e) { console.log('sinyal hesap', m.sym, e.message); }
-    if (m.sig && m.isSsl && !sslScoreOk(m.sig)) { m.filtered = true; filtered++; }
+    // SSL barajı 03.12 akşam kaldırıldı: baraja takılan sinyal yok, gelmeyen her SSL sinyali kaçan sayılır
   });
   const real = miss.filter((m) => !m.filtered);
+  if (config.dryRun) for (const m of real) console.log("  kaçan:", m.sym, m.tf, m.isSsl ? "SSL" : "ST", m.dir, new Date(m.t + 3 * 36e5).toISOString().slice(5, 16), "skor", m.sig?.trade?.total);
   track.lastMissCheck = to;
   (track.missed ||= []).push(...real.map(({ sig, ...m }) => ({ ...m, at: now })));
   track.missed = track.missed.filter((m) => now - m.at < 26 * 3600e3);
