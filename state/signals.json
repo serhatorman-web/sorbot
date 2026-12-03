@@ -103428,6 +103428,58 @@
    "trigT": 1796310900000,
    "dot": false,
    "trade": 53
+  },
+  {
+   "id": "LTCUSDT|15m|1|tf|1796312721894",
+   "src": "tf",
+   "symbol": "LTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 40.27,
+   "sl": 39.77471376171785,
+   "tps": [
+    41.103885504687135,
+    41.463885504687134,
+    41.823885504687134
+   ],
+   "stopPct": 1.2299136783763471,
+   "score": 46,
+   "reversal": true,
+   "sentAt": 1796312721894,
+   "chatId": "-1005683656719",
+   "messageId": 2115,
+   "live": false,
+   "trigT": 1796311800000,
+   "dot": false,
+   "trade": 53
+  },
+  {
+   "id": "BNBUSDT|15m|1|tf|1796312725134",
+   "src": "tf",
+   "symbol": "BNBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 524.56,
+   "sl": 508.8967561173411,
+   "tps": [
+    542.5047024469364,
+    558.9347024469364,
+    572.4347024469364
+   ],
+   "stopPct": 2.9859775588414736,
+   "score": 29,
+   "reversal": true,
+   "sentAt": 1796312725134,
+   "chatId": "-1005683656719",
+   "messageId": 2116,
+   "live": false,
+   "trigT": 1796311800000,
+   "dot": false,
+   "trade": 44
   }
  ]
 }
