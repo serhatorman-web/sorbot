@@ -110770,6 +110770,58 @@
    "trigT": 1796332500000,
    "dot": false,
    "trade": 45
+  },
+  {
+   "id": "SKYUSDT|15m|1|tf|1796334321730",
+   "src": "tf",
+   "symbol": "SKYUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.04887,
+   "sl": 0.048354583075716134,
+   "tps": [
+    0.049677833230286454,
+    0.050447833230286454,
+    0.05077783323028646
+   ],
+   "stopPct": 1.0546693764760844,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796334321731,
+   "chatId": "-1005683656719",
+   "messageId": 2310,
+   "live": false,
+   "trigT": 1796333400000,
+   "dot": false,
+   "trade": 88
+  },
+  {
+   "id": "AEROUSDT|15m|1|tf|1796334324944",
+   "src": "tf",
+   "symbol": "AEROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.3735,
+   "sl": 0.3690934989402258,
+   "tps": [
+    0.37887739957609035,
+    0.38407739957609033,
+    0.38687739957609035
+   ],
+   "stopPct": 1.179786093647709,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796334324944,
+   "chatId": "-1005683656719",
+   "messageId": 2311,
+   "live": false,
+   "trigT": 1796333400000,
+   "dot": false,
+   "trade": 78
   }
  ]
 }
