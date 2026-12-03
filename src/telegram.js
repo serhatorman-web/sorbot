@@ -330,7 +330,7 @@ export function formatSignal(sig, meta) {
     // İkon ve çubuk yönle: AL yeşil, SAT kırmızı (kullanıcı 03.12)
     const dot = long ? '🟢' : '🔴', bar = long ? '🟩' : '🟥';
     const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar]
-      : t >= 45 ? ['⚪', `NÖTR (${sig.src === 'ax' ? 'Apex' : 'TrendFlex'} ${side})`, '⬛'] : [`${dot}⚠️`, `ZAYIF ${side}`, '🟧'];
+      : t >= 45 ? ['⚪', `NÖTR (${sig.src === 'ax' ? 'Apex' : 'TrendFlex'} ${side})`, '⬛'] : [`${dot}⚠️`, `ZAYIF ${side}`, bar];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
