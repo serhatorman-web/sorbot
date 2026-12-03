@@ -110822,6 +110822,84 @@
    "trigT": 1796333400000,
    "dot": false,
    "trade": 78
+  },
+  {
+   "id": "EVAAUSDT|1h|1|tf|1796335221431",
+   "src": "tf",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 14.1061,
+   "sl": 11.885792982254898,
+   "tps": [
+    19.068357192901956,
+    20.588957192901958,
+    21.699110701774508
+   ],
+   "stopPct": 15.740048757240496,
+   "score": 66,
+   "reversal": false,
+   "sentAt": 1796335221431,
+   "chatId": "-1005642138940",
+   "messageId": 642,
+   "live": false,
+   "trigT": 1796331600000,
+   "dot": false,
+   "trade": 70
+  },
+  {
+   "id": "JUPUSDT|1h|1|tf|1796335224675",
+   "src": "tf",
+   "symbol": "JUPUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.2332,
+   "sl": 0.22644704010734246,
+   "tps": [
+    0.243118816042937,
+    0.247118816042937,
+    0.255918816042937
+   ],
+   "stopPct": 2.8957803999389085,
+   "score": 36,
+   "reversal": true,
+   "sentAt": 1796335224675,
+   "chatId": "-1005642138940",
+   "messageId": 643,
+   "live": false,
+   "trigT": 1796331600000,
+   "dot": false,
+   "trade": 65
+  },
+  {
+   "id": "ETHUSDT|1h|1|tf|1796335225164",
+   "src": "tf",
+   "symbol": "ETHUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1638.22,
+   "sl": 1593.60568709196,
+   "tps": [
+    1704.3142748367839,
+    1746.8042748367839,
+    1775.754274836784
+   ],
+   "stopPct": 2.7233407544798696,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796335225164,
+   "chatId": "-1005747131888",
+   "messageId": 6,
+   "live": false,
+   "trigT": 1796331600000,
+   "dot": false,
+   "trade": 60
   }
  ]
 }
