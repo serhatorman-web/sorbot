@@ -85639,6 +85639,58 @@
    "trigT": 1796274900000,
    "dot": false,
    "trade": 17
+  },
+  {
+   "id": "MSFTUSDT|15m|-1|ssl|1796276714427",
+   "src": "ssl",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 475.37,
+   "sl": 476.24498449905724,
+   "tps": [
+    473.1359937996229,
+    472.6859937996229,
+    468.8059937996229
+   ],
+   "stopPct": 0.18406388687911188,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796276714427,
+   "chatId": "-1005683656719",
+   "messageId": 1616,
+   "live": false,
+   "trigT": 1796275800000,
+   "dot": false,
+   "trade": 53
+  },
+  {
+   "id": "EVAAUSDT|15m|1|ssl|1796276717685",
+   "src": "ssl",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 13.5543,
+   "sl": 12.259839485873211,
+   "tps": [
+    15.464075794349284,
+    18.576975794349284,
+    19.552975794349283
+   ],
+   "stopPct": 9.550183440876978,
+   "score": 39,
+   "reversal": false,
+   "sentAt": 1796276717685,
+   "chatId": "-1005683656719",
+   "messageId": 1617,
+   "live": false,
+   "trigT": 1796275800000,
+   "dot": false,
+   "trade": 27
   }
  ]
 }
