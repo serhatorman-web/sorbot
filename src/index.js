@@ -114,7 +114,8 @@ export async function main() {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
     // Supertrend ve SSL al-sat'ta işlem skoru barajı yok: her sinyal gider, skor mesajda gerçek değeriyle görünür (kullanıcı 02.12)
-    if (s.score >= minOf(s) && (s.stMain || scoreOk(s))) finals.push(s);
+    // SSL: işlem skoru ≥ MIN_TRADE_SCORE (50) olmalı, BTC/ETH hariç (kullanıcı 03.12 'skoru 50 yap görelim'); Supertrend barajsız
+    if (s.score >= minOf(s) && ((s.stMain && s.src !== 'ssl') || scoreOk(s))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
