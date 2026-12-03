@@ -326,7 +326,7 @@ export function formatSignal(sig, meta) {
     const t = sig.trade.total;
     // Etiket yönle birlikte (kullanıcı 03.12): 80+ ÇOK GÜÇLÜ AL · 65+ GÜÇLÜ AL · 50+ AL · 35+ ZAYIF AL · altı ÇOK ZAYIF AL (SHORT'ta SAT)
     const side = long ? 'AL' : 'SAT';
-    const [icon, label, sq] = t >= 80 ? ['💎', `ÇOK GÜÇLÜ ${side}`, '🟩'] : t >= 65 ? ['💪', `GÜÇLÜ ${side}`, '🟩'] : t >= 50 ? [long ? '🟢' : '🔴', side, '🟨'] : t >= 35 ? ['⚠️', `ZAYIF ${side}`, '🟧'] : ['⛔', `ÇOK ZAYIF ${side}`, '🟥'];
+    const [icon, label, sq] = t >= 80 ? ['💎', `ÇOK GÜÇLÜ ${side}`, '🟩'] : t >= 65 ? ['💪', `GÜÇLÜ ${side}`, '🟩'] : t >= 50 ? [long ? '🟢' : '🔴', side, '🟩'] : t >= 35 ? ['⚠️', `ZAYIF ${side}`, '🟧'] : ['⛔', `ÇOK ZAYIF ${side}`, '🟥'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
