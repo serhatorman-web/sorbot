@@ -5,6 +5,7 @@
 // 02.12: SSL Hybrid (baseline+SSL1+SSL2 yönünde) 5 puanla eklendi; testte 15dk hafif olumlu, 1sa/4sa etkisiz. Önceki: ../veri/skor-agirlik-ssl-oncesi.json
 // Supertrend dönüşlerinde test (../veri/ind-veri-st-*.json, görülmemiş yarı): skor≥50 1sa +0.157R (çekirdekli +0.168R), fark önemsiz.
 // StochRSI ve WaveTrend tek başına aday yapıldığında da ağırlık almadı (Supertrend verisinde etkisiz).
+// 03.12: kullanıcı isteğiyle momentum ağırlığı artırıldı (büyük trend 36→22, kısa trend 23→18, momentum 25→45, para akışı 16→15); ETH 15dk 17:00 TrendFlex AL 41→~58. Önceki: ../veri/skor-agirlik-0312-oncesi.json
 // MA50 ve MA200 yok: EMA50/EMA200 ile %87-90 aynı yönü gösteriyor, sonuç aynı; kullanıcı EMA50/EMA200 kullanıyor (02.12)
 export const FEATURES = [
   'Üst trend 1', 'Üst trend 2', 'BTC yönü', 'Kendi trendi',
