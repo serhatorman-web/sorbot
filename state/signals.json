@@ -108822,6 +108822,58 @@
    "trigT": 1796328900000,
    "dot": false,
    "trade": 68
+  },
+  {
+   "id": "BTCUSDT|15m|-1|ax|1796330722029",
+   "src": "ax",
+   "symbol": "BTCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 51943.2,
+   "sl": 55331.16100265264,
+   "tps": [
+    48555.238997347355,
+    45167.27799469471,
+    41779.31699204207
+   ],
+   "stopPct": 6.522434125453655,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796330722029,
+   "chatId": "-1005750386742",
+   "messageId": 362,
+   "live": false,
+   "trigT": 1796329800000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "ZKUSDT|15m|-1|ax|1796330722561",
+   "src": "ax",
+   "symbol": "ZKUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.006267,
+   "sl": 0.006391096616494705,
+   "tps": [
+    0.005998838646597881,
+    0.005818838646597882,
+    0.005690838646597881
+   ],
+   "stopPct": 1.9801598291799085,
+   "score": 25,
+   "reversal": false,
+   "sentAt": 1796330722561,
+   "chatId": "-1005683656719",
+   "messageId": 2241,
+   "live": false,
+   "trigT": 1796329800000,
+   "dot": false,
+   "trade": 58
   }
  ]
 }
