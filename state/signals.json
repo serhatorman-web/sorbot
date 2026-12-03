@@ -90051,6 +90051,83 @@
    "trigT": 1796280300000,
    "dot": false,
    "trade": 5
+  },
+  {
+   "id": "PROMUSDT|15m|-1|1796282114651",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 4.195,
+   "sl": 4.273552920093296,
+   "tps": [
+    4.092421168037319,
+    3.8454211680373187,
+    3.8061447079906707
+   ],
+   "stopPct": 1.8725368317829787,
+   "score": 95,
+   "reversal": false,
+   "sentAt": 1796282114651,
+   "chatId": "-1005683656719",
+   "messageId": 1704,
+   "live": false,
+   "trigT": 1796281200000,
+   "dot": false,
+   "trade": 99
+  },
+  {
+   "id": "TIAUSDT|15m|1|ssl|1796282118005",
+   "src": "ssl",
+   "symbol": "TIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.3152,
+   "sl": 0.30456299885783333,
+   "tps": [
+    0.3273251995431333,
+    0.3399251995431333,
+    0.34742519954313333
+   ],
+   "stopPct": 3.374683103479266,
+   "score": 20,
+   "reversal": true,
+   "sentAt": 1796282118005,
+   "chatId": "-1005683656719",
+   "messageId": 1705,
+   "live": false,
+   "trigT": 1796281200000,
+   "dot": false,
+   "trade": 9
+  },
+  {
+   "id": "MMTUSDT|15m|1|ssl|1796282121327",
+   "src": "ssl",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.112,
+   "sl": 0.1099569950635557,
+   "tps": [
+    0.11416279802542229,
+    0.11746279802542228,
+    0.11936279802542228
+   ],
+   "stopPct": 1.8241115503966947,
+   "score": 12,
+   "reversal": true,
+   "sentAt": 1796282121327,
+   "chatId": "-1005683656719",
+   "messageId": 1706,
+   "live": false,
+   "trigT": 1796281200000,
+   "dot": false,
+   "trade": 9
   }
  ]
 }
