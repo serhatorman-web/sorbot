@@ -100596,6 +100596,58 @@
    "trigT": 1796301900000,
    "dot": false,
    "trade": 10
+  },
+  {
+   "id": "NEARUSDT|15m|1|tf|1796303720685",
+   "src": "tf",
+   "symbol": "NEARUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.259,
+   "sl": 3.1247954767047808,
+   "tps": [
+    3.4197181906819125,
+    3.6077181906819127,
+    3.7377181906819126
+   ],
+   "stopPct": 4.117966348426485,
+   "score": 69,
+   "reversal": false,
+   "sentAt": 1796303720685,
+   "chatId": "-1005683656719",
+   "messageId": 2015,
+   "live": false,
+   "trigT": 1796302800000,
+   "dot": false,
+   "trade": 70
+  },
+  {
+   "id": "INJUSDT|15m|1|tf|1796303723998",
+   "src": "tf",
+   "symbol": "INJUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 6.14,
+   "sl": 6.018520991071951,
+   "tps": [
+    6.347808396428781,
+    6.544808396428781,
+    6.798808396428781
+   ],
+   "stopPct": 1.9784854874274986,
+   "score": 56,
+   "reversal": true,
+   "sentAt": 1796303723998,
+   "chatId": "-1005683656719",
+   "messageId": 2016,
+   "live": false,
+   "trigT": 1796302800000,
+   "dot": false,
+   "trade": 60
   }
  ]
 }
