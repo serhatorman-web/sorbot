@@ -103970,6 +103970,58 @@
    "live": false,
    "dot": false,
    "trade": 82
+  },
+  {
+   "id": "BTWUSDT|15m|-1|tf|1796316320483",
+   "src": "tf",
+   "symbol": "BTWUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 2.2659,
+   "sl": 2.359069029849288,
+   "tps": [
+    2.096027611939715,
+    1.990227611939715,
+    1.926727611939715
+   ],
+   "stopPct": 4.11178912790891,
+   "score": 53,
+   "reversal": true,
+   "sentAt": 1796316320483,
+   "chatId": "-1005683656719",
+   "messageId": 2124,
+   "live": false,
+   "trigT": 1796315400000,
+   "dot": false,
+   "trade": 81
+  },
+  {
+   "id": "MSTRUSDT|15m|1|tf|1796316323684",
+   "src": "tf",
+   "symbol": "MSTRUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 74.2,
+   "sl": 72.24971037297492,
+   "tps": [
+    77.26388414918996,
+    78.78388414918996,
+    80.91388414918995
+   ],
+   "stopPct": 2.628422677931382,
+   "score": 33,
+   "reversal": true,
+   "sentAt": 1796316323684,
+   "chatId": "-1005683656719",
+   "messageId": 2125,
+   "live": false,
+   "trigT": 1796315400000,
+   "dot": false,
+   "trade": 57
   }
  ]
 }
