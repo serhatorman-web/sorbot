@@ -221,9 +221,13 @@ export function indicatorSection(sig) {
   const momWeak = momVs.length > 0 && momOk * 2 < momVs.length;
   const d = sig.wtDot;
   const dotAgainst = d && d.dir === -sig.dir && d.barsAgo <= 20;
-  let sum = share >= 0.75 && sig.agree >= 3 * sig.oppose && !momWeak ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
-    : share >= 0.65 && sig.agree >= 2 * sig.oppose ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
-      : sig.agree > sig.oppose ? `↗️ İndikatörler ${side} yönüne hafif eğilimli`
+  // Özet, üstteki işlem skoruyla aynı ölçekte (kullanıcı 03.12: ETH 1sa 12 lehte/5 aleyhte, skor 68 SAT iken "hafif eğilimli" yazıyordu)
+  // puan = (lehte + nötr/2) / toplam: 85+ güçlü şekilde destekliyor · 55+ destekliyor · 45–54 kararsız · altı desteklemiyor
+  const pts = Math.round((100 * (sig.agree + neutral / 2)) / total);
+  void share;
+  let sum = pts >= 85 ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
+    : pts >= 55 ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
+      : pts >= 45 ? `⚖️ İndikatörler kararsız, ${side} yönüne net destek yok`
         : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
   const warns = [];
   if (momWeak) warns.push(`⚠️ momentum henüz teyit etmiyor (${momOk}/${momVs.length})`);
