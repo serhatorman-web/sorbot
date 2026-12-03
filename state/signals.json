@@ -111028,6 +111028,58 @@
    "trigT": 1796337000000,
    "dot": false,
    "trade": 83
+  },
+  {
+   "id": "VVVUSDT|1h|1|tf|1796338821390",
+   "src": "tf",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 22.832,
+   "sl": 21.998613663352845,
+   "tps": [
+    24.31844546534114,
+    25.35444546534114,
+    26.82344546534114
+   ],
+   "stopPct": 3.6500803111735958,
+   "score": 29,
+   "reversal": false,
+   "sentAt": 1796338821390,
+   "chatId": "-1005642138940",
+   "messageId": 644,
+   "live": false,
+   "trigT": 1796335200000,
+   "dot": false,
+   "trade": 50
+  },
+  {
+   "id": "DOGEUSDT|1h|1|tf|1796338824662",
+   "src": "tf",
+   "symbol": "DOGEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.05706,
+   "sl": 0.054982876666425345,
+   "tps": [
+    0.059439150666570136,
+    0.06280915066657014,
+    0.06640915066657013
+   ],
+   "stopPct": 3.640244187827996,
+   "score": 16,
+   "reversal": true,
+   "sentAt": 1796338824662,
+   "chatId": "-1005642138940",
+   "messageId": 645,
+   "live": false,
+   "trigT": 1796335200000,
+   "dot": false,
+   "trade": 50
   }
  ]
 }
