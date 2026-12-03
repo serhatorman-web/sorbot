@@ -110900,6 +110900,84 @@
    "trigT": 1796331600000,
    "dot": false,
    "trade": 60
+  },
+  {
+   "id": "CRVUSDT|15m|1|tf|1796337023023",
+   "src": "tf",
+   "symbol": "CRVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.165,
+   "sl": 0.16309653275948396,
+   "tps": [
+    0.16775861310379359,
+    0.16895861310379356,
+    0.17265861310379357
+   ],
+   "stopPct": 1.1536165094036628,
+   "score": 60,
+   "reversal": true,
+   "sentAt": 1796337023023,
+   "chatId": "-1005683656719",
+   "messageId": 2312,
+   "live": false,
+   "trigT": 1796336100000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "JTOUSDT|15m|1|tf|1796337026284",
+   "src": "tf",
+   "symbol": "JTOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.2173,
+   "sl": 0.21176856381737863,
+   "tps": [
+    0.22292742552695144,
+    0.23002742552695143,
+    0.23472742552695144
+   ],
+   "stopPct": 2.54552976650776,
+   "score": 60,
+   "reversal": true,
+   "sentAt": 1796337026284,
+   "chatId": "-1005683656719",
+   "messageId": 2313,
+   "live": false,
+   "trigT": 1796336100000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "NEOUSDT|15m|1|tf|1796337029616",
+   "src": "tf",
+   "symbol": "NEOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.504,
+   "sl": 1.4858997934750595,
+   "tps": [
+    1.5343599173900238,
+    1.5623599173900238,
+    1.5773599173900237
+   ],
+   "stopPct": 1.2034711785199792,
+   "score": 56,
+   "reversal": true,
+   "sentAt": 1796337029616,
+   "chatId": "-1005683656719",
+   "messageId": 2314,
+   "live": false,
+   "trigT": 1796336100000,
+   "dot": false,
+   "trade": 88
   }
  ]
 }
