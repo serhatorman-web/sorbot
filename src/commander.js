@@ -4,9 +4,10 @@
 //  2) Sinyal takibi: gönderilen her sinyalin TP1/TP2/TP3/stop durumunu izler, olunca sinyalin altına cevap yazar.
 //  3) Günlük rapor: her gece 00:00'da (TR) son 24 saatin sonuçlarını ve sistem durumunu ana sohbete gönderir.
 // Kullanım: node src/commander.js [--dry] [--rapor]   (GitHub'da her 15 dk "komutan.yml" ile çalışır)
-import { config, TF_MS, TF_LABEL, GROUP_LABEL } from './config.js';
+import { config, TF_MS, TF_LABEL, GROUP_LABEL, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
+import { compute, evaluate, finalize } from './analyze.js';
 import * as B from './binance.js';
-import { send, chatTitle } from './telegram.js';
+import { send, chatTitle, formatSignal, channelFor, signalButtons } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
 import { supertrend } from './indicators.js';
 import { ssl } from './ssl.js';
@@ -208,7 +209,7 @@ async function trackSignals(track) {
         // Seviyeler (kullanıcı 02.12): giriş, her TP fiyatı (✅ vuruldu / ⏳ bekleniyor) ve stop
         const d = dec(s.entry);
         if (s.exit === 'flip') {
-          const lvF = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`, `🚪 Çıkış <code>${(st.exitPrice ?? st.lastPrice ?? s.entry).toFixed(d)}</code> (${sign(st.pct ?? st.lastPct ?? 0)})`];
+          const lvF = [`💰 Giriş <code>${s.entry.toFixed(d)}</code>`, `🚪 Çıkış <code>${(st.exitPrice ?? st.last ?? s.entry).toFixed(d)}</code> (${sign(st.pct ?? st.lastPct ?? 0)})`];
           try {
             await send(`🛡️ ${text}\n${lvF.join('\n')}\n🕒 ${fmtTime(ev.t)}`, s.chatId || config.telegramChatId, s.messageId || null);
             st.reported.push(key); sent++;
@@ -268,8 +269,27 @@ function resultR(s, st) {
   const parts = s.tps.slice(0, st.hit).reduce((a, tp) => a + Math.abs(tp - s.entry) / risk / 3, 0);
   if (st.result === 'stop') return -1;
   if (st.result === 'sure') return parts + (((st.lastPct ?? 0) / s.stopPct) * (3 - st.hit)) / 3;
-  if (!st.closed) return parts + (((pctOf(s, st.lastPrice ?? s.entry)) / s.stopPct) * (3 - st.hit)) / 3;
+  if (!st.closed) return parts + (((pctOf(s, st.last ?? s.entry)) / s.stopPct) * (3 - st.hit)) / 3;
   return parts;
+}
+
+// Gelmeyen sinyali komutan kendisi gönderir: mumlar sinyal mumunun kapanışında kesilir, tarayıcıyla aynı evaluate çalışır
+async function lateSend(m, groupOf, info, tick) {
+  const closeT = m.t + TF_MS[m.tf];
+  const load = async (sym) => { const inds = {}; for (const tf of TREND_TFS) { const k = await B.klines(sym, tf); const n = k.t.filter((t) => t + TF_MS[tf] <= closeT).length;
+    for (const key of Object.keys(k)) if (Array.isArray(k[key])) k[key] = k[key].slice(0, n); k.livePrice = k.c[n - 1]; inds[tf] = compute(k); } return inds; };
+  const group = groupOf.get(m.sym); const b = GROUP_BENCHMARK[group];
+  const inds = await load(m.sym); const bench = b ? (b.symbol === m.sym ? inds : await load(b.symbol)) : null;
+  const s = evaluate(m.sym, m.tf, inds, bench, { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(m.sym), isBench: !!b && b.symbol === m.sym, src: m.isSsl ? 'ssl' : 'st', now: closeT + 60e3 });
+  if (!s || s.dir !== m.dir || s.triggerBarTime !== m.t) return false;
+  finalize(s, null);
+  const t = tick.get(m.sym) || {};
+  const hh = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(closeT));
+  const msg = `⏰ <b>GECİKMELİ SİNYAL</b> · mum ${hh}'te kapandı, komutan yakaladı · şu anki fiyat ${t.last ?? '-'}
+
+` + formatSignal(s, { tickSize: info.get(m.sym)?.tickSize, quoteVolume: t.quoteVolume, changePct: t.changePct });
+  await send(msg, channelFor(s), null, signalButtons(s));
+  return true;
 }
 
 // ---------- 2b) KAÇAN SİNYAL KONTROLÜ (kullanıcı 03.12: "komutan kontrol etsin") ----------
@@ -303,9 +323,16 @@ async function missedCheck(signals, track) {
   (track.missed ||= []).push(...miss.map((m) => ({ ...m, at: now })));
   track.missed = track.missed.filter((m) => now - m.at < 26 * 3600e3);
   console.log(`Kaçan sinyal kontrolü: ${checked} mum, ${miss.length} kaçan`);
+  if (miss.length && !config.dryRun) {
+    // Önce sinyalin kendisini kanala gönder (gecikmeli), sonra özet uyarı
+    try {
+      const [info, tick] = await Promise.all([B.exchangeInfo(), B.tickers24h()]); const groupOf = loadSymbols();
+      for (const m of miss.slice(0, 40)) m.late = await lateSend(m, groupOf, info, tick).catch((e) => { console.log('gecikmeli gönderim', m.sym, e.message); return false; });
+    } catch (e) { console.log('gecikmeli gönderim hatası', e.message); }
+  }
   if (miss.length) {
     const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
-    const rows = miss.slice(0, 25).map((m) => `${m.dir === 1 ? '🟢' : '🔴'} #${m.sym.replace('USDT', '')} ${TFL[m.tf]} ${m.isSsl ? 'SSL HYBRID' : 'SUPERTREND'} ${m.dir === 1 ? 'AL' : 'SAT'} · ${hh(m.t)} mumu`);
+    const rows = miss.slice(0, 25).map((m) => `${m.dir === 1 ? '🟢' : '🔴'} #${m.sym.replace('USDT', '')} ${TFL[m.tf]} ${m.isSsl ? 'SSL HYBRID' : 'SUPERTREND'} ${m.dir === 1 ? 'AL' : 'SAT'} · ${hh(m.t)} mumu${m.late ? ' → kanala gönderildi' : ''}`);
     if (!config.dryRun) await send(['⚠️ <b>KOMUTAN: GELMEYEN SİNYAL</b>', 'Grafikte oluşan ama kanala gönderilmeyen sinyaller:', '', ...rows, ...(miss.length > 25 ? [`+${miss.length - 25} tane daha`] : [])].join('\n'));
     else console.log(rows.join('\n'));
   }
