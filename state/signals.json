@@ -104172,6 +104172,58 @@
    "live": false,
    "dot": false,
    "trade": 62
+  },
+  {
+   "id": "VANAUSDT|15m|-1|tf|1796321721102",
+   "src": "tf",
+   "symbol": "VANAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.638,
+   "sl": 0.6486270354924011,
+   "tps": [
+    0.6107908141969605,
+    0.5944908141969605,
+    0.5848908141969604
+   ],
+   "stopPct": 1.6656795442634906,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796321721102,
+   "chatId": "-1005683656719",
+   "messageId": 2130,
+   "live": false,
+   "trigT": 1796320800000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "YBUSDT|15m|-1|tf|1796321724306",
+   "src": "tf",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.06842,
+   "sl": 0.06922109972364505,
+   "tps": [
+    0.06688043988945802,
+    0.06643043988945802,
+    0.06463043988945802
+   ],
+   "stopPct": 1.170856070805408,
+   "score": 57,
+   "reversal": true,
+   "sentAt": 1796321724306,
+   "chatId": "-1005683656719",
+   "messageId": 2131,
+   "live": false,
+   "trigT": 1796320800000,
+   "dot": false,
+   "trade": 93
   }
  ]
 }
