@@ -1,6 +1,6 @@
 import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, scoreOk } from './analyze.js';
+import { compute, evaluate, finalize, scoreOk, sslScoreOk } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
 import { closeCheck } from './closecheck.js';
@@ -114,8 +114,8 @@ export async function main() {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
     // Supertrend ve SSL al-sat'ta işlem skoru barajı yok: her sinyal gider, skor mesajda gerçek değeriyle görünür (kullanıcı 02.12)
-    // SSL: işlem skoru ≥ MIN_TRADE_SCORE (50) olmalı, BTC/ETH hariç (kullanıcı 03.12 'skoru 50 yap görelim'); Supertrend barajsız
-    if (s.score >= minOf(s) && ((s.stMain && s.src !== 'ssl') || scoreOk(s))) finals.push(s);
+    // SSL: işlem skoru ≥ MIN_TRADE_SCORE (50) olmalı, BTC/ETH dahil (kullanıcı 03.12); Supertrend barajsız
+    if (s.score >= minOf(s) && (s.src === 'ssl' ? sslScoreOk(s) : (s.stMain || scoreOk(s)))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {

@@ -514,3 +514,5 @@ export function finalize(sig, ex) {
 // BTC/ETH sinyalleri de gider, mesajda ⚠️ ZAYIF / ⛔ ÇOK ZAYIF etiketiyle.
 export const SCORE_FREE = new Set(['BTCUSDT', 'ETHUSDT']);
 export const scoreOk = (s) => SCORE_FREE.has(s.symbol) || (s.trade?.total ?? 100) >= config.minTradeScore;
+// SSL Hybrid barajı: BTC/ETH dahil herkese (kullanıcı 03.12 'btc-eth içinde ssl skoru 50 yap'); pump sinyallerinde BTC/ETH muafiyeti sürüyor
+export const sslScoreOk = (s) => (s.trade?.total ?? 100) >= config.minTradeScore;

@@ -5,7 +5,7 @@
 //  3) Günlük rapor: her gece 00:00'da (TR) son 24 saatin sonuçlarını ve sistem durumunu ana sohbete gönderir.
 // Kullanım: node src/commander.js [--dry] [--rapor]   (GitHub'da her 15 dk "komutan.yml" ile çalışır)
 import { config, TF_MS, TF_LABEL, GROUP_LABEL, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
-import { compute, evaluate, finalize, scoreOk } from './analyze.js';
+import { compute, evaluate, finalize, scoreOk, sslScoreOk } from './analyze.js';
 import * as B from './binance.js';
 import { send, chatTitle, formatSignal, channelFor, signalButtons } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
@@ -331,7 +331,7 @@ async function missedCheck(signals, track) {
   const groupOf = loadSymbols(); let filtered = 0;
   await B.pool(miss, 4, async (m) => {
     try { m.sig = await signalAt(m, groupOf); } catch (e) { console.log('sinyal hesap', m.sym, e.message); }
-    if (m.sig && m.isSsl && !scoreOk(m.sig)) { m.filtered = true; filtered++; }
+    if (m.sig && m.isSsl && !sslScoreOk(m.sig)) { m.filtered = true; filtered++; }
   });
   const real = miss.filter((m) => !m.filtered);
   track.lastMissCheck = to;
