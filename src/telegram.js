@@ -321,7 +321,7 @@ export function formatSignal(sig, meta) {
 
   // Kısa görünüm (kullanıcı 02.12): kanalda sadece özet görünür, detay dokununca açılan bölümde
   const short = [];
-  // En başta, dikkat çeken işlem skoru (geçmiş testle ağırlıklandırılmış, analyze.js tradeScore)
+  // En başta, dikkat çeken işlem skoru (20 indikatör eşit ağırlık, analyze.js voteScore)
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):

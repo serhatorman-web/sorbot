@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk, voteScore } from './analyze.js';
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } from './symbols.js';
@@ -118,6 +118,7 @@ async function main() {
       s.desc = describe(h.ind5, h.i, benchVote ? benchVote.vote : 0, b ? b.name : null);
       s.agree = s.votes.filter((x) => x.vote === g.dir).length;
       s.oppose = s.votes.filter((x) => x.vote === -g.dir).length;
+      s.trade = voteScore(s.votes, g.dir); // skor da 5dk indikatörlerden (20 indikatör, eşit ağırlık)
       const c5 = confluenceAt(h.ind5, h.i, g.dir, 0);
       Object.assign(s, { fullConf: !!c5?.core, confLate: c5?.late || null, confTf: '5dk', mstat: momentumStatus(h.ind5, h.i, g.dir), events: coreEvents(h.ind5, h.i, g.dir), sigBar: null });
       Object.assign(s, { entry: g.entry, sl: g.sl, tps: g.tps, stopPct: g.stopPct,
