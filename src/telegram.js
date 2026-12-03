@@ -325,9 +325,9 @@ export function formatSignal(sig, meta) {
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 3 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
-    // 80+ ÇOK GÜÇLÜ AL · 65+ GÜÇLÜ AL · altı AL (SHORT'ta SAT); çubuk hep yeşil
+    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · altı AL (SHORT'ta SAT); çubuk hep yeşil (kullanıcı 03.12 sınırları)
     const side = long ? 'AL' : 'SAT';
-    const [icon, label, sq] = t >= 80 ? ['💎', `ÇOK GÜÇLÜ ${side}`, '🟩'] : t >= 65 ? ['💪', `GÜÇLÜ ${side}`, '🟩'] : [long ? '🟢' : '🔴', side, '🟩'];
+    const [icon, label, sq] = t >= 85 ? ['💎', `ÇOK GÜÇLÜ ${side}`, '🟩'] : t >= 70 ? ['💪', `GÜÇLÜ ${side}`, '🟩'] : [long ? '🟢' : '🔴', side, '🟩'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
