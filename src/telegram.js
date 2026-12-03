@@ -336,7 +336,8 @@ export function formatSignal(sig, meta) {
     const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar]
       : t >= 50 ? ['⚪', 'NÖTR', '⬛'] : [`${dot}⚠️`, `ZAYIF ${side}`, bar];
     const filled = Math.round(t / 10);
-    short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
+    // İşlem skoru bölümü (skor satırı + çubuk) mesajdan kaldırıldı (kullanıcı 04.12)
+    void icon; void label; void sq; void filled;
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
     const up = sig.uppers || [];
     const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k === 'Çekirdek onay' ? `Çekirdek onay (WaveTrend + RSI + StochRSI + MACD ${sig.mstat?.core.length ?? '-'}/4)` : k);
