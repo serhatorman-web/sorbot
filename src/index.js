@@ -74,7 +74,7 @@ export async function main() {
       const inds = benchData[sym] || (await loadAll(sym));
       const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
       for (const tf of config.entryTimeframes) for (const src of config.signalSystems) {
-        if (src === 'ssl' && !config.stMainTfs.includes(tf)) continue;
+        if ((src === 'ssl' || src === 'tf') && !config.stMainTfs.includes(tf)) continue;
         const s = evaluate(sym, tf, inds, bench, { ...opts, src });
         if (s && LIVE) {
           // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
@@ -114,8 +114,8 @@ export async function main() {
     const ex = await B.futuresExtras(s.symbol, s.tf);
     finalize(s, ex);
     // Supertrend ve SSL al-sat'ta işlem skoru barajı yok: her sinyal gider, skor mesajda gerçek değeriyle görünür (kullanıcı 02.12)
-    // SSL ve Supertrend: barajsız (kullanıcı 03.12 akşam 'barajı kaldır': ALGO 09:30 skor 29 → +%27; SSL dönüşü göstergelerden önce yakalıyor)
-    if (s.score >= minOf(s) && (s.src === 'ssl' || s.stMain || scoreOk(s))) finals.push(s);
+    // TrendFlex (ana sinyal, 03.12), SSL ve Supertrend: barajsız (kullanıcı 03.12 akşam 'barajı kaldır': ALGO 09:30 skor 29 → +%27; SSL dönüşü göstergelerden önce yakalıyor)
+    if (s.score >= minOf(s) && (s.src === 'ssl' || s.src === 'tf' || s.stMain || scoreOk(s))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {

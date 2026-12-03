@@ -339,7 +339,9 @@ export function formatSignal(sig, meta) {
   // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
   if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.src === 'ssl'
+  short.push(sig.src === 'tf'
+    ? `${long ? '🟢' : '🔴'} <b>TRENDFLEX ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
+    : sig.src === 'ssl'
     ? `${long ? '🟢' : '🔴'} <b>SSL HYBRID ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.stMain
     ? `${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`

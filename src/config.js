@@ -74,7 +74,8 @@ export const config = {
   // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
   // Komutanın sinyal altına yazdığı TP/stop sonuç cevapları (kullanıcı 03.12 kapattı). Açmak için RESULT_REPLIES=1
   resultReplies: bool('RESULT_REPLIES', false),
-  signalSystems: (env.SIGNAL_SYSTEMS || 'st,ssl').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
+  signalSystems: (env.SIGNAL_SYSTEMS || 'tf') // 03.12: sadece TrendFlex (st,ssl kapalı; SIGNAL_SYSTEMS=tf,st,ssl ile açılır)
+    .toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
   // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
@@ -93,7 +94,7 @@ export const config = {
   confluenceCandle: bool('CONFLUENCE_CANDLE', false), // sinyal mumu yön renginde olmalı mı
   fiveMinSignals: bool('FIVE_MIN_SIGNALS', false), // 5dk sinyal onayı (kapalı: çok gürültülü; yerine mum içi erken uyarı var)
   // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onay 4/4, mum KAPANMADAN oluştuğu dakika gönderilir (her dakika kontrol)
-  liveSignals: bool('LIVE_SIGNALS', true),
+  liveSignals: bool('LIVE_SIGNALS', false), // 03.12: kapalı (sadece TrendFlex mum kapanışı)
   maxSignalsPerRun: num('MAX_SIGNALS_PER_RUN', 0), // kanal başına taramada en fazla sinyal; 0 = sınırsız (işlem kaçmasın)
   strictTrend: bool('STRICT_TREND', true), // üst trendlerden biri ters ise sinyal yok
   // Sadece çekirdek onaylı sinyaller gittiği için kısa tutuldu: geri çekilmeden sonra gelen yeni çekirdek onay da gelsin
