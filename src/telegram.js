@@ -194,7 +194,7 @@ function triggerSection(sig) {
 
 const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
-function indicatorSection(sig) {
+export function indicatorSection(sig) {
   const L = [];
   const icon = (v) => (v === 1 ? '🟢' : v === -1 ? '🔴' : '⚪');
   const groups = [['mom', '🔁 Momentum ve Güç'], ['trend', '📐 Trend Göstergeleri'], ['flow', '💰 Para ve Hacim Akışı'], ['bench', '🌍 Piyasa Yönü']];
@@ -213,14 +213,24 @@ function indicatorSection(sig) {
       L.push(`${icon(v.vote)} <b>${esc(v.name)}</b>${val} · ${esc((sig.desc && sig.desc[v.name]) || v.text)}`);
     }
   }
-  const net = (sig.agree - sig.oppose) / total;
+  // Daha sıkı özet (kullanıcı 03.12: DELL 12/20 lehte + momentum 3/8 iken "destekliyor" yazıyordu)
   const side = sig.dir === 1 ? 'LONG' : 'SHORT';
-  const sum = net >= 0.6 ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
-    : net >= 0.3 ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
-      : net > 0 ? `↗️ İndikatörler ${side} yönüne hafif eğilimli`
+  const share = sig.agree / total;
+  const momVs = sig.votes.filter((v) => IND_GROUP[v.name] === 'mom');
+  const momOk = momVs.filter((v) => v.vote === sig.dir).length;
+  const momWeak = momVs.length > 0 && momOk * 2 < momVs.length;
+  const d = sig.wtDot;
+  const dotAgainst = d && d.dir === -sig.dir && d.barsAgo <= 20;
+  let sum = share >= 0.75 && sig.agree >= 3 * sig.oppose && !momWeak ? `🚀 <b>İndikatörler ${side} yönünü güçlü şekilde destekliyor</b>`
+    : share >= 0.65 && sig.agree >= 2 * sig.oppose ? `💪 <b>İndikatörler ${side} yönünü destekliyor</b>`
+      : sig.agree > sig.oppose ? `↗️ İndikatörler ${side} yönüne hafif eğilimli`
         : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
+  const warns = [];
+  if (momWeak) warns.push(`⚠️ momentum henüz teyit etmiyor (${momOk}/${momVs.length})`);
+  if (dotAgainst) warns.push(`⚠️ WaveTrend ${d.barsAgo === 0 ? 'bu mumda' : `${d.barsAgo} mum önce`} ters yönde (${d.dir === 1 ? 'yeşil' : 'kırmızı'}) yuvarlak verdi`);
   L.push('');
   L.push(`🧭 Özet: ${sum}`);
+  for (const w of warns) L.push(w);
   return L;
 }
 
