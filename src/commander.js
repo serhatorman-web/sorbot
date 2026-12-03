@@ -430,6 +430,19 @@ async function main() {
   const health = await healthCheck(track);
   const signals = await trackSignals(track);
   await missedCheck(signals, track).catch((e) => console.log('kaçan kontrol hatası', e.message));
+  // Tek seferlik teslim kanıtı (kullanıcı 03.12: "BTC-ETH 03:00 sinyali kanalda yok"): 2 Aralık 03:00'te
+  // BTC-ETH kanalına gönderildiği kayıtlı ETH 4sa (no 42) ve BTC 4sa (no 43) mesajları kanalda duruyor mu?
+  // forwardMessage ana sohbete iletir: mesaj kanalda yoksa Telegram "message to forward not found" der.
+  if (!track.teslimKanit && config.telegramToken && !config.dryRun) {
+    const out = [];
+    for (const id of [42, 43]) {
+      const r = await fetch(`https://api.telegram.org/bot${config.telegramToken}/forwardMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: config.telegramChatId, from_chat_id: config.channels.BTCETH, message_id: id }) }).then((x) => x.json()).catch((e) => ({ ok: false, description: e.message }));
+      out.push({ id, ok: r.ok, err: r.description || null, date: r.result?.forward_origin?.date || r.result?.forward_date || null });
+    }
+    track.teslimKanit = { at: now, out };
+    await send(`🔎 <b>Teslim kontrolü</b> · BTC-ETH kanalı, 2 Aralık 03:00\n${out.map((o) => `Mesaj ${o.id} (${o.id === 42 ? 'ETH 4sa SHORT' : 'BTC 4sa SHORT'}): ${o.ok ? '✅ kanalda var (yukarıya iletildi)' : '❌ kanalda yok · ' + o.err}`).join('\n')}`);
+  }
   await dailyReport(signals, track, health, process.argv.includes('--rapor') || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
   await hourlyReport(signals, track, health, process.argv.includes('--saatlik'));
   if (!config.dryRun) saveJson('tracking.json', track);
