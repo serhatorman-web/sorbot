@@ -471,7 +471,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
     // TrendFlex (kullanıcı 03.12): güven skoru = mesajdaki BÜTÜN indikatörler, eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
-    trade: voteScore(v, dir), // eski ağırlıklı skor (tradeScore) kaldırıldı (kullanıcı 03.12): bütün sinyaller 20 indikatörle
+    trade: trig.tflex ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
   };
 }
 

@@ -321,7 +321,7 @@ export function formatSignal(sig, meta) {
 
   // Kısa görünüm (kullanıcı 02.12): kanalda sadece özet görünür, detay dokununca açılan bölümde
   const short = [];
-  // En başta, dikkat çeken işlem skoru (20 indikatör eşit ağırlık, analyze.js voteScore)
+  // En başta, dikkat çeken işlem skoru (geçmiş testle ağırlıklandırılmış, analyze.js tradeScore)
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
@@ -336,9 +336,9 @@ export function formatSignal(sig, meta) {
     const up = sig.uppers || [];
     const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k === 'Çekirdek onay' ? `Çekirdek onay (WaveTrend + RSI + StochRSI + MACD ${sig.mstat?.core.length ?? '-'}/4)` : k);
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
-    lines.splice(1, 0, ...plan, '', '📊 <b>Skor detayı</b>',
-      ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${fmtP(p.max)}`),
-      '');
+    // "Skor detayı" bölümü mesajdan kaldırıldı (kullanıcı 03.12); skor ve etiket üstte kalır, İndikatörler bölümü aynen durur
+    void label2; void fmtP;
+    lines.splice(1, 0, ...plan, '');
   }
   short.push(lines[0]);
   // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
