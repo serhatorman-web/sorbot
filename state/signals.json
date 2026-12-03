@@ -91650,6 +91650,84 @@
    "trigT": 1796270400000,
    "dot": false,
    "trade": 63
+  },
+  {
+   "id": "CYBERUSDT|15m|-1|ssl|1796285716716",
+   "src": "ssl",
+   "symbol": "CYBERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1836,
+   "sl": 0.18578862216701966,
+   "tps": [
+    0.18085544886680785,
+    0.17922275566596071,
+    0.17703413349894107
+   ],
+   "stopPct": 1.1920600038233384,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796285716716,
+   "chatId": "-1005683656719",
+   "messageId": 1726,
+   "live": false,
+   "trigT": 1796284800000,
+   "dot": false,
+   "trade": 92
+  },
+  {
+   "id": "MRVLUSDT|15m|1|ssl|1796285719989",
+   "src": "ssl",
+   "symbol": "MRVLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 157.98,
+   "sl": 157.03832014952235,
+   "tps": [
+    168.84932805980893,
+    170.19932805980895,
+    174.64932805980894
+   ],
+   "stopPct": 0.5960753579425503,
+   "score": 83,
+   "reversal": false,
+   "sentAt": 1796285719989,
+   "chatId": "-1005683656719",
+   "messageId": 1727,
+   "live": false,
+   "trigT": 1796284800000,
+   "dot": false,
+   "trade": 76
+  },
+  {
+   "id": "BTWUSDT|15m|1|ssl|1796285723234",
+   "src": "ssl",
+   "symbol": "BTWUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 2.4195,
+   "sl": 2.3508934982414607,
+   "tps": [
+    2.540897399296584,
+    2.683597399296584,
+    2.748397399296584
+   ],
+   "stopPct": 2.835565272103308,
+   "score": 60,
+   "reversal": false,
+   "sentAt": 1796285723234,
+   "chatId": "-1005683656719",
+   "messageId": 1728,
+   "live": false,
+   "trigT": 1796284800000,
+   "dot": false,
+   "trade": 52
   }
  ]
 }
