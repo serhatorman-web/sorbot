@@ -470,8 +470,16 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     priceChg4: ((ind.k.c[last] - ind.k.c[last - 4]) / ind.k.c[last - 4]) * 100, // OI değişimiyle aynı pencere
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
-    trade: tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
+    // TrendFlex (kullanıcı 03.12): güven skoru = mesajdaki BÜTÜN indikatörler, eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
+    trade: trig.tflex ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
   };
+}
+
+// Bütün indikatörlerin oyları eşit ağırlıkla: her biri 100/n puan. parts mesajdaki "Skor detayı" için.
+export function voteScore(vs, dir) {
+  const w = 100 / vs.length; const parts = {}; let total = 0;
+  for (const x of vs) { const r = x.vote * dir; const pts = r > 0 ? w : r === 0 ? w / 2 : 0; parts[x.name] = { pts, max: w, v: r }; total += pts; }
+  return { total: Math.round(total), parts, equal: true };
 }
 
 /**

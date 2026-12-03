@@ -324,10 +324,12 @@ export function formatSignal(sig, meta) {
   // En başta, dikkat çeken işlem skoru (geçmiş testle ağırlıklandırılmış, analyze.js tradeScore)
   if (sig.trade) {
     const t = sig.trade.total;
-    // Etiket yönle birlikte, 3 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
-    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · altı AL (SHORT'ta SAT); çubuk hep yeşil (kullanıcı 03.12 sınırları)
+    // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
+    // 85+ ÇOK GÜÇLÜ AL · 70+ GÜÇLÜ AL · 55+ AL · altı NÖTR (SHORT'ta SAT; kullanıcı 03.12 tablosu, NÖTR de gönderilir); çubuk hep yeşil (kullanıcı 03.12 sınırları)
     const side = long ? 'AL' : 'SAT';
-    const [icon, label, sq] = t >= 85 ? ['💎', `ÇOK GÜÇLÜ ${side}`, '🟩'] : t >= 70 ? ['💪', `GÜÇLÜ ${side}`, '🟩'] : [long ? '🟢' : '🔴', side, '🟩'];
+    // İkon ve çubuk yönle: AL yeşil, SAT kırmızı (kullanıcı 03.12)
+    const dot = long ? '🟢' : '🔴', bar = long ? '🟩' : '🟥';
+    const [icon, label, sq] = t >= 85 ? [`${dot}💎`, `ÇOK GÜÇLÜ ${side}`, bar] : t >= 70 ? [`${dot}💪`, `GÜÇLÜ ${side}`, bar] : t >= 55 ? [dot, side, bar] : ['⚪', `NÖTR (TrendFlex ${side})`, '🟨'];
     const filled = Math.round(t / 10);
     short.push(`${icon} <b>İŞLEM SKORU ${t}/100 · ${label}</b>`, sq.repeat(filled) + '⬜'.repeat(10 - filled));
     // Detay: her bileşenin puanı (✅ lehte · ➖ nötr, yarım puan · ❌ aleyhte)
@@ -335,7 +337,7 @@ export function formatSignal(sig, meta) {
     const label2 = (k) => (k === 'Üst trend 1' && up[0] ? `${TF_LABEL[up[0].tf] || up[0].tf} trendi` : k === 'Üst trend 2' ? (up[1] ? `${TF_LABEL[up[1].tf] || up[1].tf} trendi` : `${TF_LABEL[up[0]?.tf] || 'üst'} trendi (2)`) : k === 'BTC yönü' && sig.benchName && sig.benchName !== 'BTC' ? `${sig.benchName} yönü` : k === 'Kendi trendi' ? `${tfText} trendi` : k === 'Çekirdek onay' ? `Çekirdek onay (WaveTrend + RSI + StochRSI + MACD ${sig.mstat?.core.length ?? '-'}/4)` : k);
     const fmtP = (x) => (Number.isInteger(x) ? x : x.toFixed(1));
     lines.splice(1, 0, ...plan, '', '📊 <b>Skor detayı</b>',
-      ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${p.max}`),
+      ...Object.entries(sig.trade.parts).map(([k, p]) => `${p.v > 0 ? '✅' : p.v < 0 ? '❌' : '➖'} ${esc(label2(k))}: ${fmtP(p.pts)}/${fmtP(p.max)}`),
       '');
   }
   short.push(lines[0]);
