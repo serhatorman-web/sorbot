@@ -14,7 +14,7 @@ export const config = {
   channels: {
     BTCETH: env.TELEGRAM_CHAT_BTCETH || '-1005750386742', // SORBOT BTC-ETH
     H1H4: env.TELEGRAM_CHAT_H1H4 || '-1005642138940', // SORBOT 1sa Sinyal (eski adı 1sa-4sa; 03.12'den beri sadece 1sa)
-    H4: env.TELEGRAM_CHAT_H4 || '', // SORBOT 4sa Sinyal (03.12 açıldı; boşsa bot adından bulur)
+    H4: env.TELEGRAM_CHAT_H4 || '-1005618270170', // SORBOT 4sa Sinyal (03.12 bot tarafından bulundu)
     M15: env.TELEGRAM_CHAT_M15 || '-1005683656719', // SORBOT 15dk Sinyal (02.12 10:30 bot tarafından bulundu)
   },
   // Eski Kripto / Nasdaq / Emtia kanalları kullanıcı tarafından kaldırıldı. Yeni kanal bulunamazsa sinyal ana sohbete gider.
