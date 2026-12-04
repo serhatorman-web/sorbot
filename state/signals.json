@@ -111374,6 +111374,58 @@
    "trigT": 1796347800000,
    "dot": false,
    "trade": 98
+  },
+  {
+   "id": "AKEUSDT|15m|-1|tf|1796349619722",
+   "src": "tf",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.000743,
+   "sl": 0.0007899031282771855,
+   "tps": [
+    0.0006735612513108742,
+    0.0006491937434456288,
+    0.0006022906151684432
+   ],
+   "stopPct": 6.312668677952299,
+   "score": 81,
+   "reversal": false,
+   "sentAt": 1796349619722,
+   "chatId": "-1005683656719",
+   "messageId": 2328,
+   "live": false,
+   "trigT": 1796348700000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "SWARMSUSDT|15m|-1|tf|1796349623054",
+   "src": "tf",
+   "symbol": "SWARMSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.007132,
+   "sl": 0.007247416777549072,
+   "tps": [
+    0.006914166711019629,
+    0.006634166711019629,
+    0.006519166711019629
+   ],
+   "stopPct": 1.618294693621302,
+   "score": 56,
+   "reversal": true,
+   "sentAt": 1796349623054,
+   "chatId": "-1005683656719",
+   "messageId": 2329,
+   "live": false,
+   "trigT": 1796348700000,
+   "dot": false,
+   "trade": 93
   }
  ]
 }
