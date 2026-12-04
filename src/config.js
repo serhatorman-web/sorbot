@@ -74,7 +74,7 @@ export const config = {
   // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
   // Komutanın sinyal altına yazdığı TP/stop sonuç cevapları (kullanıcı 03.12 kapattı). Açmak için RESULT_REPLIES=1
   resultReplies: bool('RESULT_REPLIES', false),
-  signalSystems: (env.SIGNAL_SYSTEMS || 'tf,ax') // 04.12: TrendFlex + 2. ana sinyal MyTeci Apex (B-Xtrender kapalı; SIGNAL_SYSTEMS=tf,bx ile açılır) (st,ssl kapalı; SIGNAL_SYSTEMS=tf,st,ssl ile açılır)
+  signalSystems: (env.SIGNAL_SYSTEMS || 'tf') // 04.12: sadece TrendFlex (MyTeci Apex ve B-Xtrender kapalı; SIGNAL_SYSTEMS=tf,ax / tf,bx ile açılır) (st,ssl kapalı; SIGNAL_SYSTEMS=tf,st,ssl ile açılır)
     .toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
   // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
