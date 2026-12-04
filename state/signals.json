@@ -113752,6 +113752,56 @@
    "live": false,
    "dot": false,
    "trade": 62
+  },
+  {
+   "id": "PIEVERSEUSDT|15m|1|tf|1796369416402",
+   "src": "tf",
+   "symbol": "PIEVERSEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 2.6309,
+   "sl": 2.5977613277633425,
+   "tps": [
+    2.7284645311053373,
+    2.7621645311053373,
+    2.830264531105337
+   ],
+   "stopPct": 1.2595945203792454,
+   "score": 47,
+   "reversal": true,
+   "sentAt": 1796369416402,
+   "chatId": "-1005683656719",
+   "messageId": 2404,
+   "live": false,
+   "trigT": 1796368500000,
+   "dot": false,
+   "trade": 68
+  },
+  {
+   "id": "AVAAIUSDT|5m|-1|1796369422402",
+   "symbol": "AVAAIUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.006065,
+   "sl": 0.006165213299385528,
+   "tps": [
+    0.005939485319754211,
+    0.005631485319754211,
+    0.005344485319754211
+   ],
+   "stopPct": 1.6523215067687995,
+   "score": 83,
+   "reversal": false,
+   "sentAt": 1796369422402,
+   "chatId": "-1005683656719",
+   "messageId": 2405,
+   "live": false,
+   "dot": false,
+   "trade": 94
   }
  ]
 }
