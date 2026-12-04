@@ -122168,6 +122168,84 @@
    "trigT": 1796416200000,
    "dot": false,
    "trade": 90
+  },
+  {
+   "id": "CKBUSDT|15m|1|tf|1796418019524",
+   "src": "tf",
+   "symbol": "CKBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0009712,
+   "sl": 0.0009473215546556206,
+   "tps": [
+    0.0010041886218622482,
+    0.0010520886218622482,
+    0.0010762886218622482
+   ],
+   "stopPct": 2.4586537628067746,
+   "score": 80,
+   "reversal": false,
+   "sentAt": 1796418019524,
+   "chatId": "-1005683656719",
+   "messageId": 2668,
+   "live": false,
+   "trigT": 1796417100000,
+   "dot": false,
+   "trade": 83
+  },
+  {
+   "id": "INTCUSDT|15m|-1|tf|1796418022769",
+   "src": "tf",
+   "symbol": "INTCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 58.65,
+   "sl": 59.06365686478309,
+   "tps": [
+    57.85946274591324,
+    57.12946274591324,
+    56.83946274591324
+   ],
+   "stopPct": 0.7052972971578734,
+   "score": 73,
+   "reversal": false,
+   "sentAt": 1796418022769,
+   "chatId": "-1005683656719",
+   "messageId": 2669,
+   "live": false,
+   "trigT": 1796417100000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "DEXEUSDT|15m|1|tf|1796418026025",
+   "src": "tf",
+   "symbol": "DEXEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.026,
+   "sl": 1.0105384436941016,
+   "tps": [
+    1.0426153774776408,
+    1.0586153774776408,
+    1.0736153774776407
+   ],
+   "stopPct": 1.5069742988205073,
+   "score": 19,
+   "reversal": true,
+   "sentAt": 1796418026025,
+   "chatId": "-1005683656719",
+   "messageId": 2670,
+   "live": false,
+   "trigT": 1796417100000,
+   "dot": false,
+   "trade": 50
   }
  ]
 }
