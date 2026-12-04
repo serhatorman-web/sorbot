@@ -120212,6 +120212,58 @@
    "live": false,
    "dot": false,
    "trade": 81
+  },
+  {
+   "id": "PUMPUSDT|15m|-1|tf|1796406316735",
+   "src": "tf",
+   "symbol": "PUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.002521,
+   "sl": 0.002557128326216143,
+   "tps": [
+    0.0024652513304864575,
+    0.002374251330486457,
+    0.0022982513304864575
+   ],
+   "stopPct": 1.4330950502238542,
+   "score": 92,
+   "reversal": false,
+   "sentAt": 1796406316735,
+   "chatId": "-1005683656719",
+   "messageId": 2612,
+   "live": false,
+   "trigT": 1796405400000,
+   "dot": false,
+   "trade": 98
+  },
+  {
+   "id": "INJUSDT|15m|-1|tf|1796406320044",
+   "src": "tf",
+   "symbol": "INJUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 6.094,
+   "sl": 6.209323483188329,
+   "tps": [
+    5.968329393275332,
+    5.733329393275332,
+    5.675329393275332
+   ],
+   "stopPct": 1.8924102918990566,
+   "score": 63,
+   "reversal": false,
+   "sentAt": 1796406320044,
+   "chatId": "-1005683656719",
+   "messageId": 2613,
+   "live": false,
+   "trigT": 1796405400000,
+   "dot": false,
+   "trade": 80
   }
  ]
 }
