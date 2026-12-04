@@ -350,7 +350,9 @@ export function formatSignal(sig, meta) {
   // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
   if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.src === 'ax'
+  short.push(sig.src === 'bx'
+    ? `${long ? '🟢' : '🔴'} <b>B-XTRENDER ${long ? 'AL · yeşil nokta' : 'SAT · kırmızı nokta'}</b> · ${tfText} mum kapanışı`
+    : sig.src === 'ax'
     ? `${long ? '🟢' : '🔴'} <b>MYTECI APEX ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
     : sig.src === 'tf'
     ? `${long ? '🟢' : '🔴'} <b>TRENDFLEX ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`

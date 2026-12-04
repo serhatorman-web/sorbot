@@ -13,6 +13,7 @@ import { supertrend } from './indicators.js';
 import { ssl } from './ssl.js';
 import { trendflex } from './trendflex.js';
 import { apex } from './apex.js';
+import { bxtrender } from './bxtrender.js';
 import { loadSymbols } from './symbols.js';
 import { ensureChannels } from './channels.js';
 
@@ -305,8 +306,9 @@ async function lateSend(m, s, info, tick) {
 // ---------- 2b) KAÇAN SİNYAL KONTROLÜ (kullanıcı 03.12: "komutan kontrol etsin") ----------
 // Her turda: son kontrolden bu yana kapanan 15dk/1sa/4sa mumlarında Supertrend dönüşü ve SSL Hybrid AL/SAT
 // etiketlerini botla aynı formülle yeniden hesaplar, gönderilen sinyallerle karşılaştırır; gelmeyen varsa hemen bildirir.
-const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', ax: 'MYTECI APEX' };
+const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', ax: 'MYTECI APEX', bx: 'B-XTRENDER' };
 const AX_START = '2026-12-03T20:00:00.000Z'; // MyTeci Apex ana sinyal açılışı (WaveTrend yerine): öncesi kaçan sayılmaz
+const BX_START = '2026-12-04T09:30:00.000Z'; // B-Xtrender ana sinyal açılışı: öncesi kaçan sayılmaz
 async function missedCheck(signals, track) {
   const to = now - 8 * 60e3; const from = Math.max(track.lastMissCheck ?? to - 3600e3, now - 3 * 3600e3);
   if (to <= from) return [];
@@ -319,7 +321,7 @@ async function missedCheck(signals, track) {
       try {
         const k = await B.klines(sym, tf);
         const n = k.c.length; if (n < 120) continue;
-        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k).signal; const ag = apex(k).signal;
+        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k).signal; const ag = apex(k).signal; const bg = bxtrender(k).signal;
         for (let i = n - 1; i > 0; i--) {
           const closeT = k.t[i] + TF_MS[tf]; if (closeT <= from) break; if (closeT > to) continue;
           checked++;
@@ -330,6 +332,7 @@ async function missedCheck(signals, track) {
           if (config.signalSystems.includes('tf') && tg[i] && closeT >= Date.parse('2026-12-03T13:30:00.000Z')) list.push([tg[i], 'tf']);
           // MyTeci Apex 2. ana sinyal 03.12 akşam açıldı (WaveTrend yerine)
           if (config.signalSystems.includes('ax') && ag[i] && closeT >= Date.parse(AX_START)) list.push([ag[i], 'ax']);
+          if (config.signalSystems.includes('bx') && bg[i] && closeT >= Date.parse(BX_START)) list.push([bg[i], 'bx']);
           for (const [dir, src] of list) if (!sent(sym, tf, dir, src, k.t[i])) miss.push({ sym, tf, dir, src, t: k.t[i] });
         }
       } catch (e) { console.log('kaçan kontrol', sym, tf, e.message); }
@@ -371,7 +374,7 @@ async function hourlyReport(signals, track, health, force) {
   if (!force && (track.lastHourly === key || hourTR === 0)) return; // 00:00'da günlük rapor gider
   const H = 3600e3; const st = (s) => track.signals?.[s.id];
   const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
-  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : s.src === 'ax' ? 'Apex' : 'Supertrend');
+  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : s.src === 'ax' ? 'Apex' : s.src === 'bx' ? 'B-Xtrender' : 'Supertrend');
   const fresh = signals.filter((s) => now - s.sentAt < H);
   const bySys = {}; for (const s of fresh) { const k = sys(s); (bySys[k] ||= { L: 0, S: 0 })[s.dir === 1 ? 'L' : 'S']++; }
   // Son 1 saatteki sonuçlar
@@ -442,7 +445,7 @@ async function dailyReport(signals, track, health, force) {
   const byTf = {};
   for (const { s, r } of Rs) {
     // 2. sistem (SSL Hybrid) ayrı satırda: iki sistem canlıda karşılaştırılsın
-    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : s.src === 'ax' ? ' · Apex' : '');
+    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : s.src === 'ax' ? ' · Apex' : s.src === 'bx' ? ' · B-Xtrender' : '');
     (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
     if (st(s)?.hit >= 1 || (s.exit === 'flip' && r > 0)) byTf[k].win++;
     byTf[k].R += r;

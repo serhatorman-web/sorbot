@@ -4,6 +4,7 @@ import { featuresOf, SKOR_AGIRLIK } from './skor.js';
 import { ssl } from './ssl.js';
 import { trendflex } from './trendflex.js';
 import { apex } from './apex.js';
+import { bxtrender } from './bxtrender.js';
 import { srPlan } from './levels.js';
 
 const ok = Number.isFinite;
@@ -26,7 +27,8 @@ export function compute(k) {
     atr: I.atr(h, l, c, 14),
     st: I.supertrend(h, l, c, 10, 3),
     ssl: ssl(k), // 2. sinyal sistemi: SSL Hybrid Advanced Buy/Sell (03.12 kapatıldı; skordaki SSL kalemi için hesaplanıyor)
-    apex: apex(k), // 2. ana sinyal (03.12 akşam): MyTeci Apex Buy/Sell
+    bx: bxtrender(k), // 2. ana sinyal (04.12): B-Xtrender yeşil/kırmızı nokta
+    apex: apex(k), // kapalı sinyal (03.12 akşam): MyTeci Apex Buy/Sell
     tflex: trendflex(k), // ana sinyal (03.12): kullanıcının TrendFlex_Algo BUY/SELL etiketi
     obv: I.obv(c, v),
     cci: I.cci(h, l, c, 20),
@@ -331,7 +333,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   // src: 'st' = 1. sistem (Supertrend), 'ssl' = 2. sistem (SSL Hybrid Advanced). İkisi aynı akış, sadece tetik farklı (kullanıcı 02.12)
   const src = opts.src || 'st';
   // 'tf' = TrendFlex_Algo (03.12 kullanıcı: 'sadece trendflex ana sinyal, diğerlerini kapat, baraj koyma')
-  const stMain = !forced && (src === 'ssl' || src === 'tf' || src === 'ax' || config.signalSource === 'st') && config.stMainTfs.includes(tf);
+  const stMain = !forced && (src === 'ssl' || src === 'tf' || src === 'ax' || src === 'bx' || config.signalSource === 'st') && config.stMainTfs.includes(tf);
   for (let back = 0; back < config.triggerLookback && !trig; back++) {
     const i = last - back;
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
@@ -346,6 +348,12 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
       continue;
     }
     // 'ax' = 2. ana sinyal MyTeci Apex Buy/Sell (kullanıcı 03.12 akşam: WaveTrend yerine, TrendFlex ile aynı şekilde, barajsız)
+    // 'bx' = 2. ana sinyal B-Xtrender @Puppytherapy yeşil/kırmızı nokta (kullanıcı 04.12, barajsız)
+    if (stMain && src === 'bx') {
+      const sg = ind.bx.signal[i];
+      if (sg) { trig = { i, dir: sg, names: [`B-Xtrender ${sg === 1 ? 'yeşil' : 'kırmızı'} nokta`], stMain: true, bx: true }; break; }
+      continue;
+    }
     if (stMain && src === 'ax') {
       const sg = ind.apex.signal[i];
       if (sg) { trig = { i, dir: sg, names: [`MyTeci Apex ${sg === 1 ? 'AL' : 'SAT'}`], stMain: true, apex: true }; break; }
@@ -463,7 +471,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   if (reversal) leverage = Math.max(1, Math.floor(leverage / 2)); // trend dönüşü denemesi → kaldıraç yarıya
 
   return {
-    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.ssl ? 'ssl' : trig.tflex ? 'tf' : trig.apex ? 'ax' : undefined,
+    symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.ssl ? 'ssl' : trig.tflex ? 'tf' : trig.apex ? 'ax' : trig.bx ? 'bx' : undefined,
     confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
@@ -479,7 +487,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
     // TrendFlex (kullanıcı 03.12): güven skoru = mesajdaki BÜTÜN indikatörler, eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
-    trade: trig.tflex || trig.apex ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
+    trade: trig.tflex || trig.apex || trig.bx ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
   };
 }
 
