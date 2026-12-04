@@ -114864,6 +114864,84 @@
    "trigT": 1796373000000,
    "dot": false,
    "trade": 100
+  },
+  {
+   "id": "1000LUNCUSDT|15m|1|tf|1796374816419",
+   "src": "tf",
+   "symbol": "1000LUNCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.04089,
+   "sl": 0.04047275787814694,
+   "tps": [
+    0.04157510315125878,
+    0.041885103151258776,
+    0.04234510315125878
+   ],
+   "stopPct": 1.0204013740598203,
+   "score": 64,
+   "reversal": true,
+   "sentAt": 1796374816419,
+   "chatId": "-1005683656719",
+   "messageId": 2442,
+   "live": false,
+   "trigT": 1796373900000,
+   "dot": false,
+   "trade": 83
+  },
+  {
+   "id": "RAREUSDT|1h|1|tf|1796374817043",
+   "src": "tf",
+   "symbol": "RAREUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.01191,
+   "sl": 0.011553917009827067,
+   "tps": [
+    0.012625566803930826,
+    0.013035566803930827,
+    0.013355566803930827
+   ],
+   "stopPct": 2.9897816135426853,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796374817043,
+   "chatId": "-1005642138940",
+   "messageId": 662,
+   "live": false,
+   "trigT": 1796371200000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "EVAAUSDT|1h|-1|tf|1796374820319",
+   "src": "tf",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 4.3683,
+   "sl": 7.580905195187412,
+   "tps": [
+    1.1556948048125877,
+    -2.0569103903748243,
+    -5.269515585562237
+   ],
+   "stopPct": 73.54360266436399,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796374820319,
+   "chatId": "-1005642138940",
+   "messageId": 663,
+   "live": false,
+   "trigT": 1796371200000,
+   "dot": false,
+   "trade": 100
   }
  ]
 }
