@@ -112204,6 +112204,84 @@
    "trigT": 1796355000000,
    "dot": false,
    "trade": 90
+  },
+  {
+   "id": "JTOUSDT|15m|-1|tf|1796356819992",
+   "src": "tf",
+   "symbol": "JTOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.2034,
+   "sl": 0.20907214684297853,
+   "tps": [
+    0.19772785315702146,
+    0.19205570631404292,
+    0.1863835594710644
+   ],
+   "stopPct": 2.7886660978262228,
+   "score": 82,
+   "reversal": false,
+   "sentAt": 1796356819992,
+   "chatId": "-1005683656719",
+   "messageId": 2357,
+   "live": false,
+   "trigT": 1796355900000,
+   "dot": false,
+   "trade": 85
+  },
+  {
+   "id": "QQQUSDT|1h|-1|tf|1796356820515",
+   "src": "tf",
+   "symbol": "QQQUSDT",
+   "group": "NASDAQ",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 660.54,
+   "sl": 663.8701715100324,
+   "tps": [
+    655.3980686040129,
+    650.2880686040129,
+    646.1180686040129
+   ],
+   "stopPct": 0.5041589472299051,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796356820515,
+   "chatId": "-1005642138940",
+   "messageId": 650,
+   "live": false,
+   "trigT": 1796353200000,
+   "dot": false,
+   "trade": 75
+  },
+  {
+   "id": "BIGTIMEUSDT|1h|1|tf|1796356823763",
+   "src": "tf",
+   "symbol": "BIGTIMEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.004409,
+   "sl": 0.004177231190562094,
+   "tps": [
+    0.004746292476224837,
+    0.005044292476224837,
+    0.005418292476224837
+   ],
+   "stopPct": 5.256720558809387,
+   "score": 49,
+   "reversal": true,
+   "sentAt": 1796356823763,
+   "chatId": "-1005642138940",
+   "messageId": 651,
+   "live": false,
+   "trigT": 1796353200000,
+   "dot": false,
+   "trade": 75
   }
  ]
 }
