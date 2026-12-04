@@ -112126,6 +112126,58 @@
    "trigT": 1796353200000,
    "dot": false,
    "trade": 98
+  },
+  {
+   "id": "YBUSDT|15m|1|tf|1796355021449",
+   "src": "tf",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.07068,
+   "sl": 0.06978074857764177,
+   "tps": [
+    0.07257229943105671,
+    0.07344229943105672,
+    0.07992229943105672
+   ],
+   "stopPct": 1.2722855438005594,
+   "score": 91,
+   "reversal": false,
+   "sentAt": 1796355021450,
+   "chatId": "-1005683656719",
+   "messageId": 2354,
+   "live": false,
+   "trigT": 1796354100000,
+   "dot": false,
+   "trade": 98
+  },
+  {
+   "id": "EVAAUSDT|15m|-1|tf|1796355024691",
+   "src": "tf",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 8.6282,
+   "sl": 10.52218663441421,
+   "tps": [
+    4.514554653765684,
+    2.1996546537656836,
+    1.252661336558579
+   ],
+   "stopPct": 21.95112114246552,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796355024691,
+   "chatId": "-1005683656719",
+   "messageId": 2355,
+   "live": false,
+   "trigT": 1796354100000,
+   "dot": false,
+   "trade": 98
   }
  ]
 }
