@@ -307,7 +307,7 @@ async function lateSend(m, s, info, tick) {
 // Her turda: son kontrolden bu yana kapanan 15dk/1sa/4sa mumlarında Supertrend dönüşü ve SSL Hybrid AL/SAT
 // etiketlerini botla aynı formülle yeniden hesaplar, gönderilen sinyallerle karşılaştırır; gelmeyen varsa hemen bildirir.
 const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', ax: 'MYTECI APEX', bx: 'B-XTRENDER' };
-const AX_START = '2026-12-03T20:00:00.000Z'; // MyTeci Apex ana sinyal açılışı (WaveTrend yerine): öncesi kaçan sayılmaz
+const AX_START = '2026-12-04T09:45:00.000Z'; // MyTeci Apex 2. ana sinyal yeniden açılışı (04.12): öncesi kaçan sayılmaz
 const BX_START = '2026-12-04T09:30:00.000Z'; // B-Xtrender ana sinyal açılışı: öncesi kaçan sayılmaz
 async function missedCheck(signals, track) {
   const to = now - 8 * 60e3; const from = Math.max(track.lastMissCheck ?? to - 3600e3, now - 3 * 3600e3);
