@@ -111224,6 +111224,58 @@
    "live": false,
    "dot": false,
    "trade": 93
+  },
+  {
+   "id": "APEUSDT|15m|-1|tf|1796346022337",
+   "src": "tf",
+   "symbol": "APEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0512,
+   "sl": 0.05512951901327481,
+   "tps": [
+    0.0472704809867252,
+    0.043340961973450394,
+    0.03941144296017559
+   ],
+   "stopPct": 7.674841822802351,
+   "score": 84,
+   "reversal": false,
+   "sentAt": 1796346022337,
+   "chatId": "-1005683656719",
+   "messageId": 2323,
+   "live": false,
+   "trigT": 1796345100000,
+   "dot": false,
+   "trade": 90
+  },
+  {
+   "id": "MARSCOINUSDT|1h|-1|tf|1796346022830",
+   "src": "tf",
+   "symbol": "MARSCOINUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.03794,
+   "sl": 0.039711309139106435,
+   "tps": [
+    0.035660523655642574,
+    0.032580523655642575,
+    0.03169052365564257
+   ],
+   "stopPct": 4.668711489473994,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796346022830,
+   "chatId": "-1005642138940",
+   "messageId": 646,
+   "live": false,
+   "trigT": 1796342400000,
+   "dot": false,
+   "trade": 85
   }
  ]
 }
