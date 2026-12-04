@@ -122090,6 +122090,58 @@
    "live": false,
    "dot": false,
    "trade": 93
+  },
+  {
+   "id": "SWARMSUSDT|15m|-1|tf|1796416219150",
+   "src": "tf",
+   "symbol": "SWARMSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.006916,
+   "sl": 0.007055338903451645,
+   "tps": [
+    0.006632135561380658,
+    0.006517135561380658,
+    0.006372135561380658
+   ],
+   "stopPct": 2.0147325542458696,
+   "score": 68,
+   "reversal": true,
+   "sentAt": 1796416219150,
+   "chatId": "-1005683656719",
+   "messageId": 2665,
+   "live": false,
+   "trigT": 1796415300000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "RKLBUSDT|15m|-1|tf|1796416222383",
+   "src": "tf",
+   "symbol": "RKLBUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 56.44,
+   "sl": 57.36308099221766,
+   "tps": [
+    55.20323239688707,
+    54.31323239688707,
+    53.47323239688707
+   ],
+   "stopPct": 1.6355084908179718,
+   "score": 67,
+   "reversal": true,
+   "sentAt": 1796416222383,
+   "chatId": "-1005683656719",
+   "messageId": 2666,
+   "live": false,
+   "trigT": 1796415300000,
+   "dot": false,
+   "trade": 93
   }
  ]
 }
