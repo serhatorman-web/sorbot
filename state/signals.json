@@ -111152,6 +111152,54 @@
    "live": false,
    "dot": false,
    "trade": 82
+  },
+  {
+   "id": "BERAUSDT|5m|1|1796342594015",
+   "symbol": "BERAUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "pump",
+   "dir": 1,
+   "entry": 0.0754,
+   "sl": 0.07510252884704013,
+   "tps": [
+    0.07596101153881604,
+    0.07636101153881604,
+    0.07656101153881605
+   ],
+   "stopPct": 0.3945240755435817,
+   "score": 35,
+   "reversal": false,
+   "sentAt": 1796342594015,
+   "chatId": "-1005683656719",
+   "messageId": 2320,
+   "live": false,
+   "dot": false,
+   "trade": 56
+  },
+  {
+   "id": "VANAUSDT|5m|-1|1796342597255",
+   "symbol": "VANAUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.6276,
+   "sl": 0.6333687431725129,
+   "tps": [
+    0.6185874972690051,
+    0.6100874972690051,
+    0.6059874972690051
+   ],
+   "stopPct": 0.9191751390237186,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796342597255,
+   "chatId": "-1005683656719",
+   "messageId": 2321,
+   "live": false,
+   "dot": false,
+   "trade": 70
   }
  ]
 }
