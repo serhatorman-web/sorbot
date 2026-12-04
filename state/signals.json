@@ -112306,6 +112306,84 @@
    "live": false,
    "dot": false,
    "trade": 67
+  },
+  {
+   "id": "ZILUSDT|15m|-1|tf|1796357720817",
+   "src": "tf",
+   "symbol": "ZILUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.000805,
+   "sl": 0.0008127394785354254,
+   "tps": [
+    0.0007936957914141702,
+    0.0007726957914141702,
+    0.0007606957914141702
+   ],
+   "stopPct": 0.9614259050217835,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796357720817,
+   "chatId": "-1005683656719",
+   "messageId": 2359,
+   "live": false,
+   "trigT": 1796356800000,
+   "dot": false,
+   "trade": 93
+  },
+  {
+   "id": "MMTUSDT|15m|1|tf|1796357724079",
+   "src": "tf",
+   "symbol": "MMTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.1082,
+   "sl": 0.10653434287598675,
+   "tps": [
+    0.1101537371503947,
+    0.11245373715039471,
+    0.1141537371503947
+   ],
+   "stopPct": 1.5394243290325869,
+   "score": 61,
+   "reversal": true,
+   "sentAt": 1796357724079,
+   "chatId": "-1005683656719",
+   "messageId": 2360,
+   "live": false,
+   "trigT": 1796356800000,
+   "dot": false,
+   "trade": 83
+  },
+  {
+   "id": "MOVEUSDT|15m|1|tf|1796357727343",
+   "src": "tf",
+   "symbol": "MOVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.004393,
+   "sl": 0.004294885423151079,
+   "tps": [
+    0.004525154169260432,
+    0.004614154169260432,
+    0.004783154169260432
+   ],
+   "stopPct": 2.2334299305467993,
+   "score": 61,
+   "reversal": true,
+   "sentAt": 1796357727343,
+   "chatId": "-1005683656719",
+   "messageId": 2361,
+   "live": false,
+   "trigT": 1796356800000,
+   "dot": false,
+   "trade": 98
   }
  ]
 }
