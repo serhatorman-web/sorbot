@@ -121264,6 +121264,58 @@
    "live": false,
    "dot": false,
    "trade": 97
+  },
+  {
+   "id": "PARTIUSDT|15m|-1|tf|1796408117222",
+   "src": "tf",
+   "symbol": "PARTIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.02871,
+   "sl": 0.029239948256029227,
+   "tps": [
+    0.02778197930241169,
+    0.02722197930241169,
+    0.02679197930241169
+   ],
+   "stopPct": 1.845866443849627,
+   "score": 82,
+   "reversal": false,
+   "sentAt": 1796408117222,
+   "chatId": "-1005683656719",
+   "messageId": 2647,
+   "live": false,
+   "trigT": 1796407200000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "EDENUSDT|15m|-1|tf|1796408120475",
+   "src": "tf",
+   "symbol": "EDENUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.03884,
+   "sl": 0.03931924746928185,
+   "tps": [
+    0.03802769898771274,
+    0.03689769898771274,
+    0.03665807525307181
+   ],
+   "stopPct": 1.2339018261633665,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796408120475,
+   "chatId": "-1005683656719",
+   "messageId": 2648,
+   "live": false,
+   "trigT": 1796407200000,
+   "dot": false,
+   "trade": 83
   }
  ]
 }
