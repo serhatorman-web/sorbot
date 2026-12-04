@@ -120136,6 +120136,58 @@
    "live": false,
    "dot": false,
    "trade": 73
+  },
+  {
+   "id": "EULUSDT|15m|-1|tf|1796405416607",
+   "src": "tf",
+   "symbol": "EULUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.7437,
+   "sl": 0.7570327657537101,
+   "tps": [
+    0.7253931063014841,
+    0.708893106301484,
+    0.7004931063014841
+   ],
+   "stopPct": 1.7927612953758394,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796405416607,
+   "chatId": "-1005683656719",
+   "messageId": 2609,
+   "live": false,
+   "trigT": 1796404500000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "KITEUSDT|15m|-1|tf|1796405419887",
+   "src": "tf",
+   "symbol": "KITEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.10499,
+   "sl": 0.10835620775604554,
+   "tps": [
+    0.10128848310241821,
+    0.0955784831024182,
+    0.09389537922439543
+   ],
+   "stopPct": 3.2062175026626742,
+   "score": 85,
+   "reversal": false,
+   "sentAt": 1796405419887,
+   "chatId": "-1005683656719",
+   "messageId": 2610,
+   "live": false,
+   "trigT": 1796404500000,
+   "dot": false,
+   "trade": 100
   }
  ]
 }
