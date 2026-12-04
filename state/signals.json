@@ -115924,6 +115924,32 @@
    "live": false,
    "dot": false,
    "trade": 64
+  },
+  {
+   "id": "TRXUSDT|15m|1|tf|1796382917802",
+   "src": "tf",
+   "symbol": "TRXUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.2817,
+   "sl": 0.28094824509533334,
+   "tps": [
+    0.28448729803813333,
+    0.28500729803813335,
+    0.28792729803813333
+   ],
+   "stopPct": 0.2668636509288847,
+   "score": 55,
+   "reversal": true,
+   "sentAt": 1796382917802,
+   "chatId": "-1005683656719",
+   "messageId": 2478,
+   "live": false,
+   "trigT": 1796382000000,
+   "dot": false,
+   "trade": 80
   }
  ]
 }
