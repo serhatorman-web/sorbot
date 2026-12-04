@@ -121392,6 +121392,58 @@
    "trigT": 1796408100000,
    "dot": false,
    "trade": 60
+  },
+  {
+   "id": "STRKUSDT|15m|-1|tf|1796409917645",
+   "src": "tf",
+   "symbol": "STRKUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0323,
+   "sl": 0.0333497284282463,
+   "tps": [
+    0.03082789137129852,
+    0.02985789137129852,
+    0.02866789137129852
+   ],
+   "stopPct": 3.249933214384827,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796409917645,
+   "chatId": "-1005683656719",
+   "messageId": 2652,
+   "live": false,
+   "trigT": 1796409000000,
+   "dot": false,
+   "trade": 88
+  },
+  {
+   "id": "INTCUSDT|15m|1|tf|1796409920981",
+   "src": "tf",
+   "symbol": "INTCUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 59.98,
+   "sl": 59.37388144214578,
+   "tps": [
+    61.67555257685831,
+    62.505552576858314,
+    63.12555257685831
+   ],
+   "stopPct": 1.0105344412374402,
+   "score": 43,
+   "reversal": false,
+   "sentAt": 1796409920981,
+   "chatId": "-1005683656719",
+   "messageId": 2653,
+   "live": false,
+   "trigT": 1796409000000,
+   "dot": false,
+   "trade": 65
   }
  ]
 }
