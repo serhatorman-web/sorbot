@@ -116100,6 +116100,58 @@
    "live": false,
    "dot": false,
    "trade": 54
+  },
+  {
+   "id": "ZKUSDT|4h|-1|tf|1796385616316",
+   "src": "tf",
+   "symbol": "ZKUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.005517,
+   "sl": 0.006033760636279736,
+   "tps": [
+    0.005000239363720264,
+    0.004483478727440528,
+    0.003966718091160792
+   ],
+   "stopPct": 9.366696325534459,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796385616316,
+   "chatId": "-1005618270170",
+   "messageId": 57,
+   "live": false,
+   "trigT": 1796371200000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "ORDIUSDT|4h|-1|tf|1796385619667",
+   "src": "tf",
+   "symbol": "ORDIUSDT",
+   "group": "KRIPTO",
+   "tf": "4h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 2.464,
+   "sl": 2.611500866738193,
+   "tps": [
+    2.305400346695277,
+    2.090400346695277,
+    0.9064003466952772
+   ],
+   "stopPct": 5.9862364747643335,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796385619667,
+   "chatId": "-1005618270170",
+   "messageId": 58,
+   "live": false,
+   "trigT": 1796371200000,
+   "dot": false,
+   "trade": 98
   }
  ]
 }
