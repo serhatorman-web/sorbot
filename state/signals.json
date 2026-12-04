@@ -121834,6 +121834,58 @@
    "trigT": 1796410800000,
    "dot": false,
    "trade": 73
+  },
+  {
+   "id": "BULLAUSDT|15m|1|tf|1796413519546",
+   "src": "tf",
+   "symbol": "BULLAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.06293,
+   "sl": 0.05763279290994276,
+   "tps": [
+    0.0721951171639771,
+    0.07839511716397711,
+    0.0811651171639771
+   ],
+   "stopPct": 8.417618131347906,
+   "score": 79,
+   "reversal": false,
+   "sentAt": 1796413519546,
+   "chatId": "-1005683656719",
+   "messageId": 2659,
+   "live": false,
+   "trigT": 1796412600000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "PARTIUSDT|15m|1|tf|1796413522783",
+   "src": "tf",
+   "symbol": "PARTIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.02971,
+   "sl": 0.028185989615862626,
+   "tps": [
+    0.03227039584634505,
+    0.03384039584634505,
+    0.03493039584634505
+   ],
+   "stopPct": 5.1296209496377445,
+   "score": 24,
+   "reversal": true,
+   "sentAt": 1796413522783,
+   "chatId": "-1005683656719",
+   "messageId": 2660,
+   "live": false,
+   "trigT": 1796412600000,
+   "dot": false,
+   "trade": 50
   }
  ]
 }
