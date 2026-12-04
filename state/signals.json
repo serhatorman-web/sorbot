@@ -121340,6 +121340,58 @@
    "live": false,
    "dot": false,
    "trade": 77
+  },
+  {
+   "id": "MONUSDT|15m|1|tf|1796409017621",
+   "src": "tf",
+   "symbol": "MONUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.00837,
+   "sl": 0.008219562953267893,
+   "tps": [
+    0.008523825181307157,
+    0.008773825181307156,
+    0.008913825181307157
+   ],
+   "stopPct": 1.7973362811482385,
+   "score": 58,
+   "reversal": true,
+   "sentAt": 1796409017621,
+   "chatId": "-1005683656719",
+   "messageId": 2650,
+   "live": false,
+   "trigT": 1796408100000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "BLESSUSDT|15m|-1|tf|1796409020928",
+   "src": "tf",
+   "symbol": "BLESSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.01401,
+   "sl": 0.01473138641978695,
+   "tps": [
+    0.01264895456791478,
+    0.01175695456791478,
+    0.01113595456791478
+   ],
+   "stopPct": 5.1490822254600355,
+   "score": 35,
+   "reversal": true,
+   "sentAt": 1796409020928,
+   "chatId": "-1005683656719",
+   "messageId": 2651,
+   "live": false,
+   "trigT": 1796408100000,
+   "dot": false,
+   "trade": 60
   }
  ]
 }
