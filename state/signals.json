@@ -119648,6 +119648,58 @@
    "trigT": 1796400000000,
    "dot": false,
    "trade": 88
+  },
+  {
+   "id": "ZILUSDT|15m|-1|tf|1796401828621",
+   "src": "tf",
+   "symbol": "ZILUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.000801,
+   "sl": 0.0008121398973609564,
+   "tps": [
+    0.0007898559589443826,
+    0.0007728559589443826,
+    0.0007608559589443826
+   ],
+   "stopPct": 1.3907487342018037,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796401828621,
+   "chatId": "-1005683656719",
+   "messageId": 2597,
+   "live": false,
+   "trigT": 1796400900000,
+   "dot": false,
+   "trade": 85
+  },
+  {
+   "id": "AEROUSDT|15m|-1|tf|1796401836890",
+   "src": "tf",
+   "symbol": "AEROUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.3509,
+   "sl": 0.3548426881576343,
+   "tps": [
+    0.34197707526305376,
+    0.3400057311842366,
+    0.33803438710541944
+   ],
+   "stopPct": 1.1235930913748424,
+   "score": 75,
+   "reversal": false,
+   "sentAt": 1796401836890,
+   "chatId": "-1005683656719",
+   "messageId": 2598,
+   "live": false,
+   "trigT": 1796400900000,
+   "dot": false,
+   "trade": 93
   }
  ]
 }
