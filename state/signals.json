@@ -117162,6 +117162,58 @@
    "trigT": 1796389200000,
    "dot": false,
    "trade": 98
+  },
+  {
+   "id": "RIVERUSDT|15m|-1|tf|1796391016494",
+   "src": "tf",
+   "symbol": "RIVERUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.8329,
+   "sl": 0.8728370800405898,
+   "tps": [
+    0.751034832016236,
+    0.7115348320162359,
+    0.6762348320162359
+   ],
+   "stopPct": 4.794942975217893,
+   "score": 65,
+   "reversal": false,
+   "sentAt": 1796391016494,
+   "chatId": "-1005683656719",
+   "messageId": 2523,
+   "live": false,
+   "trigT": 1796390100000,
+   "dot": false,
+   "trade": 78
+  },
+  {
+   "id": "QNTUSDT|15m|1|tf|1796391019824",
+   "src": "tf",
+   "symbol": "QNTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 135.74,
+   "sl": 134.7073594132114,
+   "tps": [
+    136.95894376528457,
+    138.53894376528456,
+    139.71894376528456
+   ],
+   "stopPct": 0.7607489220484767,
+   "score": 45,
+   "reversal": true,
+   "sentAt": 1796391019824,
+   "chatId": "-1005683656719",
+   "messageId": 2524,
+   "live": false,
+   "trigT": 1796390100000,
+   "dot": false,
+   "trade": 70
   }
  ]
 }
