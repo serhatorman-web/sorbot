@@ -121756,6 +121756,84 @@
    "trigT": 1796409900000,
    "dot": false,
    "trade": 73
+  },
+  {
+   "id": "VVVUSDT|15m|1|tf|1796411719739",
+   "src": "tf",
+   "symbol": "VVVUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 23.018,
+   "sl": 22.416446128752334,
+   "tps": [
+    23.67837845150093,
+    24.599378451500932,
+    25.026378451500932
+   ],
+   "stopPct": 2.613406339593652,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796411719739,
+   "chatId": "-1005683656719",
+   "messageId": 2656,
+   "live": false,
+   "trigT": 1796410800000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "MUUSDT|15m|1|tf|1796411722967",
+   "src": "tf",
+   "symbol": "MUUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 737.05,
+   "sl": 727.4608440073965,
+   "tps": [
+    750.9763376029586,
+    760.2863376029585,
+    774.2363376029585
+   ],
+   "stopPct": 1.3010183830952342,
+   "score": 57,
+   "reversal": false,
+   "sentAt": 1796411722967,
+   "chatId": "-1005683656719",
+   "messageId": 2657,
+   "live": false,
+   "trigT": 1796410800000,
+   "dot": false,
+   "trade": 78
+  },
+  {
+   "id": "MRVLUSDT|15m|1|tf|1796411726251",
+   "src": "tf",
+   "symbol": "MRVLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 154.38,
+   "sl": 152.41007663892216,
+   "tps": [
+    157.15003065556886,
+    158.77003065556886,
+    160.69003065556888
+   ],
+   "stopPct": 1.2760223870176397,
+   "score": 51,
+   "reversal": false,
+   "sentAt": 1796411726251,
+   "chatId": "-1005683656719",
+   "messageId": 2658,
+   "live": false,
+   "trigT": 1796410800000,
+   "dot": false,
+   "trade": 73
   }
  ]
 }
