@@ -321,7 +321,7 @@ async function missedCheck(signals, track) {
       try {
         const k = await B.klines(sym, tf);
         const n = k.c.length; if (n < 120) continue;
-        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k).signal; const ag = apex(k).signal; const bg = bxtrender(k).signal;
+        const sd = supertrend(k.h, k.l, k.c, 10, 3).dir; const sg = ssl(k).signal; const tg = trendflex(k, config.tflexSens).signal; const ag = apex(k).signal; const bg = bxtrender(k).signal;
         for (let i = n - 1; i > 0; i--) {
           const closeT = k.t[i] + TF_MS[tf]; if (closeT <= from) break; if (closeT > to) continue;
           checked++;
@@ -329,7 +329,7 @@ async function missedCheck(signals, track) {
           if (config.signalSystems.includes('st') && sd[i] && sd[i - 1] === -sd[i]) list.push([sd[i], 'st']);
           if (config.signalSystems.includes('ssl') && sg[i]) list.push([sg[i], 'ssl']);
           // TrendFlex 03.12'de açıldı: açılıştan önce kapanan mumlar kaçan sayılmaz
-          if (config.signalSystems.includes('tf') && tg[i] && closeT >= Date.parse('2026-12-03T13:30:00.000Z')) list.push([tg[i], 'tf']);
+          if (config.signalSystems.includes('tf') && tg[i] && closeT >= Date.parse('2026-12-04T12:15:00.000Z')) list.push([tg[i], 'tf']);
           // MyTeci Apex 2. ana sinyal 03.12 akşam açıldı (WaveTrend yerine)
           if (config.signalSystems.includes('ax') && ag[i] && closeT >= Date.parse(AX_START)) list.push([ag[i], 'ax']);
           if (config.signalSystems.includes('bx') && bg[i] && closeT >= Date.parse(BX_START)) list.push([bg[i], 'bx']);

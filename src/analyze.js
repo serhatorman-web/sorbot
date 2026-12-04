@@ -29,7 +29,7 @@ export function compute(k) {
     ssl: ssl(k), // 2. sinyal sistemi: SSL Hybrid Advanced Buy/Sell (03.12 kapatıldı; skordaki SSL kalemi için hesaplanıyor)
     bx: bxtrender(k), // 2. ana sinyal (04.12): B-Xtrender yeşil/kırmızı nokta
     apex: apex(k), // kapalı sinyal (03.12 akşam): MyTeci Apex Buy/Sell
-    tflex: trendflex(k), // ana sinyal (03.12): kullanıcının TrendFlex_Algo BUY/SELL etiketi
+    tflex: trendflex(k, config.tflexSens), // ana sinyal (03.12): kullanıcının TrendFlex_Algo BUY/SELL etiketi
     obv: I.obv(c, v),
     cci: I.cci(h, l, c, 20),
     cmf: I.cmf(h, l, c, v, 20),
