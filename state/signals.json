@@ -112384,6 +112384,58 @@
    "trigT": 1796356800000,
    "dot": false,
    "trade": 98
+  },
+  {
+   "id": "DOTUSDT|15m|-1|tf|1796358621497",
+   "src": "tf",
+   "symbol": "DOTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.6199,
+   "sl": 0.6334239948373098,
+   "tps": [
+    0.581849597934924,
+    0.5750876005162691,
+    0.5683256030976142
+   ],
+   "stopPct": 2.181641367528604,
+   "score": 77,
+   "reversal": false,
+   "sentAt": 1796358621497,
+   "chatId": "-1005683656719",
+   "messageId": 2362,
+   "live": false,
+   "trigT": 1796357700000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "ARIAUSDT|15m|-1|tf|1796358624745",
+   "src": "tf",
+   "symbol": "ARIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.21396,
+   "sl": 0.2233984480338063,
+   "tps": [
+    0.1994973792135225,
+    0.19138737921352253,
+    0.1819573792135225
+   ],
+   "stopPct": 4.411314280148757,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796358624745,
+   "chatId": "-1005683656719",
+   "messageId": 2363,
+   "live": false,
+   "trigT": 1796357700000,
+   "dot": false,
+   "trade": 95
   }
  ]
 }
