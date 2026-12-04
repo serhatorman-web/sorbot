@@ -118896,6 +118896,84 @@
    "live": false,
    "dot": false,
    "trade": 86
+  },
+  {
+   "id": "SKYUSDT|15m|-1|tf|1796399117285",
+   "src": "tf",
+   "symbol": "SKYUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.04679,
+   "sl": 0.04777107515533194,
+   "tps": [
+    0.04577043006213278,
+    0.04477043006213278,
+    0.042680430062132776
+   ],
+   "stopPct": 2.0967624606367594,
+   "score": 59,
+   "reversal": false,
+   "sentAt": 1796399117285,
+   "chatId": "-1005683656719",
+   "messageId": 2585,
+   "live": false,
+   "trigT": 1796398200000,
+   "dot": false,
+   "trade": 88
+  },
+  {
+   "id": "MOVEUSDT|15m|-1|tf|1796399120577",
+   "src": "tf",
+   "symbol": "MOVEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.004335,
+   "sl": 0.004396607815465423,
+   "tps": [
+    0.004161043126186169,
+    0.0041302392184534575,
+    0.004099435310720746
+   ],
+   "stopPct": 1.4211722137352385,
+   "score": 51,
+   "reversal": false,
+   "sentAt": 1796399120577,
+   "chatId": "-1005683656719",
+   "messageId": 2586,
+   "live": false,
+   "trigT": 1796398200000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "PROMUSDT|15m|1|tf|1796399123933",
+   "src": "tf",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.803,
+   "sl": 3.5855829323346207,
+   "tps": [
+    4.073633172933848,
+    4.238633172933848,
+    4.493633172933848
+   ],
+   "stopPct": 5.7169883687977725,
+   "score": 28,
+   "reversal": true,
+   "sentAt": 1796399123934,
+   "chatId": "-1005683656719",
+   "messageId": 2587,
+   "live": false,
+   "trigT": 1796398200000,
+   "dot": false,
+   "trade": 58
   }
  ]
 }
