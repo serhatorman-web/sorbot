@@ -122506,6 +122506,58 @@
    "trigT": 1796418000000,
    "dot": false,
    "trade": 83
+  },
+  {
+   "id": "AGTUSDT|15m|-1|tf|1796422519521",
+   "src": "tf",
+   "symbol": "AGTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.02354,
+   "sl": 0.024218786248283528,
+   "tps": [
+    0.02245751449931341,
+    0.021937514499313412,
+    0.02084751449931341
+   ],
+   "stopPct": 2.8835439604228115,
+   "score": 66,
+   "reversal": false,
+   "sentAt": 1796422519521,
+   "chatId": "-1005683656719",
+   "messageId": 2672,
+   "live": false,
+   "trigT": 1796421600000,
+   "dot": false,
+   "trade": 93
+  },
+  {
+   "id": "AKEUSDT|15m|1|tf|1796422522738",
+   "src": "tf",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.000535,
+   "sl": 0.0004758461581166797,
+   "tps": [
+    0.0006699384632466718,
+    0.0007289384632466719,
+    0.0007839384632466719
+   ],
+   "stopPct": 11.056792875386966,
+   "score": 25,
+   "reversal": true,
+   "sentAt": 1796422522738,
+   "chatId": "-1005683656719",
+   "messageId": 2673,
+   "live": false,
+   "trigT": 1796421600000,
+   "dot": false,
+   "trade": 53
   }
  ]
 }
