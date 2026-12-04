@@ -115974,6 +115974,84 @@
    "live": false,
    "dot": false,
    "trade": 59
+  },
+  {
+   "id": "RKLBUSDT|15m|1|tf|1796384716373",
+   "src": "tf",
+   "symbol": "RKLBUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 58.52,
+   "sl": 57.52478141379836,
+   "tps": [
+    59.55591256551935,
+    60.76591256551934,
+    61.53591256551935
+   ],
+   "stopPct": 1.7006469347259825,
+   "score": 60,
+   "reversal": false,
+   "sentAt": 1796384716373,
+   "chatId": "-1005683656719",
+   "messageId": 2480,
+   "live": false,
+   "trigT": 1796383800000,
+   "dot": false,
+   "trade": 73
+  },
+  {
+   "id": "TSLAUSDT|15m|1|tf|1796384719659",
+   "src": "tf",
+   "symbol": "TSLAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 418.45,
+   "sl": 416.87266758620933,
+   "tps": [
+    420.75906703448373,
+    421.96906703448377,
+    424.53906703448376
+   ],
+   "stopPct": 0.3769464485101343,
+   "score": 57,
+   "reversal": false,
+   "sentAt": 1796384719659,
+   "chatId": "-1005683656719",
+   "messageId": 2481,
+   "live": false,
+   "trigT": 1796383800000,
+   "dot": false,
+   "trade": 75
+  },
+  {
+   "id": "GOOGLUSDT|15m|1|tf|1796384722946",
+   "src": "tf",
+   "symbol": "GOOGLUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 288.69,
+   "sl": 287.18240776006,
+   "tps": [
+    290.26096310402403,
+    292.100963104024,
+    293.990963104024
+   ],
+   "stopPct": 0.5222183795559187,
+   "score": 42,
+   "reversal": true,
+   "sentAt": 1796384722946,
+   "chatId": "-1005683656719",
+   "messageId": 2482,
+   "live": false,
+   "trigT": 1796383800000,
+   "dot": false,
+   "trade": 75
   }
  ]
 }
