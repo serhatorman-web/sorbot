@@ -9,6 +9,7 @@ export const TFL = { '5m': '5dk', '15m': '15dk', '1h': '1sa', '4h': '4sa', '1d':
 const PIV = { '5m': 5, '15m': 5, '1h': 5, '4h': 4, '1d': 3 }; // pivot: sağında/solunda bu kadar mum daha düşük/yüksek
 const LOOK = 300;
 const TP_MIN_R = [1, 2, 3]; // TP1/TP2/TP3 en az bu kadar R uzakta (kullanıcı 02.12) // her zaman diliminde geriye bakılan mum
+const zaman = (t) => new Date(t + 3 * 36e5).toISOString().slice(5, 16).replace(/(\d+)-(\d+)T/, '$2.$1 '); // TR saati: 04.12 07:00
 const W = [1, 2, 3]; // güç: sinyal tf 1, 1. üst tf 2, 2. üst tf 3
 
 // Pivotlar bir kez hesaplanır, ind üzerinde saklanır. ok: pivotun onaylandığı an (sağdaki L mum kapanınca)
@@ -98,9 +99,13 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   // son 3 mumun en yüksek tepesi (LONG'da en düşük dibi) girişten en az 0.5 ATR gerideyse stop onun 0.1 ATR ötesi;
   // çok yakınsa son 10 mum; o da yakınsa eski kural (güçlü destek/direnç bölgesi).
   const kk = inds[tf]?.k; let nn = kk ? kk.t.length : 0; while (nn > 0 && kk.t[nn - 1] + MS[tf] > endT) nn--; // sadece kapanmış mumlar
-  const uc = (m) => (nn ? (dir === 1 ? Math.min(...kk.l.slice(Math.max(0, nn - m), nn)) : Math.max(...kk.h.slice(Math.max(0, nn - m), nn))) : NaN);
-  const mumStop = [3, 10].map((m) => [m, uc(m)]).find(([, p]) => Number.isFinite(p) && (E - p) * dir >= 0.5 * a);
-  if (mumStop) { sl = mumStop[1] - dir * 0.1 * a; slLabel = `son ${mumStop[0]} mumun ${dir === 1 ? 'dibi' : 'tepesi'}`; } else
+  // Gövde (açılış/kapanış) kullanılır, iğne değil (kullanıcı 05.12 BTW 4sa SHORT: stop grafikte 3.20 = son 3 mumun gövde tepesi;
+  // iğne 3.48 alınınca stop %40 çıkıyordu). Stop tam gövde ucunda, ATR payı eklenmez.
+  const bh = (i) => Math.max(kk.o[i], kk.c[i]), bl = (i) => Math.min(kk.o[i], kk.c[i]);
+  const uc = (m) => { if (!nn) return NaN; let v = dir === 1 ? Infinity : -Infinity; for (let i = Math.max(0, nn - m); i < nn; i++) v = dir === 1 ? Math.min(v, bl(i)) : Math.max(v, bh(i)); return v; };
+  // Son 3 mumun gövde ucu girişe 0.3 ATR'den yakınsa son 10 mum; o da yakınsa girişin ötesindeyse yine son 10 mum (uzak bölgeye gitmez)
+  const mumStop = [[3, 0.3], [10, 0.3], [10, 0.05]].map(([m, k]) => [m, uc(m), k]).find(([, p, k]) => Number.isFinite(p) && (E - p) * dir >= k * a);
+  if (mumStop) { sl = mumStop[1]; slLabel = `son ${mumStop[0]} mumun gövde ${dir === 1 ? 'dibi' : 'tepesi'}`; } else
   if (sz) { sl = edge(sz) - dir * 0.25 * a; slLabel = zoneLabel(sz, dir === 1 ? 'destek' : 'direnç'); } else {
     const k = inds[tf].k; let n = k.t.length; while (n > 0 && k.t[n - 1] + MS[tf] > endT + MS[tf]) n--;
     const sw = dir === 1 ? Math.min(...k.l.slice(Math.max(0, n - 10), n)) : Math.max(...k.h.slice(Math.max(0, n - 10), n));
@@ -114,8 +119,24 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   // atlanıp TP1 %17 uzağa gitti; yakındaki gerçek tepe/dip önce gelir). Yoksa tüm geçmiş; o da yoksa tam o R hedefi.
   const farAhead = far.filter((z) => (edge2(z) - E) * dir > 0).sort((x, y) => (x.p - y.p) * dir);
   const tps = [], tpLabels = [];
+  // TP'ler mum gövdelerinin önceki tepe/dipleri (kullanıcı 05.12 BTW 4sa SHORT: "TP1 2.21, TP2-TP3 buna göre"; 2.21 = 04.12 07:00
+  // mumunun gövde dibi). Geriye doğru yürünür: TP1 girişin ötesindeki EN SON gövde dibi (SHORT) / tepesi (LONG), TP2/TP3 ondan
+  // daha öteki önceki dip/tepeler. Seviye TP1 uzaklığının 3 katından uzaksa TP1 uzaklığı adımlarıyla (2x, 3x) tamamlanır.
+  if (nn) {
+    const D = 2, gb = dir === 1 ? bh : bl;
+    let lim = E + dir * 0.3 * a;
+    for (let j = nn - 1 - D; j >= Math.max(D, nn - 300) && tps.length < 3; j--) {
+      const p = gb(j); let piv = true;
+      for (let q = j - D; q <= j + D && piv; q++) if (q !== j && (gb(q) - p) * dir > 0) piv = false; // eşit komşu olur (mum bir öncekinin kapanışından açılır)
+      if (!piv || (p - lim) * dir < 0) continue;
+      if (tps.length && Math.abs(p - E) > 3 * Math.abs(tps[0] - E)) break;
+      tps.push(p); tpLabels.push(`${TFL[tf] || tf} gövde ${dir === 1 ? 'tepesi' : 'dibi'} (${zaman(kk.t[j])})`); lim = p + dir * 0.3 * a;
+    }
+    const d1 = tps.length ? Math.abs(tps[0] - E) : 0;
+    while (tps.length && tps.length < 3) { const n = tps.at(-1) + dir * d1; tps.push(dir === 1 ? n : Math.max(n, tps.at(-1) * 0.5)); tpLabels.push('önceki TP + TP1 uzaklığı kadar (arada seviye yok)'); }
+  }
   let prev = E;
-  for (const m of TP_MIN_R) {
+  if (!tps.length) for (const m of TP_MIN_R) {
     const minP = E + dir * Math.max(m * R, Math.abs(prev - E) + 0.5 * R);
     const past = (z) => (edge2(z) - dir * 0.1 * a - minP) * dir >= 0;
     // Seviye bu hedefin 1R ötesinden de uzaksa (çöküş/fırlama sonrası boşluk) seviye beklenmez, R hedefi kullanılır
