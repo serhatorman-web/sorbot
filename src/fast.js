@@ -2,7 +2,8 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk, voteScore } from './analyze.js';
+import { masaBilgi, avciBilgi } from './avci-canli.js';
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } from './symbols.js';
@@ -126,7 +127,13 @@ async function main() {
           lv: { slLabel: sp.slLabel, tpLabels: sp.tpLabels, pull: sp.pull, warn: sp.warn } });
       }
       finalize(s, await B.futuresExtras(h.sym, '5m'));
-      if (!scoreOk(s)) continue; // düşük işlem skoru (BTC/ETH hariç)
+      if (!scoreOk(s)) continue; // düşük işlem skoru (BTC/ETH hariç) · baraj eskisi gibi 15dk göstergelerle
+      s.trade = voteScore(s.votes, g.dir); // mesajdaki skor, mesajdaki 5dk indikatörlerle aynı (Teknik ajan satırı)
+      // Ajanlar masası + likidasyon haritası + haber/son dakika (kullanıcı 05.12: pump/dump'ta da olsun). Sinyal gecikmesin: en fazla 25 sn
+      try {
+        const btc = h.sym === 'BTCUSDT' ? inds : benchCache.BTCUSDT || (benchCache.BTCUSDT = await loadAll('BTCUSDT'));
+        await Promise.race([(async () => { await masaBilgi([s], new Map([[h.sym, inds]]), btc); if (s.avci) await avciBilgi([s], B.get); })(), new Promise((r) => setTimeout(r, 25e3))]);
+      } catch (e) { console.log(`pump masa bilgi ${h.sym}: ${e.message}`); }
       const ch = channelFor(s);
       if (config.maxSignalsPerRun && (used[ch] = (used[ch] || 0) + 1) > config.maxSignalsPerRun) continue;
       tick ||= await B.tickers24h().catch(() => new Map());
