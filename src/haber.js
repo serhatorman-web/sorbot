@@ -32,7 +32,10 @@ export async function turkce(h) {
   let t = null;
   try { const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=' + encodeURIComponent(h.baslik), { headers: UA });
     if (r.ok) { const j = await r.json(); t = j[0].map((x) => x[0]).join('').trim() || null; } } catch { t = null; }
-  if (!t) t = h.tur === 'makro' ? 'Piyasayı etkileyebilecek makro haber' : h.tur === 'kripto-olumsuz' ? 'Kripto için olumsuz haber' : 'Kripto için olumlu haber';
+  // Google sınır koyarsa (429) ikinci ücretsiz çevirmen: MyMemory
+  if (!t) try { const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q=' + encodeURIComponent(h.baslik), { headers: UA });
+    if (r.ok) { const j = await r.json(); const x = j?.responseData?.translatedText; if (j?.responseStatus === 200 && x && !/MYMEMORY WARNING/i.test(x)) t = x.trim(); } } catch { t = null; }
+  if (!t) return (h.tur === 'makro' ? 'Makro haber' : h.tur === 'kripto-olumsuz' ? 'Olumsuz haber' : 'Olumlu haber') + ' (çevrilemedi): ' + h.baslik; // önbelleğe alma, sonra tekrar denensin
   CEVIRI.set(h.baslik, t); return t;
 }
 

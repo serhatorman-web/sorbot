@@ -146,6 +146,9 @@ export async function masaBilgi(sigs, inds, btc) {
       const f = avciFeatures({ BTC: btc, HEAT: {}, MAKRO, EK: true }, s.tf, DD, i, s.dir, triggers(ind));
       const h = haber.find((x) => x.coinler.includes(s.symbol) && x.yon && x.yon !== s.dir);
       const m = ajanMasasi(f, s.stopPct, h ? { ters: h.baslik_tr || h.baslik } : null, s.tf);
+      // Trend ajanı mesajdaki Trend Durumu bölümüyle aynı karar (4 zaman dilimi): ≥3 lehte ✅, ≥2 ters ❌, değilse ➖ (çelişmesin)
+      if (s.trends) { const T = Object.values(s.trends); const n = T.filter((x) => x === s.dir).length, op = T.filter((x) => x === -s.dir).length;
+        m.o.trend = n >= 3 ? 1 : op >= 2 ? -1 : 0; m.onay = Object.values(m.o).filter((x) => x === 1).length; m.red = Object.values(m.o).filter((x) => x === -1).length; }
       s.avci = { kaynak: 'masa', tf: s.tf, dir: s.dir, masa: { o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: m.setup.tip, kovalama: !!m.setup.kovalama, nedenler: m.setup.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik } };
       await sleep(200);
     } catch (e) { console.log(`masa bilgi ${s.symbol}: ${e.message}`); }

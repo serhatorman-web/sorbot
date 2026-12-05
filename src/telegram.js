@@ -62,7 +62,8 @@ function volumeSection(sig, meta, ex) {
     else if (oiUp && !pUp) { t = '🔴 Yeni short açılıyor, düşüş güçlü'; bias--; }
     else if (oiDn && pUp) t = '🟡 Short\'lar kapanıyor (sıkışma), yükseliş zayıf olabilir';
     else if (oiDn && !pUp) t = '🟡 Long\'lar kapanıyor, düşüş yavaşlayabilir';
-    L.push(`📦 Açık pozisyon: <b>${money(ex.oiValue)}</b> (${signed(ex.oiChangePct)}) → ${t}`);
+    const sure = { '15m': 'son 1 saat', '1h': 'son 4 saat', '4h': 'son 16 saat' }[sig.tf] || 'son 4 mum';
+    L.push(`📦 Açık pozisyon: <b>${money(ex.oiValue)}</b> (${sure} ${signed(ex.oiChangePct)}) → ${t}`);
   }
 
   // Fonlama oranı (funding): vadelide long ve short açanlar arasında 8 saatte bir yapılan ödeme.
@@ -82,7 +83,7 @@ function volumeSection(sig, meta, ex) {
   if (has(ex.longShort)) {
     const lp = (ex.longShort / (1 + ex.longShort)) * 100;
     let t = '⚪ Dengeli';
-    if (lp >= 65) t = '🟡 Herkes long, ters hareket riski';
+    if (lp >= 65) t = '🟡 Herkes long, aşağı silkeleme riski';
     else if (lp <= 40) t = '🟡 Herkes short, yukarı sıkışma riski';
     L.push(`⚖️ Long/Short: <b>%${lp.toFixed(0)} / %${(100 - lp).toFixed(0)}</b> → ${t}`);
   }
@@ -115,7 +116,8 @@ function trendSection(sig) {
   const upTxt = sig.uppers.map((u) => TF_LABEL[u.tf]).join(' + ');
   L.push(upOk === sig.uppers.length ? `🏔️ Büyük resim (${upTxt}) <b>${dirWord} yönünü destekliyor</b>`
     : upOk > 0 ? `🏔️ Büyük resim (${upTxt}) kısmen destekliyor`
-      : `🏔️ Büyük resim (${upTxt}) yatay, destek zayıf`);
+      : sig.uppers.some((u) => u.trend === -sig.dir) ? `🏔️ Büyük resim (${upTxt}) <b>${dirWord} yönüne ters</b>, risk yüksek`
+        : `🏔️ Büyük resim (${upTxt}) yatay, destek zayıf`);
   const n = TREND_TFS.filter((t) => sig.trends[t] === sig.dir).length;
   const opp = TREND_TFS.filter((t) => sig.trends[t] === -sig.dir).length;
   const sum = n === 4 ? `🚀 <b>Tüm zaman dilimleri ${dirWord} yönünde, güçlü trend</b>`
@@ -417,7 +419,8 @@ function liqSection(sig, long, fp = (x) => String(x)) {
   const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
   const mx = Math.max(...H.ustKilit.map((x) => x.usd), ...H.altKilit.map((x) => x.usd));
   const bar = (x) => { const n = Math.max(1, Math.round((x / mx) * 8)); return '▰'.repeat(n) + '▱'.repeat(8 - n); };
-  const satir = (x, ik) => `${ik} <code>${fp(x.fiyat)}</code> ${bar(x.usd)} <b>${usd(x.usd)}</b> ${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(2)}%`;
+  const E = sig.entry || H.fiyat; const yp = (x) => { const p = (x.fiyat / E - 1) * 100; return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`; }; // yüzdeler giriş fiyatına göre
+  const satir = (x, ik) => `${ik} <code>${fp(x.fiyat)}</code> ${bar(x.usd)} <b>${usd(x.usd)}</b> ${yp(x)}`;
   const tum = H.ustUsd + H.altUsd; const enb = [...H.ustKilit, ...H.altKilit].sort((x, y) => y.usd - x.usd)[0];
   out.push('💧 <b>LİKİDASYON HARİTASI</b> · 24 saat', HR);
   // Likidasyon ajanı bu bölümde (kullanıcı 05.12: "ajanı buraya ata")
@@ -435,9 +438,9 @@ function liqSection(sig, long, fp = (x) => String(x)) {
         : '↕️ <b>İki yönlü</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir'}`);
   }
   out.push('🔴 <b>Yukarı · short likidasyonları</b>', ...H.ustKilit.map((x) => satir(x, '🟥')),
-    `➖ Fiyat <code>${fp(H.fiyat)}</code>`, '🟢 <b>Aşağı · long likidasyonları</b>', ...H.altKilit.map((x) => satir(x, '🟩')),
+    `➖ Giriş <code>${fp(E)}</code>`, '🟢 <b>Aşağı · long likidasyonları</b>', ...H.altKilit.map((x) => satir(x, '🟩')),
     `📊 Toplam <b>${usd(tum)}</b> · 🟢 Long (altta) ${usd(H.altUsd)} %${Math.round((100 * H.altUsd) / tum)} · 🔴 Short (üstte) ${usd(H.ustUsd)} %${Math.round((100 * H.ustUsd) / tum)}`);
-  if (enb) out.push(`🎯 En büyük tek seviye: <code>${fp(enb.fiyat)}</code> ${usd(enb.usd)} (${enb.pct >= 0 ? '+' : ''}${enb.pct.toFixed(2)}%)`);
+  if (enb) out.push(`🎯 En büyük tek seviye: <code>${fp(enb.fiyat)}</code> ${usd(enb.usd)} (${yp(enb)})`);
   out.push('<i>Binance açık pozisyon geçmişinden tahmini harita</i>');
   return out;
 }

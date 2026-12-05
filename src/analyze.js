@@ -105,7 +105,7 @@ export function describe(ind, i, btcTrend, benchName) {
   };
   const d = {
     RSI: r >= 70 ? 'Aşırı alım, düzeltme gelebilir' : r >= 55 ? 'Alıcılar güçlü' : r > 45 ? 'Kararsız bölge' : r > 30 ? 'Satıcılar güçlü' : 'Aşırı satım, tepki gelebilir',
-    StochRSI: sk >= 80 ? 'Tepede, yorulma riski' : sk <= 20 ? (sk > sd ? 'Dipten dönüyor' : 'Dipte, dönüş bekleniyor') : sk > sd ? 'Yukarı dönüyor' : 'Aşağı dönüyor',
+    StochRSI: sk >= 80 ? (sk > sd ? 'Tepede, hâlâ yukarı (yorulma riski)' : 'Tepeden aşağı dönüyor') : sk <= 20 ? (sk > sd ? 'Dipten dönüyor' : 'Dipte, hâlâ aşağı (dönüş bekleniyor)') : sk > sd ? 'Yukarı dönüyor' : 'Aşağı dönüyor',
     MACD: h > 0 ? (h > hp ? 'Yükseliş ivmesi güçleniyor' : 'Yükseliş ivmesi zayıflıyor') : (h < hp ? 'Düşüş ivmesi güçleniyor' : 'Düşüş ivmesi zayıflıyor'),
     ...Object.fromEntries(MA_LINES.map(([name, key]) => [name, maTxt(name, key)])),
     Supertrend: ind.st.dir[i] === 1 ? 'Trend yukarı, destek çizgisi altta' : 'Trend aşağı, direnç çizgisi üstte',
