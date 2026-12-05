@@ -375,7 +375,7 @@ const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ
 function avciSection(sig, long, fp = (x) => String(x)) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
   const out = ['🧠 <b>AVCI</b>', HR];
-  out.push(a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
+  out.push(a.kaynak === 'ssl' ? `📍 <b>SSL Hybrid ${long ? 'BUY' : 'SELL'}</b> sinyali · avcı en iyilerden seçti: olasılık <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b>` : a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
   if (a.masa) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };

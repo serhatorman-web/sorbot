@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { config, TF_MS } from '../src/config.js';
 import { compute, votes, trendOf } from '../src/analyze.js';
 import * as I from '../src/indicators.js';
+import { srPlan } from '../src/levels.js';
 import { avciFeatures, teknikPuan, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, AVCI_SYS, BARS24, UP, MS } from '../src/avci.js';
 
 const TFS = (process.argv[2] || '15m,1h,4h').split(',');
@@ -91,11 +92,13 @@ let BTC = null;
 const CTX = { BTC: null, HEAT, MAKRO, EK };
 let SON_LQ = null; // likidasyon haritası: [hedef3, risk3, hedef8, risk8] (vadeli verisi olan son 30 gün)
 let SON_TK = 0;
+let SON_VO = 0; // stop dışındaki vetolar (RSI aşırılık, fonlama)
 let SON_AJAN = null; // son features çağrısının ajan oyları (DROP'tan önce, tüm özelliklerle)
 function features(tf, D, i, dir, trg, stopPct = 0) {
   const f = avciFeatures(CTX, tf, D, i, dir, trg);
   SON_LQ = Number.isFinite(f.likit_hedef8) ? [f.likit_hedef3, f.likit_risk3, f.likit_hedef8, f.likit_risk8, f.likit_hedef3_24, f.likit_risk3_24, f.likit_hedef8_24, f.likit_risk8_24, f.likit_supurme4 ?? 0, f.likit_supurme_mik4 ?? 0, f.likit_supurme8 ?? 0, f.likit_supurme_mik8 ?? 0] : null;
   SON_TK = teknikPuan(f);
+  SON_VO = ajanMasasi(f, 0, null, tf).veto.length ? 1 : 0;
   { const m = ajanMasasi(f, stopPct, null, tf); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
   for (const p of DROP) for (const key of Object.keys(f)) if (key.startsWith(p)) delete f[key]; // DROP=önek1,önek2 → bu özellikleri çıkar
   if (!FEAT) FEAT = Object.keys(f);
@@ -120,9 +123,9 @@ for (const s of syms) {
       const ind = D[tf]; const n = ind.k.c.length; if (n < 400) continue; const trg = triggers(ind);
       for (let i = 250; i < n - 1; i++) for (const dir of [1, -1]) {
         if (SON30 && ind.k.t[i] < Date.now() - 30 * 864e5) continue;
-        if (STEP[tf] > 1 && i % STEP[tf] && !AVCI_SYS.some((sy) => trg[sy][i])) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
+        if (STEP[tf] > 1 && i % STEP[tf] && !AVCI_SYS.some((sy) => trg[sy][i]) && !ind.ssl.signal[i]) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
         const res = trade(ind.k, ind, i, dir, HOLD[tf]); if (!res) continue;
-        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, lq: SON_LQ, tk: SON_TK, r: res.r, win: res.win, tf: trg.tf[i] === dir });
+        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, lq: SON_LQ, tk: SON_TK, vo: SON_VO, ssl: ind.ssl.signal[i] === dir, r: res.r, win: res.win, tf: trg.tf[i] === dir });
       }
     }
   } catch (e) { console.log(s, e.message); }
@@ -225,6 +228,64 @@ for (const tf of TFS) {
   console.log(`\n=== ${tf} · ${all.length} aday · ilerleyen sınav: ${wins.length} pencere × ${WIN[tf]} gün = ${days.toFixed(0)} gün görülmemiş veri (${new Date(tests[0].t).toISOString().slice(0, 10)} → ${new Date(tests[tests.length - 1].t).toISOString().slice(0, 10)}) ===`);
   const line = (nm, a) => console.log(`${nm.padEnd(30)} sinyal ${String(a.length).padStart(6)} (günde ${(a.length / days).toFixed(0).padStart(4)}) · ort R ${avg(a, (d) => d.r).toFixed(3).padStart(6)} · TP1 %${(100 * avg(a, (d) => +d.win)).toFixed(0)}`);
   line('Her mum (filtresiz)', tests); line('TrendFlex (kıyas)', tests.filter((d) => d.tf));
+  // ---- SSLTEST=1 (kullanıcı 05.12): SSL Hybrid çok sinyal veriyor; avcı + ajanlar SSL sinyallerinin KÖTÜLERİNİ elesin.
+  // Her SSL Buy/Sell = aday. Sonuç canlıdaki gerçek plan (destek/direnç stop, TP1-3) ile. Bekleme süresi yok (SSL zaten sırayla al/sat verir).
+  if (process.env.SSLTEST) {
+    const NA = AJANLAR.length, ST = NA + 1, TR = AJANLAR.indexOf('trend'), TKI = AJANLAR.indexOf('teknik');
+    const say = (d, x) => [0, 1, 2, 3, 4].reduce((n, j) => n + (d.ag[j] === x), 0);
+    const ssl = tests.filter((d) => d.ssl);
+    const bySym = new Map(); for (const d of ssl) { if (!bySym.has(d.s)) bySym.set(d.s, []); bySym.get(d.s).push(d); }
+    for (const [sy, arr] of bySym) { const D = await load(sy); const ind = D[tf]; const k = ind.k; const ix = new Map(k.t.map((t, j) => [t, j]));
+      for (const d of arr) { const i = ix.get(d.t); if (i == null) continue; const E = k.c[i], a = ind.atr[i]; const pl = srPlan(D, tf, d.t, d.dir, E, a); if (pl.sl == null) continue;
+        const dist = Math.abs(E - pl.sl); const end = Math.min(k.c.length, i + 1 + HOLD[tf]); let stop = pl.sl, hit = 0, r = 0, done = false;
+        for (let j = i + 1; j < end && !done; j++) {
+          if (d.dir === 1 ? k.l[j] <= stop : k.h[j] >= stop) { r += hit === 0 ? -1 : 0; done = true; break; }
+          while (hit < 3) { const tp = pl.tps[hit]; if (d.dir === 1 ? k.h[j] >= tp : k.l[j] <= tp) { hit++; r += (Math.abs(tp - E) / dist) / 3; stop = E; } else break; }
+          if (hit === 3) done = true;
+        }
+        if (!done) r += ((k.c[end - 1] - E) * d.dir / dist) * (3 - hit) / 3;
+        const sp = (dist / E) * 100; d.sr = { sp, r: r - 0.1 / sp, pct: (r - 0.1 / sp) * sp }; } }
+    const ok3 = ssl.filter((d) => d.sr);
+    const L = (nm, c) => { const a = ok3.filter(c); const per = wins.map((w) => avg(w.te.filter((d) => d.sr && c(d)), (d) => d.sr.r));
+      console.log(`${nm.padEnd(44)} sinyal ${String(a.length).padStart(6)} (günde ${(a.length / days).toFixed(0).padStart(4)}, SSL'in %${((100 * a.length) / ok3.length).toFixed(0).padStart(3)}'i) · kazanan %${(100 * avg(a, (d) => +(d.sr.r > 0))).toFixed(0)} · ort R ${avg(a, (d) => d.sr.r).toFixed(3).padStart(6)} · ort % ${avg(a, (d) => d.sr.pct).toFixed(2).padStart(6)} · pencere ${per.map((x) => x.toFixed(2)).join(' ')} → kârlı ${per.filter((x) => x > 0).length}/${per.length}`); };
+    console.log(`-- SSL TESTİ ${tf}: SSL Buy/Sell sinyalleri, avcı ve ajanlar eleyince --`);
+    const A5 = (d) => !d.vo && say(d, 1) >= 3 && say(d, 1) > say(d, -1); const TK = (d) => d.ag[TKI] !== -1; const TKO = (d) => d.ag[TKI] === 1;
+    L('  SSL hepsi (filtresiz)', () => true);
+    for (const q of [20, 10, 5, 2]) L(`  SSL + avcı en iyi %${q}`, (d) => d.q <= q);
+    L('  SSL + masa (5 ajandan ≥3 onay, vetosuz)', A5); L('  SSL + teknik red değil', TK); L('  SSL + teknik onay', TKO); L('  SSL + vetosuz', (d) => !d.vo);
+    L('  SSL + masa + teknik red değil', (d) => A5(d) && TK(d)); L('  SSL + masa + teknik onay', (d) => A5(d) && TKO(d));
+    L('  SSL + trend onay', (d) => d.ag[TR] === 1); L('  SSL + işlem ajanı tipi var', (d) => d.ag[ST] > 0);
+    for (const q of [20, 10]) { L(`  SSL + avcı %${q} + masa`, (d) => d.q <= q && A5(d)); L(`  SSL + avcı %${q} + teknik red değil`, (d) => d.q <= q && TK(d)); L(`  SSL + avcı %${q} + masa + teknik red değil`, (d) => d.q <= q && A5(d) && TK(d)); }
+    continue;
+  }
+  // ---- STOPTEST=1 (kullanıcı 05.12): masadaki 'stop %6'dan geniş' vetosu zaman dilimine göre ne olmalı? ----
+  // Canlıdaki gerçek plan (srPlan: arkadaki destek/direncin ötesi stop, öndeki seviyelerde TP1-3) ile işlem simülasyonu.
+  // Havuz = canlıdaki gibi avcının en iyi %10 (4sa %5) ∪ işlem ajanının dört tipi; masa kuralı canlıdaki gibi, stop vetosu HARİÇ.
+  if (process.env.STOPTEST) {
+    const HVT = { '15m': 10, '1h': 10, '4h': 5 }[tf]; const NA = AJANLAR.length, ST = NA + 1, TR = AJANLAR.indexOf('trend'), TKI = AJANLAR.indexOf('teknik');
+    const say = (d, x) => [0, 1, 2, 3, 4].reduce((n, j) => n + (d.ag[j] === x), 0);
+    const KUR = { '15m': (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.vo && d.ag[TKI] !== -1, '1h': (d) => !d.vo && say(d, 1) >= 3 && say(d, 1) > say(d, -1) && d.ag[TKI] !== -1, '4h': (d) => d.ag[ST] === 3 }[tf];
+    const aday = pick(tests, (d) => (d.q <= HVT || d.ag[ST] > 0) && KUR(d), tf);
+    const bySym = new Map(); for (const d of aday) { if (!bySym.has(d.s)) bySym.set(d.s, []); bySym.get(d.s).push(d); }
+    for (const [sy, arr] of bySym) { const D = await load(sy); const ind = D[tf]; const k = ind.k; const ix = new Map(k.t.map((t, j) => [t, j]));
+      for (const d of arr) { const i = ix.get(d.t); if (i == null) continue; const E = k.c[i], a = ind.atr[i]; const pl = srPlan(D, tf, d.t, d.dir, E, a); if (pl.sl == null) continue;
+        const dist = Math.abs(E - pl.sl); const end = Math.min(k.c.length, i + 1 + HOLD[tf]); let stop = pl.sl, hit = 0, r = 0, done = false;
+        for (let j = i + 1; j < end && !done; j++) {
+          if (d.dir === 1 ? k.l[j] <= stop : k.h[j] >= stop) { r += hit === 0 ? -1 : 0; done = true; break; }
+          while (hit < 3) { const tp = pl.tps[hit]; if (d.dir === 1 ? k.h[j] >= tp : k.l[j] <= tp) { hit++; r += (Math.abs(tp - E) / dist) / 3; stop = E; } else break; }
+          if (hit === 3) done = true;
+        }
+        if (!done) r += ((k.c[end - 1] - E) * d.dir / dist) * (3 - hit) / 3;
+        const sp = (dist / E) * 100; d.sr = { sp, r: r - 0.1 / sp, win: hit > 0, pct: (r - 0.1 / sp) * sp }; } }
+    const ok3 = aday.filter((d) => d.sr);
+    const L = (nm, a) => console.log(`${nm.padEnd(26)} sinyal ${String(a.length).padStart(5)} (günde ${(a.length / days).toFixed(1).padStart(5)}) · ort R ${avg(a, (d) => d.sr.r).toFixed(3).padStart(6)} · ort % (kaldıraçsız) ${avg(a, (d) => d.sr.pct).toFixed(2).padStart(6)} · TP1 %${(100 * avg(a, (d) => +d.sr.win)).toFixed(0)}`);
+    console.log(`-- STOP TESTİ ${tf}: canlı masa kuralı (stop vetosu hariç), gerçek destek/direnç stop ve TP'leri --`);
+    L('  hepsi (sınırsız)', ok3);
+    for (const [lo, hi] of [[0, 3], [3, 6], [6, 8], [8, 10], [10, 15], [15, 1e9]]) L(`  stop %${lo}–${hi > 100 ? '∞' : hi}`, ok3.filter((d) => d.sr.sp > lo && d.sr.sp <= hi));
+    for (const X of [6, 8, 10, 12, 15, 20]) { const c = (d) => d.sr.sp <= X; L(`  SINIR ≤%${X}`, ok3.filter(c));
+      const per = wins.map((w) => avg(w.te.filter((d) => d.sr && c(d)), (d) => d.sr.r)); console.log(`     pencere: ${per.map((x) => x.toFixed(2)).join(' · ')} → kârlı ${per.filter((x) => x > 0).length}/${per.filter((x) => Number.isFinite(x)).length}`); }
+    continue;
+  }
   for (const q of [20, 10, 5, 2, 1]) line(`General AVCI en iyi %${q}`, pick(tests, (d) => d.q <= q, tf));
   // pencere pencere tutarlılık
   // kademe kademe (en iyi %1 / %2 / %5) her pencerede ort R ve kârlı pencere sayısı

@@ -17,6 +17,11 @@ export const AV_TIER_MAX = { '15m': 10, '1h': 10, '4h': 5 };
 //  15dk (kullanıcı 05.12: '15dk önemli, onları da al'): dört tip de · dip/tepe +0.16R, kovalama +0.18R, kırılım +0.10R, trend içi +0.07R · 1sa: dip/tepe (+0.13R), trend içi (+0.13R), kovalama (+0.13R)
 //  1sa ve 4sa (kullanıcı 05.12: 'evet, hepsini al'): dört tip de masaya gelir
 export const ISLEM_GETIR = { '15m': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '1h': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '4h': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'] };
+// SSL Hybrid (kullanıcı 05.12: "SSL'in en iyi buy/sell sinyallerini bulsunlar, sinyal olarak getirsinler"): her SSL Buy/Sell aday,
+// avcı + masa en iyilerini seçer. Test (gerçek destek/direnç stop+TP, görülmemiş veri): SSL tek başına 15dk −0.09R / 1sa −0.05R / 4sa −0.07R;
+//  15dk avcı en iyi %5 → günde ~81, kazanan %54, +0.35R, 5/6 dönem · 1sa avcı %20 + masa → günde ~13, +0.13R, 4/5 · 4sa avcı %20 + masa + teknik → günde ~5, +0.10R, 3/5
+export const SSL_HAVUZ = { '15m': 5, '1h': 20, '4h': 20 };
+export const SSL_KURAL = { '15m': "SSL Hybrid sinyali + avcının en iyi %5'i", '1h': "SSL Hybrid sinyali + avcının en iyi %20'si + 5 ajandan ≥3 onay, vetosuz", '4h': "SSL Hybrid sinyali + avcının en iyi %20'si + 5 ajandan ≥3 onay + teknik red değil, vetosuz" };
 export const AV_COOL = { '15m': 16, '1h': 8, '4h': 6 }; // aynı coin/yönde yeni avcı sinyali için beklenecek mum (testteki gibi)
 const ok = Number.isFinite;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -84,15 +89,17 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
       const D = inds.get(s); const ind = D[tf]; const i = ind.k.t.length - 1;
       const sp = await spotCanli(s, tf); await sleep(100);
       const DD = { ...D, _ek: { sp: sp ? { [tf]: sp } : {}, fu: null, liq: null } }; // göstergelere dokunmadan (evaluate tüm anahtarları dolaşır)
-      const trg = triggers(ind); let best = null, ek = null;
+      const trg = triggers(ind); let best = null, ek = null, sl = null; const sslDir = ind.ssl?.signal[i] || 0;
       for (const dir of [1, -1]) {
         const f = avciFeatures(ctx, tf, DD, i, dir, trg); const p = predict(m, vector(f, m.feat));
-        const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : m.th[10] && p >= m.th[10] ? 10 : 100;
+        const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : m.th[10] && p >= m.th[10] ? 10 : m.th[20] && p >= m.th[20] ? 20 : 100;
+        if (dir === sslDir && q <= SSL_HAVUZ[tf]) sl = { symbol: s, tf, i, dir, p, q, f, kaynak: 'ssl' };
         if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q, f, kaynak: 'avci' };
         // İşlem ajanı: avcının havuzunda değilse ve bu tf'te getirdiği tiplerden bir setup varsa masaya getirir
         const st = setupTipi(f); if (ISLEM_GETIR[tf].includes(st.tip) && (!ek || p > ek.p)) ek = { symbol: s, tf, i, dir, p, q, f, kaynak: 'islem', islemTip: st.tip };
       }
       if (!best && ek) best = ek;
+      if (sl) best = sl; // SSL sinyali önce gelir
       // Masanın ajanları için vadeli verileriyle özellikleri yeniden hesapla (modelin tahmini değişmez: model bu girdileri kullanmıyor)
       if (best) { const v = await vadeliCanli(s); if (v) { best.f = avciFeatures(ctx, tf, { ...DD, _ek: { ...DD._ek, fu: v.fu, liq: v.liq } }, i, best.dir, trg); best.vadeli = true; } }
       n++; if (best) out.push(best);
@@ -116,10 +123,12 @@ export function avciMasa(a, stopPct, haber = []) {
   const st = m.setup; const veto = m.veto.length > 0;
   const on = ESKI.filter((k) => m.o[k] === 1).length, red = ESKI.filter((k) => m.o[k] === -1).length;
   // 15dk: teknik ajan (TradingView derecelendirmesi gibi) red verirse geçmez (kullanıcı 05.12; test: +0.05R → +0.18R, günde 111 → 63)
-  const gecti = a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && m.o.teknik !== -1 && !veto
+  const vetoSsl = m.veto.some((x) => !x.startsWith('risk: stop')); // SSL testinde stop vetosu yoktu
+  const gecti = a.kaynak === 'ssl' ? (a.tf === '15m' ? a.q <= 5 : a.tf === '1h' ? a.q <= 20 && on >= 3 && on > red && !vetoSsl : a.q <= 20 && on >= 3 && on > red && m.o.teknik !== -1 && !vetoSsl)
+    : a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && m.o.teknik !== -1 && !veto
     : a.tf === '1h' ? !veto && on >= 3 && on > red && m.o.teknik !== -1
     : a.tf === '4h' ? st.tip === 'kirilim' : false;
-  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik };
+  return { gecti, kural: a.kaynak === 'ssl' ? SSL_KURAL[a.tf] : MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik };
 }
 
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir

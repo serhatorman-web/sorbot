@@ -345,7 +345,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     // 'av' = General AVCI (kullanıcı 05.12, 2. ana sinyal): tetik src/avci-canli.js taramasından gelir (opts.avci: mum, yön, olasılık, kademe)
     if (stMain && src === 'av') {
       const a = opts.avci;
-      if (a && a.i === i) { trig = { i, dir: a.dir, names: [`General AVCI ${a.dir === 1 ? 'AL' : 'SAT'}`], stMain: true, avci: a }; break; }
+      if (a && a.i === i) { trig = { i, dir: a.dir, names: [a.kaynak === 'ssl' ? `SSL Hybrid ${a.dir === 1 ? 'AL' : 'SAT'} · AVCI seçti` : `General AVCI ${a.dir === 1 ? 'AL' : 'SAT'}`], stMain: true, avci: a }; break; }
       continue;
     }
     if (stMain && src === 'tf') {

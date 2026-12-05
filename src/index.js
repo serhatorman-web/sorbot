@@ -123,7 +123,7 @@ export async function main() {
     const last = state.sent[key];
     // Supertrend/SSL: her al/sat etiketi gider (sadece aynı mum ikinci kez gönderilmez)
     // General AVCI: aynı coin/yönde art arda sinyal yok (testteki bekleme süresi)
-    return !(last && s.triggerBarTime - last < (s.src === 'av' ? AV_COOL[s.tf] : s.stMain ? 1 : config.cooldownBars) * TF_MS[s.tf]);
+    return !(last && s.triggerBarTime - last < (s.src === 'av' ? (s.avci?.kaynak === 'ssl' ? 1 : AV_COOL[s.tf]) : s.stMain ? 1 : config.cooldownBars) * TF_MS[s.tf]);
   });
   // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
   // Güçlü çoklu onay (≥5/6 gösterge birden) trend dönüşünün başında olabilir → ayrı baraj (CONF_MIN_SCORE)
