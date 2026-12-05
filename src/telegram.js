@@ -403,10 +403,7 @@ function liqSection(sig, long, fp = (x) => String(x)) {
   const b = sig.avci.bilgi; const H = b.harita; const side = long ? 'LONG' : 'SHORT'; const out = [];
   if (!H || H.ustUsd + H.altUsd <= 0) return out;
   const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
-  const mx = Math.max(...H.ustKilit.map((x) => x.usd), ...H.altKilit.map((x) => x.usd));
-  const bar = (x) => { const n = Math.max(1, Math.round((x / mx) * 8)); return '▰'.repeat(n) + '▱'.repeat(8 - n); };
   const E = sig.entry || H.fiyat; const yp = (x) => { const p = (x.fiyat / E - 1) * 100; return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`; }; // yüzdeler giriş fiyatına göre
-  const satir = (x, ik) => `${ik} <code>${fp(x.fiyat)}</code> ${bar(x.usd)} <b>${usd(x.usd)}</b> ${yp(x)}`;
   const tum = H.ustUsd + H.altUsd; const enb = [...H.ustKilit, ...H.altKilit].sort((x, y) => y.usd - x.usd)[0];
   out.push('💧 <b>LİKİDASYON HARİTASI</b> · 24 saat', HR);
   // Likidasyon ajanı bu bölümde (kullanıcı 05.12: "ajanı buraya ata")
@@ -423,11 +420,9 @@ function liqSection(sig, long, fp = (x) => String(x)) {
       : asagi ? (!long ? `✅ <b>${side} haritaya uyumlu</b> · altta long likidasyonları ağır` : `⚠️ <b>${side} haritaya ters</b> · altta long likidasyonları ağır`)
         : '↕️ <b>İki yönlü</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir'}`);
   }
-  out.push('🔴 <b>Yukarı · short likidasyonları</b>', ...H.ustKilit.map((x) => satir(x, '🟥')),
-    `➖ Giriş <code>${fp(E)}</code>`, '🟢 <b>Aşağı · long likidasyonları</b>', ...H.altKilit.map((x) => satir(x, '🟩')),
-    `📊 Toplam <b>${usd(tum)}</b> · 🟢 Long (altta) ${usd(H.altUsd)} %${Math.round((100 * H.altUsd) / tum)} · 🔴 Short (üstte) ${usd(H.ustUsd)} %${Math.round((100 * H.ustUsd) / tum)}`);
+  // Seviye seviye liste (🟥/🟩 satırları) kaldırıldı, sadece özet (kullanıcı 05.12: mesaj tek parça sığsın, "böyle olsun")
+  out.push(`📊 Toplam <b>${usd(tum)}</b> · 🟢 Long (altta) ${usd(H.altUsd)} %${Math.round((100 * H.altUsd) / tum)} · 🔴 Short (üstte) ${usd(H.ustUsd)} %${Math.round((100 * H.ustUsd) / tum)}`);
   if (enb) out.push(`🎯 En büyük tek seviye: <code>${fp(enb.fiyat)}</code> ${usd(enb.usd)} (${yp(enb)})`);
-  out.push('<i>Binance açık pozisyon geçmişinden tahmini harita</i>');
   return out;
 }
 
