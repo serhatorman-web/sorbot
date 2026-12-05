@@ -126330,6 +126330,58 @@
    "trigT": 1796436900000,
    "dot": false,
    "trade": 53
+  },
+  {
+   "id": "BIGTIMEUSDT|15m|1|tf|1796438735929",
+   "src": "tf",
+   "symbol": "BIGTIMEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.004714,
+   "sl": 0.0045339465080175044,
+   "tps": [
+    0.004993978603207001,
+    0.005094978603207002,
+    0.005374978603207002
+   ],
+   "stopPct": 3.8195479843550246,
+   "score": 55,
+   "reversal": false,
+   "sentAt": 1796438735929,
+   "chatId": "-1005683656719",
+   "messageId": 2791,
+   "live": false,
+   "trigT": 1796437800000,
+   "dot": false,
+   "trade": 68
+  },
+  {
+   "id": "EVAAUSDT|15m|1|tf|1796438739106",
+   "src": "tf",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 1.2028,
+   "sl": 0.970392914458898,
+   "tps": [
+    1.4857971657835591,
+    1.7028971657835592,
+    1.929797165783559
+   ],
+   "stopPct": 19.32217206028451,
+   "score": 48,
+   "reversal": true,
+   "sentAt": 1796438739106,
+   "chatId": "-1005683656719",
+   "messageId": 2792,
+   "live": false,
+   "trigT": 1796437800000,
+   "dot": false,
+   "trade": 71
   }
  ]
 }
