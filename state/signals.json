@@ -137541,6 +137541,56 @@
    "live": false,
    "trigT": 1796482800000,
    "trade": 89
+  },
+  {
+   "id": "XMRUSDT|15m|-1|ssl|1796487325301",
+   "src": "ssl",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 241.44,
+   "sl": 247.29017775540257,
+   "tps": [
+    235.58982224459743,
+    229.73964448919486,
+    223.8894667337923
+   ],
+   "stopPct": 2.423035849653152,
+   "score": 87,
+   "reversal": false,
+   "sentAt": 1796487325301,
+   "chatId": "-1005683656719",
+   "messageId": 3194,
+   "live": false,
+   "trigT": 1796486400000,
+   "trade": 79
+  },
+  {
+   "id": "FIGHTUSDT|15m|1|ssl|1796487328544",
+   "src": "ssl",
+   "symbol": "FIGHTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.02247,
+   "sl": 0.02184271775730227,
+   "tps": [
+    0.023747717757302268,
+    0.02406271775730227,
+    0.02481171775730227
+   ],
+   "stopPct": 2.7916432696828206,
+   "score": 81,
+   "reversal": false,
+   "sentAt": 1796487328544,
+   "chatId": "-1005683656719",
+   "messageId": 3195,
+   "live": false,
+   "trigT": 1796486400000,
+   "trade": 79
   }
  ]
 }
