@@ -375,19 +375,21 @@ const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ
 function avciSection(sig, long, fp = (x) => String(x)) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
   const out = ['🧠 <b>AVCI</b>', HR];
-  out.push(`🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
+  out.push(a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
   if (a.masa) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
-    const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı' };
+    const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };
     out.push(`🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
-    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 Setup ${isr(M.o.setup)}`);
+    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 İşlem ${isr(M.o.setup)} · 📊 Teknik ${isr(M.o.teknik)}`);
+    if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
+      out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})`); }
     const LK = M.likidasyon;
     if (LK?.durum) {
       const ters = long ? 'alttaki long' : 'üstteki short', hedef = long ? 'üstte short' : 'altta long';
       const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`, h = `hedefte likidasyon var (${hedef} likidasyonları ağır)`;
       out.push(`💧 Likidasyon ajanı: ${M.o.likidasyon === 1 ? '✅' : '➖'} ${LK.durum === 'ikisi' ? g + ' + ' + h : LK.durum === 'giris' ? g : h}`);
     }
-    if (M.setup.tip) out.push(`🧩 Setup: <b>${SETUP_AD[M.setup.tip]}</b> · ${esc(M.setup.nedenler.join(', '))}`);
+    if (M.setup.tip) out.push(`🧩 İşlem ajanı: <b>${SETUP_AD[M.setup.tip]}</b> · ${esc(M.setup.nedenler.join(', '))}`);
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
   }
   const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);

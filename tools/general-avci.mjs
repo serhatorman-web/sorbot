@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { config, TF_MS } from '../src/config.js';
 import { compute, votes, trendOf } from '../src/analyze.js';
 import * as I from '../src/indicators.js';
-import { avciFeatures, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, AVCI_SYS, BARS24, UP, MS } from '../src/avci.js';
+import { avciFeatures, teknikPuan, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, AVCI_SYS, BARS24, UP, MS } from '../src/avci.js';
 
 const TFS = (process.argv[2] || '15m,1h,4h').split(',');
 const PAGES = { '15m': 4, '1h': 3, '4h': 2, '1d': 2 };
@@ -90,10 +90,12 @@ let FEAT = null;
 let BTC = null;
 const CTX = { BTC: null, HEAT, MAKRO, EK };
 let SON_LQ = null; // likidasyon haritası: [hedef3, risk3, hedef8, risk8] (vadeli verisi olan son 30 gün)
+let SON_TK = 0;
 let SON_AJAN = null; // son features çağrısının ajan oyları (DROP'tan önce, tüm özelliklerle)
 function features(tf, D, i, dir, trg, stopPct = 0) {
   const f = avciFeatures(CTX, tf, D, i, dir, trg);
   SON_LQ = Number.isFinite(f.likit_hedef8) ? [f.likit_hedef3, f.likit_risk3, f.likit_hedef8, f.likit_risk8, f.likit_hedef3_24, f.likit_risk3_24, f.likit_hedef8_24, f.likit_risk8_24, f.likit_supurme4 ?? 0, f.likit_supurme_mik4 ?? 0, f.likit_supurme8 ?? 0, f.likit_supurme_mik8 ?? 0] : null;
+  SON_TK = teknikPuan(f);
   { const m = ajanMasasi(f, stopPct, null, tf); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
   for (const p of DROP) for (const key of Object.keys(f)) if (key.startsWith(p)) delete f[key]; // DROP=önek1,önek2 → bu özellikleri çıkar
   if (!FEAT) FEAT = Object.keys(f);
@@ -120,7 +122,7 @@ for (const s of syms) {
         if (SON30 && ind.k.t[i] < Date.now() - 30 * 864e5) continue;
         if (STEP[tf] > 1 && i % STEP[tf] && !AVCI_SYS.some((sy) => trg[sy][i])) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
         const res = trade(ind.k, ind, i, dir, HOLD[tf]); if (!res) continue;
-        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, lq: SON_LQ, r: res.r, win: res.win, tf: trg.tf[i] === dir });
+        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, lq: SON_LQ, tk: SON_TK, r: res.r, win: res.win, tf: trg.tf[i] === dir });
       }
     }
   } catch (e) { console.log(s, e.message); }
@@ -244,6 +246,26 @@ for (const tf of TFS) {
     ];
     for (const [ad, ok2] of V) { const per = wins.map((w) => avg(pick(w.te, (d) => d.q <= HV && ok2(d), tf), (d) => d.r));
       line(`  MASA ${ad}`, pick(tests, (d) => d.q <= HV && ok2(d), tf)); console.log(`     pencere: ${per.map((p) => p.toFixed(2)).join(' · ')} → kârlı ${per.filter((p) => p > 0).length}/${per.length}`); }
+  }
+  // ---- teknik ajan testi (kullanıcı 05.12): canlı havuzda tüm geçmiş ----
+  { const HVT = { '15m': 10, '1h': 10, '4h': 5 }[tf]; const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');
+    const say = (d, x, js) => js.reduce((n, j) => n + (d.ag[j] === x), 0); const E5 = [0, 1, 2, 3, 4], E6 = [0, 1, 2, 3, 4, AJANLAR.indexOf('teknik')];
+    const KUR = { '15m': (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT], '1h': (d) => !d.ag[VT] && say(d, 1, E5) >= 3 && say(d, 1, E5) > say(d, -1, E5), '4h': (d) => d.ag[ST] === 3 }[tf];
+    const T = (c) => pick(tests, (d) => d.q <= HVT && c(d), tf); const per = (c) => wins.map((w) => avg(pick(w.te, (d) => d.q <= HVT && c(d), tf), (d) => d.r)).map((p) => p.toFixed(2)).join(' · ');
+    console.log(`-- Teknik ajan (avcının en iyi %${HVT}'u, tüm geçmiş) --`);
+    line('  avcı tek başına', T(() => true)); line('  masa (şimdiki kural)', T(KUR)); console.log('     pencere: ' + per(KUR));
+    for (const e of [0.1, 0.2, 0.3, 0.5]) { line(`  teknik >${e} ONAY`, T((d) => d.tk > e)); line(`  teknik <-${e} RED`, T((d) => d.tk < -e)); line(`  masa + teknik >${e} şart`, T((d) => KUR(d) && d.tk > e)); console.log('     pencere: ' + per((d) => KUR(d) && d.tk > e)); line(`  masa + teknik red değil (>-${e})`, T((d) => KUR(d) && d.tk >= -e)); }
+    // İşlem ajanı (kullanıcı 05.12): avcıyla birlikte tarar, masaya ek işlem getirir (dip/tepe dönüşü, trend içi, kırılım). Havuz = avcı ∪ işlem ajanı
+    { const TK = (d) => d.tk >= -0.2; const SETUP = (d) => d.ag[ST] > 0;
+      const P = (c, hv, ek) => pick(tests, (d) => (d.q <= hv || ek(d)) && c(d), tf); const PP = (c, hv, ek) => wins.map((w) => avg(pick(w.te, (d) => (d.q <= hv || ek(d)) && c(d), tf), (d) => d.r)).map((p) => p.toFixed(2)).join(' · ');
+      for (const [ad, ek] of [['işlem ajanı: tüm setuplar', SETUP], ['işlem ajanı: kovalama hariç', (d) => d.ag[ST] > 0 && d.ag[ST] !== 4], ['işlem ajanı: dip/tepe', (d) => d.ag[ST] === 1], ['işlem ajanı: trend içi', (d) => d.ag[ST] === 2], ['işlem ajanı: kırılım', (d) => d.ag[ST] === 3], ['işlem ajanı: kovalama', (d) => d.ag[ST] === 4]]) {
+        for (const [kad, c] of [['masa', KUR], ['masa+teknik', (d) => KUR(d) && TK(d)], ['masa+teknik (kovalama girmez)', (d) => KUR(d) && TK(d) && d.ag[ST] !== 4]]) { line(`  avcı %${HVT} ∪ ${ad} → ${kad}`, P(c, HVT, ek)); console.log('     pencere: ' + PP(c, HVT, ek)); }
+      }
+      line('  sadece işlem ajanı (avcısız) tüm setuplar → masa+teknik', P((d) => KUR(d) && TK(d), 0, SETUP)); console.log('     pencere: ' + PP((d) => KUR(d) && TK(d), 0, SETUP));
+      line('  sadece işlem ajanı setupları, masa yok', P(() => true, 0, SETUP));
+      for (const [k, ad] of [[1, 'dip/tepe'], [2, 'trend içi'], [3, 'kırılım'], [4, 'kovalama']]) line(`  sadece işlem ajanı ${ad}, masa yok`, P(() => true, 0, (d) => d.ag[ST] === k)); }
+    const A6 = (n) => (d) => !d.ag[VT] && say(d, 1, E6) >= n && say(d, 1, E6) > say(d, -1, E6);
+    line('  A6: 6 ajandan ≥3 onay (teknik dahil)', T(A6(3))); console.log('     pencere: ' + per(A6(3))); line('  A6: 6 ajandan ≥4 onay', T(A6(4))); console.log('     pencere: ' + per(A6(4)));
   }
   // ---- likidasyon ajanı testi (kullanıcı 05.12: "fiyat hep likidasyona gitmek ister, o ajanın iyi çalışması lazım") ----
   { const HVL = { '15m': 10, '1h': 10, '4h': 5 }[tf]; const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');

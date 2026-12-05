@@ -5,13 +5,18 @@
 // makro radar (Nasdaq vadeli, Nvidia, SOX, DXY) ve ETF (IBIT/ETHA). Sadece 30 günlük geçmişi olan vadeli verileri (büyük oyuncu L/S,
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
-import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, BARS24, MS } from './avci.js';
+import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, setupTipi, BARS24, MS } from './avci.js';
 import { haberRadar, turkce } from './haber.js';
 import { get } from './binance.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
 // Avcı geniş havuz bulur, ajanlar masası eler (kullanıcı 05.12: "avcı daha çok setup bulsun, masanın önüne koysun")
 export const AV_TIER_MAX = { '15m': 10, '1h': 10, '4h': 5 };
+// 🧩 İşlem ajanı (kullanıcı 05.12): avcıyla birlikte tüm coinleri tarar, avcının havuzu dışındaki setupları da masaya getirir.
+// Getirdiği tipler testten (masa + teknik ajan, tüm geçmiş): kaliteyi koruyup sinyal sayısını artıranlar
+//  15dk (kullanıcı 05.12: '15dk önemli, onları da al'): dört tip de · dip/tepe +0.16R, kovalama +0.18R, kırılım +0.10R, trend içi +0.07R · 1sa: dip/tepe (+0.13R), trend içi (+0.13R), kovalama (+0.13R)
+//  4sa: ek getirmez (avcının dışındaki kırılımlar testte kazandırmadı)
+export const ISLEM_GETIR = { '15m': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '1h': ['dip', 'geri_cekilme', 'kovalama'], '4h': [] };
 export const AV_COOL = { '15m': 16, '1h': 8, '4h': 6 }; // aynı coin/yönde yeni avcı sinyali için beklenecek mum (testteki gibi)
 const ok = Number.isFinite;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -79,17 +84,20 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
       const D = inds.get(s); const ind = D[tf]; const i = ind.k.t.length - 1;
       const sp = await spotCanli(s, tf); await sleep(100);
       const DD = { ...D, _ek: { sp: sp ? { [tf]: sp } : {}, fu: null, liq: null } }; // göstergelere dokunmadan (evaluate tüm anahtarları dolaşır)
-      const trg = triggers(ind); let best = null;
+      const trg = triggers(ind); let best = null, ek = null;
       for (const dir of [1, -1]) {
         const f = avciFeatures(ctx, tf, DD, i, dir, trg); const p = predict(m, vector(f, m.feat));
         const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : m.th[10] && p >= m.th[10] ? 10 : 100;
-        if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q, f };
+        if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q, f, kaynak: 'avci' };
+        // İşlem ajanı: avcının havuzunda değilse ve bu tf'te getirdiği tiplerden bir setup varsa masaya getirir
+        const st = setupTipi(f); if (ISLEM_GETIR[tf].includes(st.tip) && (!ek || p > ek.p)) ek = { symbol: s, tf, i, dir, p, q, f, kaynak: 'islem', islemTip: st.tip };
       }
+      if (!best && ek) best = ek;
       // Masanın ajanları için vadeli verileriyle özellikleri yeniden hesapla (modelin tahmini değişmez: model bu girdileri kullanmıyor)
       if (best) { const v = await vadeliCanli(s); if (v) { best.f = avciFeatures(ctx, tf, { ...DD, _ek: { ...DD._ek, fu: v.fu, liq: v.liq } }, i, best.dir, trg); best.vadeli = true; } }
       n++; if (best) out.push(best);
     });
-    console.log(`Avcı ${tf}: ${n} coin tarandı · ${out.filter((x) => x.tf === tf).length} setup · ısı haritası ${e.n} coin`);
+    const bu = out.filter((x) => x.tf === tf); console.log(`Avcı ${tf}: ${n} coin tarandı · avcı ${bu.filter((x) => x.kaynak === 'avci').length} + işlem ajanı ${bu.filter((x) => x.kaynak === 'islem').length} aday · ısı haritası ${e.n} coin`);
   }
   return out;
 }
@@ -101,16 +109,17 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
 //  4sa : avcının en iyi %5'i  · setup ajanı kırılım tanıdı                                                    (+0.23R, günde ~2, 4/5)
 //  (%20 ve tüm adaylar havuzunda masa artıya geçemedi)
 const ESKI = ['trend', 'makro', 'balina', 'likidasyon', 'hacim'];
-export const MASA_KURAL = { '15m': 'setup + (dip ya da trend onayı) + vetosuz', '1h': '5 ajandan ≥3 onay, vetosuz', '4h': 'kırılım setupı' };
+export const MASA_KURAL = { '15m': 'işlem ajanı setup + (dip ya da trend onayı) + teknik red değil + vetosuz', '1h': '5 ajandan ≥3 onay + teknik red değil, vetosuz', '4h': 'kırılım setupı' };
 export function avciMasa(a, stopPct, haber = []) {
   const h = haber.find((x) => x.coinler.includes(a.symbol) && x.yon && x.yon !== a.dir);
   const m = ajanMasasi(a.f, stopPct, h ? { ters: h.baslik_tr || h.baslik } : null, a.tf);
   const st = m.setup; const veto = m.veto.length > 0;
   const on = ESKI.filter((k) => m.o[k] === 1).length, red = ESKI.filter((k) => m.o[k] === -1).length;
-  const gecti = a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && !veto
-    : a.tf === '1h' ? !veto && on >= 3 && on > red
+  // 15dk: teknik ajan (TradingView derecelendirmesi gibi) red verirse geçmez (kullanıcı 05.12; test: +0.05R → +0.18R, günde 111 → 63)
+  const gecti = a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && m.o.teknik !== -1 && !veto
+    : a.tf === '1h' ? !veto && on >= 3 && on > red && m.o.teknik !== -1
     : a.tf === '4h' ? st.tip === 'kirilim' : false;
-  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon };
+  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik };
 }
 
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir
