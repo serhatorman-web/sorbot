@@ -407,7 +407,9 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   // Kovalamama kontrolü: fiyat tetik kapanışından 1 ATR'den fazla gittiyse atla
   const a = ind.atr[last];
-  const entry = ind.k.livePrice;
+  // Giriş = sinyal mumunun kapanışı (kullanıcı 05.12: "42.770 mum kapanışı giriş"). Anlık fiyat kullanılınca geç giden
+  // mesajlarda giriş kapanıştan %1-1.7 uzak çıkıyor, stop/TP de buna göre kayıyordu (21:39 BTC 15dk: kapanış 44013, giriş 43425).
+  const entry = trig.stMain ? ind.k.c[trig.i] : ind.k.livePrice;
   if (!forced && (entry - ind.k.c[trig.i]) * dir > a) return null;
 
   // ---- Seviyeler ----

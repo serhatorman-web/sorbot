@@ -465,7 +465,7 @@ function supertrendPlan(sig, f, long, tfText) {
 function standardPlan(sig, f, pct, long) {
   const lines = [];
   lines.push('🧾 <b>İşlem Planı</b>', HR);
-  lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · şu anki fiyat`);
+  lines.push(`💰 Giriş: <code>${f(sig.entry)}</code> · ${sig.stMain ? "sinyal mumunun kapanışı" : "şu anki fiyat"}`);
   const lv = sig.lv;
   if (lv?.pull) lines.push(`📍 Geri çekilme girişi: <code>${f(lv.pull.p)}</code> (${long ? '-' : '+'}${(Math.abs(lv.pull.p - sig.entry) / sig.entry * 100).toFixed(2)}%) · ${esc(lv.pull.label)}`);
   if (lv?.warn) lines.push(lv.warn.inside
