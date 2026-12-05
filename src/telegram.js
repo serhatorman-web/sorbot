@@ -397,19 +397,7 @@ function avciSection(sig, long, fp = (x) => String(x)) {
     out.push(`🐋 Büyük oyuncular L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
   }
   if (b.oi24 != null) out.push(`📊 Açık pozisyon 24 saatte ${n(b.oi24, 1)}%`);
-  // Likidasyon haritası (kullanıcı 05.12): veto değil bilgi; uyumlu / ters / iki yönlü + yığınların fiyatları (fiyat likidasyona gitmek ister)
-  const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
-  const seviye = (a) => a.map((x) => `<code>${fp(x.fiyat)}</code> (${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(1)}%, ~${usd(x.usd)})`).join(' · ');
-  for (const [ad, L] of [['7 günlük', b.likit7], ['24 saatlik', b.likit24]]) {
-    if (!L || L.ustUsd + L.altUsd <= 0) continue;
-    const yukari = L.ustUsd > L.altUsd * 1.3, asagi = L.altUsd > L.ustUsd * 1.3;
-    const durum = yukari ? (long ? `✅ <b>${side} likidasyon haritasına uyumlu</b> · üstte short likidasyonları ağır` : `⚠️ <b>${side} likidasyon haritasına ters</b> · üstte short likidasyonları ağır`)
-      : asagi ? (!long ? `✅ <b>${side} likidasyon haritasına uyumlu</b> · altta long likidasyonları ağır` : `⚠️ <b>${side} likidasyon haritasına ters</b> · altta long likidasyonları ağır`)
-        : `↕️ <b>İki yönlü likidasyon</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir`;
-    out.push(`💧 Likidasyon haritası (${ad}, ±%8): ${durum}`);
-    if (L.ust.length) out.push(`   ⬆️ Short likidasyonları: ${seviye(L.ust)}`);
-    if (L.alt.length) out.push(`   ⬇️ Long likidasyonları: ${seviye(L.alt)}`);
-  }
+  // Likidasyon haritası mesajda yazılmaz; likidasyon ajanı masada arka planda bakar (kullanıcı 05.12)
   for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`);
   return out;
 }
