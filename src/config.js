@@ -56,7 +56,7 @@ export const config = {
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
   coreOnly: bool('CORE_ONLY', true), // sadece çekirdek 4/4 onaylı (WaveTrend + RSI + StochRSI + MACD) sinyaller
-  wtFilter: bool('WT_FILTER', false), // WaveTrend filtresi kapalı (kullanıcı 05.12: "wave trend artık kullanılmayacak")
+  wtFilter: bool('WT_FILTER', false), // WaveTrend kullanılmaz (kullanıcı 05.12)
   // Zayıf yuvarlak eleme: kesişim mumunda WT1 ile WT2 arası en az bu kadar açılmış olmalı (0 = kapalı).
   // ETH 01.12 16:00 LONG'da açıklık 1 puandı → stop. Testte (tools/yanlis-sinyal-test.mjs, 163 sembol) 15dk/1sa/4sa'in
   // üçünde de elenen sinyaller ortalamada zarardaydı (−0.086R / −0.021R / −0.044R, komisyon sonrası).
@@ -74,7 +74,7 @@ export const config = {
   // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
   // Komutanın sinyal altına yazdığı TP/stop sonuç cevapları (kullanıcı 03.12 kapattı). Açmak için RESULT_REPLIES=1
   resultReplies: bool('RESULT_REPLIES', false),
-  tflexSens: num('TFLEX_SENS', 3), // TrendFlex hassasiyeti (04.12 kullanıcı: 15dk/1sa/4sa için 4 → 3)
+  tflexSens: num('TFLEX_SENS', 4), // TrendFlex hassasiyeti (04.12 kullanıcı: 4 → 3; 05.12 kullanıcı: tekrar 4)
   signalSystems: (env.SIGNAL_SYSTEMS || 'tf,av') // 05.12: TrendFlex + General AVCI (2. ana sinyal). 04.12: sadece TrendFlex (MyTeci Apex ve B-Xtrender kapalı; SIGNAL_SYSTEMS=tf,ax / tf,bx ile açılır) (st,ssl kapalı; SIGNAL_SYSTEMS=tf,st,ssl ile açılır)
     .toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
   // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"

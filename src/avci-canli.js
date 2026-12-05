@@ -5,11 +5,13 @@
 // makro radar (Nasdaq vadeli, Nvidia, SOX, DXY) ve ETF (IBIT/ETHA). Sadece 30 günlük geçmişi olan vadeli verileri (büyük oyuncu L/S,
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
-import { avciFeatures, vector, predict, triggers, ret, liqMap, ajanMasasi, BARS24, MS } from './avci.js';
+import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, BARS24, MS } from './avci.js';
 import { haberRadar, turkce } from './haber.js';
+import { get } from './binance.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
-export const AV_TIER_MAX = { '15m': 5, '1h': 5, '4h': 1 }; // 4sa'te sadece en iyi %1 (testte %1-2 ve %2-5 dilimleri ekside kaldı)
+// Avcı geniş havuz bulur, ajanlar masası eler (kullanıcı 05.12: "avcı daha çok setup bulsun, masanın önüne koysun")
+export const AV_TIER_MAX = { '15m': 10, '1h': 10, '4h': 5 };
 export const AV_COOL = { '15m': 16, '1h': 8, '4h': 6 }; // aynı coin/yönde yeni avcı sinyali için beklenecek mum (testteki gibi)
 const ok = Number.isFinite;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,6 +42,25 @@ async function spotCanli(symbol, tf) {
   } catch { return null; }
 }
 
+// Vadeli verileri (kullanıcı 05.12: "bunların hepsine bakılacak"): açık pozisyon geçmişi (→ likidasyon haritası), büyük oyuncu ve
+// kalabalık long/short oranı, agresif alım/satım, fonlama. Sadece avcının seçtiği adaylar için, sırayla (Binance'i yormamak için)
+async function vadeliCanli(symbol) {
+  try {
+    const g = (p, q) => get(p, { symbol, ...q });
+    const oi = await g('/futures/data/openInterestHist', { period: '1h', limit: 200 });
+    const top = await g('/futures/data/topLongShortPositionRatio', { period: '1h', limit: 30 });
+    const glo = await g('/futures/data/globalLongShortAccountRatio', { period: '1h', limit: 30 });
+    const tk = await g('/futures/data/takerlongshortRatio', { period: '1h', limit: 10 });
+    const fr = await g('/fapi/v1/fundingRate', { limit: 20 });
+    if (!Array.isArray(oi) || oi.length < 30) return null;
+    const fu = { oi: { t: oi.map((x) => x.timestamp), oi: oi.map((x) => +x.sumOpenInterest), val: oi.map((x) => +x.sumOpenInterestValue) },
+      top: { t: (top || []).map((x) => x.timestamp), r: (top || []).map((x) => +x.longShortRatio) }, glo: { t: (glo || []).map((x) => x.timestamp), r: (glo || []).map((x) => +x.longShortRatio) },
+      tk: { t: (tk || []).map((x) => x.timestamp), buy: (tk || []).map((x) => +x.buyVol), sell: (tk || []).map((x) => +x.sellVol) },
+      fr: { t: (fr || []).map((x) => x.fundingTime), r: (fr || []).map((x) => +x.fundingRate) } };
+    return { fu, liq: liqMap(fu.oi) };
+  } catch (e) { console.log(`avcı vadeli ${symbol}: ${e.message}`); return null; }
+}
+
 // Tarama: inds = Map(sembol → {15m,1h,4h,1d hesaplanmış göstergeler}), btc = BTC göstergeleri. Dönüş: [{symbol, tf, i, dir, p, q}]
 export async function avciTara(inds, btc, pool, now = Date.now()) {
   const out = [];
@@ -61,9 +82,11 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
       const trg = triggers(ind); let best = null;
       for (const dir of [1, -1]) {
         const f = avciFeatures(ctx, tf, DD, i, dir, trg); const p = predict(m, vector(f, m.feat));
-        const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : 100;
+        const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : m.th[10] && p >= m.th[10] ? 10 : 100;
         if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q, f };
       }
+      // Masanın ajanları için vadeli verileriyle özellikleri yeniden hesapla (modelin tahmini değişmez: model bu girdileri kullanmıyor)
+      if (best) { const v = await vadeliCanli(s); if (v) { best.f = avciFeatures(ctx, tf, { ...DD, _ek: { ...DD._ek, fu: v.fu, liq: v.liq } }, i, best.dir, trg); best.vadeli = true; } }
       n++; if (best) out.push(best);
     });
     console.log(`Avcı ${tf}: ${n} coin tarandı · ${out.filter((x) => x.tf === tf).length} setup · ısı haritası ${e.n} coin`);
@@ -72,10 +95,11 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
 }
 
 // ---- Ajanlar masası avcının önünde (kullanıcı 05.12 "bütün masaları avcının önüne koy 15dk-1sa-4sa") ----
-// Her zaman dilimine testte en iyi çıkan kural (avcı %5 seçimi üzerinde, ileriye dönük test):
-//  15dk: setup ajanı bir setup tanıdı + (dip/tepe dönüşü ya da trend ajanı onay) + risk/haber vetosu yok  (+0.31R, günde ~19, 6/6 pencere kârlı)
-//  1sa : ilk 5 ajandan (trend, makro, balina, likidasyon, hacim) en az 3 onay, onay > red, veto yok        (+0.20R, günde ~15, 4/5 pencere kârlı)
-//  4sa : setup ajanı kırılım tanıdı                                                                         (+0.16R; 4sa'te başka sağlam kural çıkmadı)
+// Havuz ve kural ileriye dönük testten (05.12, bekleme süresi masadan sonra, canlıdaki gibi):
+//  15dk: avcının en iyi %10'u · setup ajanı bir setup tanıdı + (dip/tepe dönüşü ya da trend onayı) + vetosuz  (TrendFlex/WaveTrend'siz model: +0.05R, günde ~111, 4/6)
+//  1sa : avcının en iyi %10'u · ilk 5 ajandan (trend, makro, balina, likidasyon, hacim) ≥3 onay, onay > red, vetosuz (+0.13R, günde ~36, 4/5)
+//  4sa : avcının en iyi %5'i  · setup ajanı kırılım tanıdı                                                    (+0.23R, günde ~2, 4/5)
+//  (%20 ve tüm adaylar havuzunda masa artıya geçemedi)
 const ESKI = ['trend', 'makro', 'balina', 'likidasyon', 'hacim'];
 export const MASA_KURAL = { '15m': 'setup + (dip ya da trend onayı) + vetosuz', '1h': '5 ajandan ≥3 onay, vetosuz', '4h': 'kırılım setupı' };
 export function avciMasa(a, stopPct, haber = []) {
@@ -107,7 +131,7 @@ export async function avciBilgi(sigs, get) {
       if (glo?.length) bilgi.kalabalikLS = +glo[glo.length - 1].longShortRatio;
       if (oi?.length > 30) {
         const o = { t: oi.map((x) => x.timestamp), oi: oi.map((x) => +x.sumOpenInterest), val: oi.map((x) => +x.sumOpenInterestValue) };
-        const L = liqMap(o); const h = o.t.length - 1; bilgi.likit = { ust: L.u8[h], alt: L.d8[h] };
+        const h = o.t.length - 1; bilgi.likit7 = liqSeviye(o, 168); bilgi.likit24 = liqSeviye(o, 24); // 7 günlük ve 24 saatlik likidasyon haritası (kullanıcı 05.12)
         bilgi.oi24 = (o.oi[h] / o.oi[Math.max(0, h - 24)] - 1) * 100;
       }
     } catch (e) { console.log(`avcı bilgi ${s.symbol}: ${e.message}`); }

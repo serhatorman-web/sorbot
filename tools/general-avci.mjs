@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { config, TF_MS } from '../src/config.js';
 import { compute, votes, trendOf } from '../src/analyze.js';
 import * as I from '../src/indicators.js';
-import { avciFeatures, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, SYS, BARS24, UP, MS } from '../src/avci.js';
+import { avciFeatures, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, AVCI_SYS, BARS24, UP, MS } from '../src/avci.js';
 
 const TFS = (process.argv[2] || '15m,1h,4h').split(',');
 const PAGES = { '15m': 4, '1h': 3, '4h': 2, '1d': 2 };
@@ -89,9 +89,11 @@ async function makroYukle() {
 let FEAT = null;
 let BTC = null;
 const CTX = { BTC: null, HEAT, MAKRO, EK };
+let SON_LQ = null; // likidasyon haritası: [hedef3, risk3, hedef8, risk8] (vadeli verisi olan son 30 gün)
 let SON_AJAN = null; // son features çağrısının ajan oyları (DROP'tan önce, tüm özelliklerle)
 function features(tf, D, i, dir, trg, stopPct = 0) {
   const f = avciFeatures(CTX, tf, D, i, dir, trg);
+  SON_LQ = Number.isFinite(f.likit_hedef8) ? [f.likit_hedef3, f.likit_risk3, f.likit_hedef8, f.likit_risk8, f.likit_hedef3_24, f.likit_risk3_24, f.likit_hedef8_24, f.likit_risk8_24] : null;
   { const m = ajanMasasi(f, stopPct); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
   for (const p of DROP) for (const key of Object.keys(f)) if (key.startsWith(p)) delete f[key]; // DROP=önek1,önek2 → bu özellikleri çıkar
   if (!FEAT) FEAT = Object.keys(f);
@@ -116,9 +118,9 @@ for (const s of syms) {
       const ind = D[tf]; const n = ind.k.c.length; if (n < 400) continue; const trg = triggers(ind);
       for (let i = 250; i < n - 1; i++) for (const dir of [1, -1]) {
         if (SON30 && ind.k.t[i] < Date.now() - 30 * 864e5) continue;
-        if (STEP[tf] > 1 && i % STEP[tf] && !SYS.some((sy) => trg[sy][i])) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
+        if (STEP[tf] > 1 && i % STEP[tf] && !AVCI_SYS.some((sy) => trg[sy][i])) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
         const res = trade(ind.k, ind, i, dir, HOLD[tf]); if (!res) continue;
-        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, r: res.r, win: res.win, tf: trg.tf[i] === dir });
+        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, lq: SON_LQ, r: res.r, win: res.win, tf: trg.tf[i] === dir });
       }
     }
   } catch (e) { console.log(s, e.message); }
@@ -167,6 +169,20 @@ function fitGBM(X, y, { rounds = 150, lr = 0.05, depth = 3, minLeaf = 300, bins 
   return { p0, trees, imp, predict: (r) => 1 / (1 + Math.exp(-(p0 + trees.reduce((a, t) => a + pred(t, r), 0)))) };
 }
 
+// ---- EXPORT=TH: canlı modeli değiştirmeden %10/%20 eşiklerini ekle (kullanıcı 05.12: avcı daha geniş havuz bulsun, masa elesin) ----
+if (process.env.EXPORT === 'TH') {
+  const { predict } = await import('../src/avci.js');
+  const M = JSON.parse(fs.readFileSync(new URL('../src/avci-model.json', import.meta.url), 'utf8'));
+  for (const tf of TFS) {
+    const m = M.tf[tf]; if (m.feat.join() !== FEAT.join()) throw new Error(tf + ' özellik listesi modelle aynı değil: ' + JSON.stringify({ n: [m.feat.length, FEAT.length], fazla: FEAT.filter((x) => !m.feat.includes(x)), eksik: m.feat.filter((x) => !FEAT.includes(x)), sira: m.feat.findIndex((x, j) => x !== FEAT[j]) }));
+    let tr = DATA[tf]; if (tr.length > MAXTR) { let sd = 11; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); tr = tr.filter(() => rr() < MAXTR / DATA[tf].length); }
+    const ps = tr.map((d) => predict(m, d.x)).sort((a, b) => b - a); const q = (p) => ps[Math.floor(ps.length * p)];
+    console.log(`${tf}: ${tr.length} örnek · eski %1 ${m.th[1]} %5 ${m.th[5]} · yeniden hesap %1 ${q(0.01).toFixed(4)} %5 ${q(0.05).toFixed(4)} · %10 ${q(0.1).toFixed(4)} · %20 ${q(0.2).toFixed(4)}`);
+    m.th[10] = +q(0.1).toPrecision(8); m.th[20] = +q(0.2).toPrecision(8);
+  }
+  fs.writeFileSync(new URL('../src/avci-model.json', import.meta.url), JSON.stringify(M));
+  console.log('eşikler yazıldı'); process.exit(0);
+}
 // ---- canlı model: EXPORT=1 → tüm veriyle eğit, src/avci-model.json'a yaz (kademe eşikleri eğitim tahminlerinin yüzdelikleri) ----
 if (process.env.EXPORT === '1') {
   const out = { olusturma: new Date().toISOString(), drop: DROP, tf: {} };
@@ -174,8 +190,8 @@ if (process.env.EXPORT === '1') {
     let tr = DATA[tf]; if (tr.length > MAXTR) { let sd = 11; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); tr = tr.filter(() => rr() < MAXTR / DATA[tf].length); }
     const m = fitGBM(tr.map((d) => d.x), tr.map((d) => (d.r > 0 ? 1 : 0)));
     const ps = tr.map((d) => m.predict(d.x)).sort((a, b) => b - a); const q = (p) => ps[Math.floor(ps.length * p)];
-    out.tf[tf] = { feat: FEAT, p0: m.p0, trees: m.trees, th: { 1: q(0.01), 2: q(0.02), 5: q(0.05) }, ornek: tr.length };
-    console.log(`${tf}: ${tr.length} örnek · eşikler %1 ${q(0.01).toFixed(3)} · %2 ${q(0.02).toFixed(3)} · %5 ${q(0.05).toFixed(3)}`);
+    out.tf[tf] = { feat: FEAT, p0: m.p0, trees: m.trees, th: { 1: q(0.01), 2: q(0.02), 5: q(0.05), 10: q(0.1), 20: q(0.2) }, ornek: tr.length };
+    console.log(`${tf}: ${tr.length} örnek · eşikler %1 ${q(0.01).toFixed(3)} · %2 ${q(0.02).toFixed(3)} · %5 ${q(0.05).toFixed(3)} · %10 ${q(0.1).toFixed(3)}`);
   }
   fs.writeFileSync(new URL('../src/avci-model.json', import.meta.url), JSON.stringify(out, (k, v) => (k === 'gain' ? undefined : typeof v === 'number' ? +v.toPrecision(8) : v)));
   console.log('model yazıldı: src/avci-model.json'); process.exit(0);
@@ -206,32 +222,44 @@ for (const tf of TFS) {
   const days = (tests[tests.length - 1].t - tests[0].t) / 864e5;
   console.log(`\n=== ${tf} · ${all.length} aday · ilerleyen sınav: ${wins.length} pencere × ${WIN[tf]} gün = ${days.toFixed(0)} gün görülmemiş veri (${new Date(tests[0].t).toISOString().slice(0, 10)} → ${new Date(tests[tests.length - 1].t).toISOString().slice(0, 10)}) ===`);
   const line = (nm, a) => console.log(`${nm.padEnd(30)} sinyal ${String(a.length).padStart(6)} (günde ${(a.length / days).toFixed(0).padStart(4)}) · ort R ${avg(a, (d) => d.r).toFixed(3).padStart(6)} · TP1 %${(100 * avg(a, (d) => +d.win)).toFixed(0)}`);
-  line('Her mum (filtresiz)', tests); line('TrendFlex (hass.3, kıyas)', tests.filter((d) => d.tf));
+  line('Her mum (filtresiz)', tests); line('TrendFlex (kıyas)', tests.filter((d) => d.tf));
   for (const q of [20, 10, 5, 2, 1]) line(`General AVCI en iyi %${q}`, pick(tests, (d) => d.q <= q, tf));
   // pencere pencere tutarlılık
   // kademe kademe (en iyi %1 / %2 / %5) her pencerede ort R ve kârlı pencere sayısı
   for (const q of [1, 2, 5]) { const per = wins.map((w) => { const a = pick(w.te, (d) => d.q <= q, tf); return { r: avg(a, (d) => d.r), n: a.length, tf: avg(w.te.filter((d) => d.tf), (d) => d.r) }; });
     console.log(`Kademe %${q} pencere pencere: ` + per.map((p, j) => `${new Date(wins[j].from).toISOString().slice(5, 10)} ${p.r.toFixed(2)} (${p.n})`).join(' · ') + ` → kârlı ${per.filter((p) => p.r > 0).length}/${per.length}, TrendFlex'i geçen ${per.filter((p) => p.r > p.tf).length}/${per.length}`); }
-  // ---- ajanlar masası + setup ajanı: avcının %5 seçimi üzerinde ----
-  { const a = pick(tests, (d) => d.q <= 5, tf); const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');
-    console.log('Ajanlar (avcı %5 seçimi üzerinde; ajan onaylayınca / reddedince / çekimser ort R):');
-    AJANLAR.forEach((ad, j) => { const on = a.filter((d) => d.ag[j] === 1), re = a.filter((d) => d.ag[j] === -1), ce = a.filter((d) => d.ag[j] === 0);
-      console.log(`  ${ad.padEnd(11)} onay ${avg(on, (d) => d.r).toFixed(3)} (${on.length}) · red ${avg(re, (d) => d.r).toFixed(3)} (${re.length}) · çekimser ${avg(ce, (d) => d.r).toFixed(3)} (${ce.length})`); });
-    for (const [ad, k] of [['dip/tepe dönüşü', 1], ['trend içi geri çekilme', 2], ['kırılım', 3], ['kovalama (geç kalınmış)', -1], ['setup yok', 0]]) line(`  SETUP ${ad}`, a.filter((d) => d.ag[ST] === k));
-    const vt = a.filter((d) => d.ag[VT]); console.log(`  risk vetosu  vetolanan ${avg(vt, (d) => d.r).toFixed(3)} (${vt.length}) · geçen ${avg(a.filter((d) => !d.ag[VT]), (d) => d.r).toFixed(3)}`);
+  // ---- ajanlar masası + setup ajanı (kullanıcı 05.12: avcı daha çok setup bulsun, masa elesin): avcının en iyi %5/%10/%20 ve tüm adaylar havuzunda ----
+  for (const HV of (process.env.HAVUZ || '5,10,20,100').split(',').map(Number)) {
+    const a = pick(tests, (d) => d.q <= HV, tf); const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');
+    console.log(`-- Havuz: avcının ${HV === 100 ? 'tüm adayları' : 'en iyi %' + HV}`);
+    line('  avcı tek başına', a);
     const say = (d, x, js) => js.reduce((n, j) => n + (d.ag[j] === x), 0);
-    const ESKI = [0, 1, 2, 3, 4], DIGER = [1, 2, 3, 4];
+    const ESKI = [0, 1, 2, 3, 4];
     const V = [
-      ['A eski masa ≥3 onay, vetosuz', (d) => !d.ag[VT] && say(d, 1, ESKI) >= 3 && say(d, 1, ESKI) > say(d, -1, ESKI)],
-      ['B setup var', (d) => d.ag[ST] > 0],
-      ['C setup var + (dip ya da trend onay)', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1)],
-      ['D C + vetosuz', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT]],
-      ['E C + diğer ajanlar onay ≥ red', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && say(d, 1, DIGER) >= say(d, -1, DIGER)],
-      ['F E + vetosuz', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && say(d, 1, DIGER) >= say(d, -1, DIGER) && !d.ag[VT]],
+      ['A ≥3 onay, vetosuz', (d) => !d.ag[VT] && say(d, 1, ESKI) >= 3 && say(d, 1, ESKI) > say(d, -1, ESKI)],
+      ['D setup+(dip/trend)+vetosuz', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT]],
+      ['K kırılım', (d) => d.ag[ST] === 3],
+      ['K2 kırılım vetosuz', (d) => d.ag[ST] === 3 && !d.ag[VT]],
+      ['A∪D', (d) => (!d.ag[VT] && say(d, 1, ESKI) >= 3 && say(d, 1, ESKI) > say(d, -1, ESKI)) || (d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT])],
     ];
-    for (const [ad, ok2] of V) { line(`  MASA ${ad}`, a.filter(ok2));
-      const per = wins.map((w) => avg(pick(w.te, (d) => d.q <= 5, tf).filter(ok2), (d) => d.r));
-      console.log(`     pencere: ${per.map((p) => p.toFixed(2)).join(' · ')} → kârlı ${per.filter((p) => p > 0).length}/${per.length}`); } }
+    for (const [ad, ok2] of V) { const per = wins.map((w) => avg(pick(w.te, (d) => d.q <= HV && ok2(d), tf), (d) => d.r));
+      line(`  MASA ${ad}`, pick(tests, (d) => d.q <= HV && ok2(d), tf)); console.log(`     pencere: ${per.map((p) => p.toFixed(2)).join(' · ')} → kârlı ${per.filter((p) => p > 0).length}/${per.length}`); }
+  }
+  // ---- likidasyon ajanı testi (kullanıcı 05.12: "fiyat hep likidasyona gitmek ister, o ajanın iyi çalışması lazım") ----
+  { const HVL = { '15m': 10, '1h': 10, '4h': 5 }[tf]; const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');
+    const say = (d, x) => [0, 1, 2, 3, 4].reduce((n, j) => n + (d.ag[j] === x), 0);
+    const KURAL = { '15m': (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT], '1h': (d) => !d.ag[VT] && say(d, 1) >= 3 && say(d, 1) > say(d, -1), '4h': (d) => d.ag[ST] === 3 }[tf];
+    const mk = (h, r) => (h - r) / (h + r + 1e-9); const m3 = (d) => mk(d.lq[0], d.lq[1]), m8 = (d) => mk(d.lq[2], d.lq[3]), g3 = (d) => mk(d.lq[4], d.lq[5]), g8 = (d) => mk(d.lq[6], d.lq[7]);
+    const esik = (fn, e) => (d) => (fn(d) > e ? 1 : fn(d) < -e ? -1 : 0);
+    const V = [['±%8 eşik 0.2 (şimdiki)', esik(m8, 0.2)], ['±%8 eşik 0.4', esik(m8, 0.4)], ['±%8 eşik 0.6', esik(m8, 0.6)], ['±%3 eşik 0.2', esik(m3, 0.2)], ['±%3 eşik 0.4', esik(m3, 0.4)], ['±%3 eşik 0.6', esik(m3, 0.6)],
+      ['±%3 ve ±%8 aynı yönde (0.2)', (d) => { const a = esik(m3, 0.2)(d), b = esik(m8, 0.2)(d); return a === b ? a : 0; }], ['±%3 ya da ±%8 (0.4)', (d) => esik(m3, 0.4)(d) || esik(m8, 0.4)(d)],
+      ['24S ±%8 eşik 0.2', esik(g8, 0.2)], ['24S ±%8 eşik 0.4', esik(g8, 0.4)], ['24S ±%8 eşik 0.6', esik(g8, 0.6)], ['24S ±%3 eşik 0.2', esik(g3, 0.2)], ['24S ±%3 eşik 0.4', esik(g3, 0.4)], ['24S ±%3 eşik 0.6', esik(g3, 0.6)],
+      ['24S ±%3 ve ±%8 aynı yönde (0.2)', (d) => { const a = esik(g3, 0.2)(d), b = esik(g8, 0.2)(d); return a === b ? a : 0; }], ['24S ve 7G ±%8 aynı yönde (0.2)', (d) => { const a = esik(g8, 0.2)(d), b = esik(m8, 0.2)(d); return a === b ? a : 0; }]];
+    const H = (c) => pick(tests, (d) => d.q <= HVL && d.lq && c(d), tf);
+    console.log(`-- Likidasyon ajanı (avcının en iyi %${HVL}'u, likidasyon verisi olan son ~30 gün; 7G = son 7 günün pozisyonları, 24S = son 24 saatin) --`);
+    line('  avcı tek başına', H(() => true)); line('  masa (şimdiki kural)', H(KURAL));
+    for (const [ad, oy] of V) { line(`  ${ad} ONAY`, H((d) => oy(d) === 1)); line(`  ${ad} RED`, H((d) => oy(d) === -1)); line(`  ${ad} masa+likidasyon vetosu`, H((d) => KURAL(d) && oy(d) !== -1)); line(`  ${ad} masa+likidasyon onayı şart`, H((d) => KURAL(d) && oy(d) === 1)); }
+  }
   // kademeli sinyal: %1 ÇOK GÜÇLÜ, %1-2 GÜÇLÜ, %2-5 NORMAL (aynı coin/yönde bekleme süresi tüm kademelerde ortak)
   { const a = pick(tests, (d) => d.q <= 5, tf); for (const [ad, lo, hi] of [['ÇOK GÜÇLÜ (%1)', 0, 1], ['GÜÇLÜ (%1-2)', 1, 2], ['NORMAL (%2-5)', 2, 5]]) line(`  ${ad}`, a.filter((d) => d.q > lo && d.q <= hi)); }
   const top = [...imp].map((v, j) => [FEAT[j], v]).sort((a, b) => b[1] - a[1]).slice(0, 12); const tot = top.reduce((a, b) => a + b[1], 0);

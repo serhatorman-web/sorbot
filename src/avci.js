@@ -13,17 +13,36 @@ export const last = (t, T) => { let lo = 0, hi = t.length - 1, r = -1; while (lo
 // Tahmini likidasyon haritası (Coinglass mantığı): son 7 günde açık pozisyonun arttığı her saatte açılan pozisyonların
 // 10x/25x/50x/100x likidasyon seviyeleri; fiyatın sonradan geçtiği seviyeler silinmiş sayılır. Saat başına: fiyatın %3 ve %8 içinde
 // üstteki (short likidasyonu → yukarı mıknatıs) ve alttaki (long likidasyonu) miktar / güncel açık pozisyon
-export function liqMap(oi) { const n = oi.t.length; const p = oi.val.map((v, j) => v / oi.oi[j]); const LV = [10, 25, 50, 100]; const out = { u3: new Float64Array(n), d3: new Float64Array(n), u8: new Float64Array(n), d8: new Float64Array(n) };
+export function liqMap(oi) { const n = oi.t.length; const p = oi.val.map((v, j) => v / oi.oi[j]); const LV = [10, 25, 50, 100]; const out = { u3: new Float64Array(n), d3: new Float64Array(n), u8: new Float64Array(n), d8: new Float64Array(n), u3_24: new Float64Array(n), d3_24: new Float64Array(n), u8_24: new Float64Array(n), d8_24: new Float64Array(n) }; // _24: sadece son 24 saatte açılan pozisyonlar (kullanıcı 05.12)
   for (let h = 1; h < n; h++) { let mn = p[h], mx = p[h]; const ph = p[h];
-    for (let j = h - 1; j >= Math.max(1, h - 168); j--) { const d = oi.oi[j] - oi.oi[j - 1]; if (d > 0) { const w = d / 2 / LV.length;
+    for (let j = h - 1; j >= Math.max(1, h - 168); j--) { const d = oi.oi[j] - oi.oi[j - 1]; if (d > 0) { const w = d / 2 / LV.length; const g24 = h - j <= 24;
         for (const L of LV) { const lo = p[j] * (1 - 1 / L), up = p[j] * (1 + 1 / L);
-          if (mn > lo) { const x = (ph - lo) / ph; if (x > 0 && x < 0.08) { out.d8[h] += w; if (x < 0.03) out.d3[h] += w; } }
-          if (mx < up) { const x = (up - ph) / ph; if (x > 0 && x < 0.08) { out.u8[h] += w; if (x < 0.03) out.u3[h] += w; } } } }
+          if (mn > lo) { const x = (ph - lo) / ph; if (x > 0 && x < 0.08) { out.d8[h] += w; if (x < 0.03) out.d3[h] += w; if (g24) { out.d8_24[h] += w; if (x < 0.03) out.d3_24[h] += w; } } }
+          if (mx < up) { const x = (up - ph) / ph; if (x > 0 && x < 0.08) { out.u8[h] += w; if (x < 0.03) out.u3[h] += w; if (g24) { out.u8_24[h] += w; if (x < 0.03) out.u3_24[h] += w; } } } } }
       mn = Math.min(mn, p[j]); mx = Math.max(mx, p[j]); }
-    for (const k of ['u3', 'd3', 'u8', 'd8']) out[k][h] /= oi.oi[h]; }
+    for (const k of Object.keys(out)) out[k][h] /= oi.oi[h]; }
   return out; }
+// Likidasyon seviyeleri (kullanıcı 05.12: "likidasyon fiyatlarıda yazsın"): liqMap ile aynı tahmin (açık pozisyon artışları × 10/25/50/100x,
+// fiyatın zaten geçtiği seviyeler düşer). Son 'saat' saatte açılan pozisyonlar, fiyatın ±aralik içinde; %0.5'lik kovalarda toplanır.
+// Dönüş: { fiyat, ust: [{fiyat, pct, usd}], alt: [...], ustUsd, altUsd } (en büyük 2 kova, fiyata göre sıralı)
+export function liqSeviye(oi, saat = 168, aralik = 0.08) {
+  const n = oi.t.length, h = n - 1; if (n < 30) return null; const p = oi.val.map((v, j) => v / oi.oi[j]); const ph = p[h]; const LV = [10, 25, 50, 100];
+  const K = { ust: new Map(), alt: new Map() }; const ekle = (yan, fy, w) => { const k = Math.round(Math.log(fy / ph) / 0.005); const b = K[yan].get(k) || { w: 0, pw: 0 }; b.w += w; b.pw += fy * w; K[yan].set(k, b); };
+  let mn = ph, mx = ph;
+  for (let j = h - 1; j >= Math.max(1, h - saat); j--) { const d = oi.oi[j] - oi.oi[j - 1];
+    if (d > 0) { const w = (d / 2 / LV.length) * p[j];
+      for (const L of LV) { const lo = p[j] * (1 - 1 / L), up = p[j] * (1 + 1 / L);
+        if (mn > lo && (ph - lo) / ph < aralik) ekle('alt', lo, w);
+        if (mx < up && (up - ph) / ph < aralik) ekle('ust', up, w); } }
+    mn = Math.min(mn, p[j]); mx = Math.max(mx, p[j]); }
+  const liste = (m) => [...m.values()].sort((a, b) => b.w - a.w).slice(0, 2).map((b) => ({ fiyat: b.pw / b.w, pct: (b.pw / b.w / ph - 1) * 100, usd: b.w })).sort((a, b) => Math.abs(a.pct) - Math.abs(b.pct));
+  const top = (m) => [...m.values()].reduce((x, b) => x + b.w, 0);
+  return { fiyat: ph, ust: liste(K.ust), alt: liste(K.alt), ustUsd: top(K.ust), altUsd: top(K.alt) };
+}
 export const idxAt = (ind, tf, closeT) => { const t = ind.k.t; let lo = 0, hi = t.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (t[m] + MS[tf] <= closeT) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
 export const SYS = ['tf', 'ax', 'st', 'wt', 'bx'];
+// Avcı TrendFlex'i ve WaveTrend'i kullanmaz (kullanıcı 05.12); g.tf sadece test aracındaki TrendFlex kıyas satırı için
+export const AVCI_SYS = ['ax', 'st', 'bx'];
 export function triggers(ind) {
   const n = ind.k.c.length; const { wt1, wt2 } = ind.wt; const sd = ind.st.dir;
   const g = Object.fromEntries(SYS.map((s) => [s, new Int8Array(n)]));
@@ -83,7 +102,9 @@ export function ekFeatures(f, tf, D, i, dir, ct, a) {
   const kj = last(F.tk.t, ct - H); if (kj >= 4) { let b = 0, s = 0; for (let j = kj - 3; j <= kj; j++) { b += F.tk.buy[j]; s += F.tk.sell[j]; } f.vadeli_alis4s = s ? Math.log(b / s) * dir : 0; }
   const fj = last(F.fr.t, ct); if (fj >= 8) { f.fonlama = F.fr.r[fj] * 1e4 * dir; let s = 0; for (let j = fj - 8; j <= fj; j++) s += F.fr.r[j]; f.fonlama_ort = (s / 9) * 1e4 * dir; }
   const Q = E.liq; if (Q) { const up = dir === 1; f.likit_hedef3 = (up ? Q.u3 : Q.d3)[oj]; f.likit_risk3 = (up ? Q.d3 : Q.u3)[oj]; f.likit_hedef8 = (up ? Q.u8 : Q.d8)[oj]; f.likit_risk8 = (up ? Q.d8 : Q.u8)[oj];
-    f.likit_miknatis = (f.likit_hedef8 - f.likit_risk8) / (f.likit_hedef8 + f.likit_risk8 + 1e-9); }
+    f.likit_miknatis = (f.likit_hedef8 - f.likit_risk8) / (f.likit_hedef8 + f.likit_risk8 + 1e-9);
+    // 24 saatlik likidasyon haritası (kullanıcı 05.12: "setup işlemlerde 24 saatlik likidasyon haritasına bakılsın")
+    f.likit_hedef3_24 = (up ? Q.u3_24 : Q.d3_24)[oj]; f.likit_risk3_24 = (up ? Q.d3_24 : Q.u3_24)[oj]; f.likit_hedef8_24 = (up ? Q.u8_24 : Q.d8_24)[oj]; f.likit_risk8_24 = (up ? Q.d8_24 : Q.u8_24)[oj]; }
 }
 export function avciFeatures(ctx, tf, D, i, dir, trg) {
   const { BTC, HEAT } = ctx;
@@ -94,12 +115,12 @@ export function avciFeatures(ctx, tf, D, i, dir, trg) {
   f.trend_kendi = trendOf(ind, i) * dir;
   UP[tf].forEach((u, n) => { const j = idxAt(D[u], u, ct); f['trend_ust' + (n + 1)] = j > 50 ? trendOf(D[u], j) * dir : 0; });
   const u2 = UP[tf][1]; const bj = idxAt(BTC[u2], u2, ct); f.btc_rejim = bj > 50 ? trendOf(BTC[u2], bj) * dir : 0;
-  let cnt = 0; for (const sy of SYS) { const x = [i, i - 1, i - 2].some((j) => trg[sy][j] === dir) ? 1 : 0; f['tetik_' + sy] = x; cnt += x; }
-  f.tetik_sayi = cnt; f.tetik_ters = SYS.reduce((x, sy) => x + ([i, i - 1, i - 2].some((j) => trg[sy][j] === -dir) ? 1 : 0), 0);
+  let cnt = 0; for (const sy of AVCI_SYS) { const x = [i, i - 1, i - 2].some((j) => trg[sy][j] === dir) ? 1 : 0; f['tetik_' + sy] = x; cnt += x; }
+  f.tetik_sayi = cnt; f.tetik_ters = AVCI_SYS.reduce((x, sy) => x + ([i, i - 1, i - 2].some((j) => trg[sy][j] === -dir) ? 1 : 0), 0);
   f.rsi = ((ind.rsi[i] - 50) * dir) / 50; f.stoch = ((ind.stoch.k[i] - 50) * dir) / 50;
   f.macd_hist = ok(ind.macd.hist[i]) && a ? (ind.macd.hist[i] * dir) / a : 0;
   f.macd_ivme = ok(ind.macd.hist[i - 1]) && a ? ((ind.macd.hist[i] - ind.macd.hist[i - 1]) * dir) / a : 0;
-  f.wt = (ind.wt.wt1[i] * dir) / 60; f.wt_fark = ((ind.wt.wt1[i] - ind.wt.wt2[i]) * dir) / 10;
+
   f.cci = ((ind.cci[i] || 0) * dir) / 200;
   f.ema50_uzak = a ? ((c - ind.ema50[i]) * dir) / a : 0; f.ema200_uzak = a && ok(ind.ema200[i]) ? ((c - ind.ema200[i]) * dir) / a : 0;
   f.volatilite = (a / c) * 100; f.hacim = ind.volSma[i] ? Math.log((k.v[i] + 1e-9) / ind.volSma[i]) : 0;

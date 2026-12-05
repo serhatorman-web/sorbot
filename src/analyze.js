@@ -276,7 +276,7 @@ export function confirmCount(ind, i, dir) {
     const c = confluenceAt(ind, j, dir, 0);
     if (c && c.names.length > best.length) best = c.names;
   }
-  return best.filter((n) => n !== 'WaveTrend'); // WaveTrend artık sayılmaz (kullanıcı 05.12)
+  return best.filter((n) => n !== 'WaveTrend'); // WaveTrend kullanılmaz (kullanıcı 05.12)
 }
 
 export function triggerAt(ind, i, dir) {
