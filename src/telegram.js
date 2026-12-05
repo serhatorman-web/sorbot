@@ -387,11 +387,12 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
   if (a.masa) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };
+    // 📰 Haber de kaldırıldı (kullanıcı 06.12: "neden ❌ olduğunu bilmiyoruz, çıkar")
     // 💧 Likidasyon özet satırından kaldırıldı (kullanıcı 05.12 gece: "kafa karıştırıyor"); onay/red sayıları gösterilen ajanlardan
-    const goster = Object.entries(M.o).filter(([k]) => k !== 'likidasyon').map(([, v]) => v);
+    const goster = Object.entries(M.o).filter(([k]) => k !== 'likidasyon' && k !== 'haber').map(([, v]) => v);
     const onay = goster.filter((x) => x === 1).length, red = goster.filter((x) => x === -1).length;
     out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${onay} onay / ${red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${onay} onay / ${red} red · <i>${esc(M.kural)}</i>`);
-    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
+    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 🔊 Hacim ${isr(M.o.hacim)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
       out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'}${sig.trade ? ` · işlem skoru <b>${sig.trade.total}/100</b> (${sig.agree} lehte / ${sig.oppose} aleyhte)` : ''}`); } // skor teknik ajanda (kullanıcı 05.12)
     // likidasyon ajanı satırı 💧 LİKİDASYON HARİTASI bölümünde (kullanıcı 05.12)
