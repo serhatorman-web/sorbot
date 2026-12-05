@@ -126720,6 +126720,58 @@
    "trigT": 1796444100000,
    "dot": false,
    "trade": 92
+  },
+  {
+   "id": "EVAAUSDT|15m|-1|tf|1796445970494",
+   "src": "tf",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.5623,
+   "sl": 1.1172317288123168,
+   "tps": [
+    0.00736827118768324,
+    -0.5475634576246335,
+    -1.1024951864369503
+   ],
+   "stopPct": 98.68961920901953,
+   "score": 63,
+   "reversal": false,
+   "sentAt": 1796445970494,
+   "chatId": "-1005683656719",
+   "messageId": 2808,
+   "live": false,
+   "trigT": 1796445000000,
+   "dot": false,
+   "trade": 68
+  },
+  {
+   "id": "PIEVERSEUSDT|15m|1|tf|1796445973685",
+   "src": "tf",
+   "symbol": "PIEVERSEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 2.8758,
+   "sl": 2.8062379016183465,
+   "tps": [
+    2.9610751606473387,
+    3.1247751606473386,
+    3.2472751606473387
+   ],
+   "stopPct": 2.418878168914855,
+   "score": 62,
+   "reversal": false,
+   "sentAt": 1796445973685,
+   "chatId": "-1005683656719",
+   "messageId": 2809,
+   "live": false,
+   "trigT": 1796445000000,
+   "dot": false,
+   "trade": 82
   }
  ]
 }
