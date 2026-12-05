@@ -1,10 +1,10 @@
 // ⏱️ KAPANIŞ KONTROLÜ: mum içi erken uyarı olarak giden 4/4 sinyallerin mumu kapanınca onay hâlâ geçerli mi?
 // Her 15dk tam taramanın sonunda çalışır (index.js). Sonucu sinyalin altına cevap olarak yazar:
-//   ✅ "Mum kapandı, 4/4 onay korundu"  ·  ⚠️ "Mum kapandı, onay 3/4'e düştü (RSI kapanışta onay vermedi)"
+//   ✅ "Mum kapandı, onay ${CORE.length}/${CORE.length} korundu"  ·  ⚠️ "Mum kapandı, onay 3/4'e düştü (RSI kapanışta onay vermedi)"
 // Böylece kullanıcı grafikte o mumda neden 4/4 göremediğini hemen anlar (ör. DELL 01.12 17:57).
 import { config, TF_MS, TF_LABEL } from './config.js';
 import * as B from './binance.js';
-import { compute, confluenceAt, wtDot, CORE } from './analyze.js';
+import { compute, confluenceAt, CORE } from './analyze.js';
 import { send } from './telegram.js';
 import { loadJson, saveJson } from './symbols.js';
 
@@ -29,31 +29,19 @@ export async function closeCheck(now = Date.now()) {
       if (idx < 0) continue; // mum henüz gelmedi, sonraki taramada tekrar dene
       const ind = compute(k);
       const st = confluenceAt(ind, idx, s.dir, 0, true);
-      const dot = wtDot(ind, idx);
       const core = CORE.filter((x) => st.names.includes(x));
-      const weak = dot.dir === s.dir && config.wtMinGap > 0 && dot.gap < config.wtMinGap;
       const head = `#${s.symbol} ${TF_LABEL[s.tf] || s.tf} ${s.dir === 1 ? 'LONG' : 'SHORT'}`;
       const missing = CORE.filter((x) => !core.includes(x));
       const bar = hhmm(trigT);
       let text; let result;
-      if (s.dot) {
-        // Yuvarlak sinyali: kapanışta yuvarlak o mumda duruyor mu?
-        const keep = dot.dir === s.dir && dot.barsAgo === 0;
-        result = keep ? 'korundu' : 'bozuldu';
-        text = `⚠️ <b>Mum kapandı, ${s.dir === 1 ? 'yeşil' : 'kırmızı'} yuvarlak kayboldu</b> · ${head}\n`
-          + `👀 WT1 kapanışta WT2'yi geri kesti, grafikte ${bar} mumunda yuvarlak görünmez. Sinyal mum içinde oluşmuştu, kapanışta bozuldu.`;
-      } else if (core.length === 4 && !weak) {
+      if (core.length === CORE.length) {
         result = 'korundu';
-        text = `✅ <b>Mum kapandı, 4/4 onay korundu</b> · ${head}\n📈 Grafikte ${bar} mumunda da 4/4 görünür`;
-      } else if (core.length === 4) {
-        result = 'zayif';
-        text = `⚠️ <b>Mum kapandı, 4/4 duruyor ama WaveTrend kesişimi zayıfladı</b> · ${head}\n`
-          + `〰️ ${bar} mumunda WT1 ile WT2 neredeyse üst üste (açıklık ${dot.gap.toFixed(1)}), yuvarlak grafikte çok zayıf görünür`;
+        text = `✅ <b>Mum kapandı, onay ${CORE.length}/${CORE.length} korundu</b> · ${head}\n📈 Grafikte ${bar} mumunda da ${CORE.length}/${CORE.length} görünür`;
       } else {
         result = 'bozuldu';
-        text = `⚠️ <b>Mum kapandı, onay ${core.length}/4'e düştü</b> · ${head}\n`
+        text = `⚠️ <b>Mum kapandı, onay ${core.length}/${CORE.length}'e düştü</b> · ${head}\n`
           + `⏳ Kapanışta onay vermeyen: ${missing.join(', ')}\n`
-          + `👀 Grafikte ${bar} mumunda 4/4 görmezsin. Sinyal mum içinde oluşmuştu, kapanışta bozuldu.`;
+          + `👀 Grafikte ${bar} mumunda tam onay görmezsin. Sinyal mum içinde oluşmuştu, kapanışta bozuldu.`;
       }
       // ✅ korundu mesajı gönderilmez (kullanıcı: çok kalabalık); sadece ⚠️ bozulan/zayıflayanlar yazılır
       if (result === 'korundu') { s.closeCheck = result; continue; }

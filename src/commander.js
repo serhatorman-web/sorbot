@@ -336,7 +336,7 @@ async function missedCheck(signals, track) {
           if (config.signalSystems.includes('ssl') && sg[i]) list.push([sg[i], 'ssl']);
           // TrendFlex 03.12'de açıldı: açılıştan önce kapanan mumlar kaçan sayılmaz
           if (config.signalSystems.includes('tf') && tg[i] && closeT >= Date.parse('2026-12-04T12:15:00.000Z')) list.push([tg[i], 'tf']);
-          // MyTeci Apex 2. ana sinyal 03.12 akşam açıldı (WaveTrend yerine)
+          // MyTeci Apex 2. ana sinyal 03.12 akşam açıldı
           if (config.signalSystems.includes('ax') && ag[i] && closeT >= Date.parse(AX_START)) list.push([ag[i], 'ax']);
           if (config.signalSystems.includes('bx') && bg[i] && closeT >= Date.parse(BX_START)) list.push([bg[i], 'bx']);
           for (const [dir, src] of list) if (!sent(sym, tf, dir, src, k.t[i])) miss.push({ sym, tf, dir, src, t: k.t[i] });

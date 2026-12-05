@@ -2,7 +2,7 @@
 // Kullanım: node src/fast.js [--dry]
 import { config, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS } from './config.js';
 import * as B from './binance.js';
-import { compute, evaluate, finalize, confirmCount, wtDot, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
+import { compute, evaluate, finalize, confirmCount, votes, describe, confluenceAt, momentumStatus, coreEvents, scoreOk } from './analyze.js';
 import { ignitionAt, atr5, burst1mAt } from './ignition.js';
 import { formatSignal, send, channelFor, signalButtons } from './telegram.js';
 import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } from './symbols.js';
@@ -47,7 +47,7 @@ async function main() {
       const n = k.c.length;
       let ind5 = null;
 
-      // 0) 5dk sinyal onay 4/4 (WaveTrend yuvarlak + RSI + StochRSI + MACD): 5dk mum kapanır kapanmaz
+      // 0) 5dk sinyal onay (RSI + StochRSI + MACD): 5dk mum kapanır kapanmaz
       //    (ör. DUSK 15:50, PEPE 16:05 — pump/dump hareketi başlamadan önce)
       if (config.fiveMinSignals && n >= 3 && Date.now() - k.t[n - 1] < 55e3) { // açık mum yeni başladı = 5dk mum az önce kapandı
         const kc = { ...k };
@@ -66,7 +66,6 @@ async function main() {
           if (!(last && Date.now() - last < config.pumpCooldownMin * 60e3)) {
             ind5 = compute(k);
             b.confirm = confirmCount(ind5, n - 1, b.dir);
-            b.wtDot = wtDot(ind5, n - 1);
             hits.push({ sym, group, ign: b, kind, ind5, i: n - 1 });
             return;
           }
@@ -76,13 +75,10 @@ async function main() {
       for (const i of [n - 1, n - 2]) {
         const ign = ignitionAt(k, i, group, atr);
         if (!ign) continue;
-        // 5dk çoklu onay (RSI, StochRSI, MACD, DynaRange, QQE MOD, WaveTrend)
+        // 5dk çoklu onay (RSI, StochRSI, MACD, DynaRange, QQE MOD)
         ind5 ||= compute(k);
         ign.confirm = confirmCount(ind5, i, ign.dir);
         if (ign.confirm.length < (config.ignition[group] || config.ignition.KRIPTO).confirm) continue;
-        // 5dk WaveTrend son yuvarlağı pump'ta yeşil, dump'ta kırmızı olmalı
-        ign.wtDot = wtDot(ind5, i);
-        if (config.wtFilter && ign.wtDot.dir !== ign.dir) continue;
         const kind = ign.dir === 1 ? 'pump' : 'dump';
         const last = state.sent[`${sym}|${kind}`];
         if (last && Date.now() - last < config.pumpCooldownMin * 60e3) break;
@@ -111,7 +107,7 @@ async function main() {
       if (!s) continue;
       // Seviyeler erken tespit planından
       // Hacim bölümü de 5dk ateşleme verisini göstersin (15dk mumu değil)
-      Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir, wtDot: g.wtDot, wtTf: '5dk' });
+      Object.assign(s, { volRatio: g.volX, takerBuy: g.taker, candleDir: g.dir });
       // İndikatör tablosu ve çekirdek onay 5dk grafikten (sinyalin ve grafik linkinin zaman dilimi)
       const benchVote = s.votes.find((x) => x.name === (b ? b.name : null));
       s.votes = votes(h.ind5, h.i, benchVote ? benchVote.vote : 0, b ? b.name : null);
@@ -142,12 +138,12 @@ async function main() {
       console.log(`${h.sym}: ${e.message}`);
     }
   }
-  // ---- 5dk sinyal onay 4/4 sinyalleri (5dk mum kapanışında) ----
+  // ---- 5dk sinyal onay sinyalleri (5dk mum kapanışında) ----
   let sent5 = 0;
   for (const f of five) {
     try {
       const li = f.ind5c.k.c.length - 1;
-      const dirs = [1, -1].filter((d) => confluenceAt(f.ind5c, li, d)?.core && wtDot(f.ind5c, li).dir === d);
+      const dirs = [1, -1].filter((d) => confluenceAt(f.ind5c, li, d)?.core);
       if (!dirs.length) continue;
       const b = GROUP_BENCHMARK[f.group];
       if (b && !benchCache[b.symbol]) benchCache[b.symbol] = await loadAll(b.symbol);

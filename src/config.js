@@ -38,7 +38,7 @@ export const config = {
   ignition: {
     // atrMult: son 10 dk hareketi kaç ATR(5dk) olmalı · minPct: komisyonu karşılayacak en küçük % · vol: hacim katı
     // taker: piyasa emirlerinin en az bu kadarı hareket yönünde olmalı
-    // confirm: 5dk'da en az kaç göstergenin (RSI, StochRSI, MACD, DynaRange, QQE MOD, WaveTrend) aynı yöne dönmesi gerekir.
+    // confirm: 5dk'da en az kaç göstergenin (RSI, StochRSI, MACD, DynaRange, QQE MOD) aynı yöne dönmesi gerekir.
     // Testte kriptoda onay şartı sonucu iyileştirdi (%63→%70 TP1), Nasdaq'ta kötüleştirdi → sadece kriptoda zorunlu.
     KRIPTO: { atrMult: num('IGN_ATR_KRIPTO', 2.5), minPct: num('IGN_MINPCT_KRIPTO', 0.7), vol: num('IGN_VOL_KRIPTO', 3), taker: num('IGN_TAKER_KRIPTO', 0.7), confirm: num('IGN_CONFIRM_KRIPTO', 4), minStop: 0.4, maxStop: 4 },
     NASDAQ: { atrMult: num('IGN_ATR_NASDAQ', 2.5), minPct: num('IGN_MINPCT_NASDAQ', 0.5), vol: num('IGN_VOL_NASDAQ', 3), taker: num('IGN_TAKER_NASDAQ', 0.6), confirm: num('IGN_CONFIRM_NASDAQ', 0), minStop: 0.3, maxStop: 3 },
@@ -55,20 +55,9 @@ export const config = {
 
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
-  coreOnly: bool('CORE_ONLY', true), // sadece çekirdek 4/4 onaylı (WaveTrend + RSI + StochRSI + MACD) sinyaller
-  wtFilter: bool('WT_FILTER', false), // WaveTrend kullanılmaz (kullanıcı 05.12)
-  // Zayıf yuvarlak eleme: kesişim mumunda WT1 ile WT2 arası en az bu kadar açılmış olmalı (0 = kapalı).
-  // ETH 01.12 16:00 LONG'da açıklık 1 puandı → stop. Testte (tools/yanlis-sinyal-test.mjs, 163 sembol) 15dk/1sa/4sa'in
-  // üçünde de elenen sinyaller ortalamada zarardaydı (−0.086R / −0.021R / −0.044R, komisyon sonrası).
-  // Kullanıcı kararı (01.12 22:30): yeşil/kırmızı yuvarlak çıkınca sinyal gelsin, yuvarlağın gücüne göre eleme yok
-  // (BTC 21:30 LONG bu filtre yüzünden kaçmıştı). İstenirse WT_MIN_GAP=2 ile geri açılır.
-  wtMinGap: num('WT_MIN_GAP', 0),
-  // Kullanıcı kararı (01.12 22:40): sinyal yeşil/kırmızı WaveTrend yuvarlağı ÇIKTIĞI ANDA gelir (mum içinde de).
-  // RSI/StochRSI/MACD onayı beklenmez, mesajda "onay N/4 · ⏳ … bekleniyor" olarak yazılır.
-  // (ZEC 1sa: yuvarlak 20:00, 4/4 ancak 21:00'de → çok geç.) DOT_ONLY=false ile eski 4/4 kuralına dönülür.
-  dotOnly: bool('DOT_ONLY', true),
+  coreOnly: bool('CORE_ONLY', true), // sadece çekirdek onaylı (RSI + StochRSI + MACD) sinyaller
   // ANA SİNYAL (kullanıcı 02.12): 15dk/1sa/4sa'da Supertrend (10,3) AL/SAT dönüşü (mum kapanışı). İşlem planı eskisi gibi:
-  // TP1/TP2/TP3 + stop son 10 mumun dibi/tepesi + işlem skoru ≥50. SIGNAL_SOURCE=wt → eski WaveTrend yuvarlak sistemi.
+  // TP1/TP2/TP3 + stop son 10 mumun dibi/tepesi + işlem skoru ≥50.
   signalSource: (env.SIGNAL_SOURCE || 'st').toLowerCase(),
   stMainTfs: ['15m', '1h', '4h'],
   // Paralel sinyal sistemleri: st = Supertrend (1.), ssl = SSL Hybrid Advanced (2.). SIGNAL_SYSTEMS=st ile 2. kapatılır
@@ -77,14 +66,6 @@ export const config = {
   tflexSens: num('TFLEX_SENS', 4), // TrendFlex hassasiyeti (04.12 kullanıcı: 4 → 3; 05.12 kullanıcı: tekrar 4)
   signalSystems: (env.SIGNAL_SYSTEMS || 'tf,ssl') // 05.12 akşam: TrendFlex + SSL Hybrid (2. ana sinyal, 15dk/1sa/4sa); General AVCI kapatıldı, ajanlar masası SSL sinyallerinde bilgi verir (kullanıcı). Önceki: 'tf,av' · 05.12: TrendFlex + General AVCI (2. ana sinyal). 04.12: sadece TrendFlex (MyTeci Apex ve B-Xtrender kapalı; SIGNAL_SYSTEMS=tf,ax / tf,bx ile açılır) (st,ssl kapalı; SIGNAL_SYSTEMS=tf,st,ssl ile açılır)
     .toLowerCase().split(',').map((x) => x.trim()).filter(Boolean),
-  // Mum içinde (kapanmadan) yuvarlak ancak WT1 ile WT2 en az bu kadar açıldıysa gönderilir. Saniyelik "değip geri dönme"
-  // kesişimleri grafikte hiç yuvarlak bırakmıyor (NBIS 01.12 22:49: açıklık 0.06, kapanışta yuvarlak yok).
-  // Mum KAPANIŞINDA çıkan yuvarlak açıklığa bakılmadan gönderilir.
-  // Test (tools/canli-yuvarlak-test.mjs, 40 sembol, 15dk): eşik 1 → kapanışta duran %85 (MSFT 00:33 kayboldu),
-  // 2 → %91, 3 → %95, 4 → %99 (yine ort. kapanıştan ~10 dk önce), 5 → %100. 4'e ulaşmayan yuvarlak kapanışta gelir.
-  // 02.12: 4 çok geç kaldı (ETH 08:45 kırmızı yuvarlak 08:48'de çıktı, en fazla 2.4 → sinyal 09:01'de; 57 sinyalin 52'si
-  // kapanışa kaldı). 2: yuvarlak çıktıktan birkaç dk içinde gelir, saniyelik değmeler (NBIS 0.06, MSFT 1.1) yine elenir.
-  liveDotMinGap: num('LIVE_DOT_MIN_GAP', 2),
   // İşlem skoru bunun altındaki sinyaller gönderilmez (kullanıcı 02.12: önce 30, sonra 50 → sinyallerin ~yarısı; 1sa ort +0.09R → +0.17R)
   minTradeScore: num('MIN_TRADE_SCORE', 50),
   confMinScore: num('CONF_MIN_SCORE', 55), // güçlü çoklu onay (≥5/6) için baraj; dönüş başlangıçlarında trend puanı düşük kalır

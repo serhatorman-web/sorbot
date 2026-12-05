@@ -1,6 +1,5 @@
 import * as I from './indicators.js';
 import { config, UPPER_TF, TF_MS } from './config.js';
-import { featuresOf, SKOR_AGIRLIK } from './skor.js';
 import { ssl } from './ssl.js';
 import { trendflex } from './trendflex.js';
 import { apex } from './apex.js';
@@ -38,7 +37,6 @@ export function compute(k) {
     vwap: I.vwap(t, h, l, c, v),
     volSma: I.sma(v, 20),
     ichi: I.ichimoku(h, l, c),
-    wt: I.waveTrend(h, l, c),
     qqe: I.qqeMod(c),
     dyna: I.dynaRange(k.o, h, l, c),
     // Kullanıcının MultiSmaEmaBb_RRB ayarı: MA50 (sarı), EMA50 (mavi), EMA200 (beyaz), MA200 (kırmızı)
@@ -69,7 +67,7 @@ function cloudPos(ind, i) {
 
 // Her indikatörün sade Türkçe anlamı ve kategorisi (sadece mesaj için)
 export const IND_GROUP = {
-  RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', WaveTrend: 'mom', 'QQE MOD': 'mom', DynaRange: 'mom',
+  RSI: 'mom', StochRSI: 'mom', MACD: 'mom', Momentum: 'mom', CCI: 'mom', 'QQE MOD': 'mom', DynaRange: 'mom',
   EMA50: 'trend', MA50: 'trend', EMA200: 'trend', MA200: 'trend', Supertrend: 'trend', Ichimoku: 'trend', VWAP: 'trend', EWO: 'trend',
   OBV: 'flow', CMF: 'flow', Hacim: 'flow',
 };
@@ -95,7 +93,6 @@ export function describe(ind, i, btcTrend, benchName) {
   const sk = ind.stoch.k[i]; const sd = ind.stoch.d[i];
   const h = ind.macd.hist[i]; const hp = ind.macd.hist[i - 1];
   const cci = ind.cci[i]; const cmf = ind.cmf[i];
-  const w1 = ind.wt.wt1[i]; const w2 = ind.wt.wt2[i];
   const obvEma = I.ema(ind.obv.slice(0, i + 1), 20)[i];
   const vr = ind.volSma[i] > 0 ? k.v[i] / ind.volSma[i] : 0;
   const maTxt = (name, key) => {
@@ -117,14 +114,6 @@ export function describe(ind, i, btcTrend, benchName) {
     VWAP: c > ind.vwap[i] ? 'Günlük ortalamanın üstünde, alıcılar kontrolde' : 'Günlük ortalamanın altında, satıcılar kontrolde',
     Hacim: vr >= 1.2 ? (k.c[i] >= k.o[i] ? 'Yüksek hacimli yeşil mum' : 'Yüksek hacimli kırmızı mum') : vr < 0.7 ? 'Hacim düşük, onay yok' : 'Hacim normal, onay yok',
     Ichimoku: ['Bulutun altında, düşüş bölgesi', 'Bulutun içinde, kararsız bölge', 'Bulutun üstünde, yükseliş bölgesi'][cloudPos(ind, i) + 1],
-    // Grafikteki gibi: yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT
-    WaveTrend: (() => {
-      const d = wtDot(ind, i);
-      if (!d.dir) return 'Yuvarlak yok';
-      const when = d.barsAgo === 0 ? 'bu mumda' : `${d.barsAgo} mum önce`;
-      const zone = w1 >= 60 ? ' · aşırı alım bölgesi' : w1 <= -60 ? ' · aşırı satım bölgesi' : '';
-      return `${d.dir === 1 ? 'Yeşil yuvarlak (LONG)' : 'Kırmızı yuvarlak (SHORT)'} · ${when}${zone}`;
-    })(),
     'QQE MOD': ind.qqe.bar[i] === 1 ? 'Mavi · alım baskısı onaylı' : ind.qqe.bar[i] === -1 ? 'Pembe · satış baskısı onaylı' : 'Gri · net sinyal yok',
     DynaRange: ind.dyna[i] >= 0
       ? (ind.dyna[i] >= ind.dyna[i - 1] ? 'Yeşil · yükseliş momentumu güçleniyor' : 'Açık yeşil · yükseliş momentumu zayıflıyor')
@@ -132,18 +121,6 @@ export function describe(ind, i, btcTrend, benchName) {
   };
   if (benchName) d[benchName] = btcTrend === 1 ? `${benchName} yükselişte, piyasa destekliyor` : btcTrend === -1 ? `${benchName} düşüşte, piyasa baskılıyor` : `${benchName} yatay, piyasa nötr`;
   return d;
-}
-
-// WaveTrend son yuvarlağı (WT1/WT2 kesişimi): yeşil = LONG (1), kırmızı = SHORT (-1). { dir, barsAgo, level }
-export function wtDot(ind, i) {
-  const { wt1, wt2 } = ind.wt;
-  for (let j = i; j > 0 && j > i - 300; j--) {
-    if (!ok(wt1[j]) || !ok(wt2[j - 1])) break;
-    // gap: kesişim mumunda WT1 ile WT2 arasındaki açıklık (1 puanlık "yapışık" kesişimler zayıf)
-    if (wt1[j] > wt2[j] && wt1[j - 1] <= wt2[j - 1]) return { dir: 1, barsAgo: i - j, level: wt1[j], gap: wt1[j] - wt2[j] };
-    if (wt1[j] < wt2[j] && wt1[j - 1] >= wt2[j - 1]) return { dir: -1, barsAgo: i - j, level: wt1[j], gap: wt2[j] - wt1[j] };
-  }
-  return { dir: 0, barsAgo: -1, level: NaN, gap: 0 };
 }
 
 // Fiyatın EMA/MA'lara göre konumu: { above, total }
@@ -175,7 +152,6 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['VWAP', ind.vwap[i], sgn(c - ind.vwap[i]), () => (c > ind.vwap[i] ? 'üstünde' : 'altında')],
     ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
     ['Ichimoku', null, cloudPos(ind, i), () => ['bulut altı', 'bulut içi', 'bulut üstü'][cloudPos(ind, i) + 1]],
-    // WaveTrend kaldırıldı (kullanıcı 05.12: "wave trend artık kullanılmayacak")
     ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'mavi' : ind.qqe.bar[i] === -1 ? 'pembe' : 'gri') + ' ' + x.toFixed(0)],
     ['DynaRange', ind.dyna[i], sgn(ind.dyna[i]), (x) => ((x / c) * 100).toFixed(2) + '%'],
   ];
@@ -189,12 +165,12 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
 
 // Son kapanmış mumlarda taze tetik olayı arar
 /**
- * Çoklu momentum onayı (kullanıcının grafikteki kurulumu): RSI, StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend
+ * Çoklu momentum onayı (kullanıcının grafikteki kurulumu): RSI, StochRSI, MACD, DynaRange ve QQE MOD
  * son 3 mum içinde aynı yöne "dönüş" yapmış ve son mumda hepsi o yöne bakıyor; mum yön yönünde ve hacimli
  * (Supertrend şartı yok, geç kaldığı için). Dönen: { names: [onaylayan göstergeler], aligned } veya null.
  */
 // Mesajlar için momentum durumu: çekirdek 4'lüden hangileri onayladı, QQE MOD / DynaRange rengi yön yönünde mi
-export const CORE = ['WaveTrend', 'RSI', 'StochRSI', 'MACD'];
+export const CORE = ['RSI', 'StochRSI', 'MACD'];
 export function momentumStatus(ind, i, dir) {
   const c = confluenceAt(ind, i, dir, 0, true);
   if (!c) return null;
@@ -210,19 +186,17 @@ export function confluenceAt(ind, i, dir, minFresh = config.confluenceMin, statu
   const turn = (a, j) => (up ? a[j] > a[j - 1] && a[j - 1] <= a[j - 2] : a[j] < a[j - 1] && a[j - 1] >= a[j - 2]);
   const sideOk = (x) => (up ? x : -x) > 0;
   const W = [i, i - 1, i - 2];
-  const { macd, stoch, wt, qqe, dyna, rsi, rsiMa } = ind;
+  const { macd, stoch, qqe, dyna, rsi, rsiMa } = ind;
   const checks = [
     ['RSI', W.some((j) => cross(rsi, rsiMa, j) || (up ? rsi[j] > 50 && rsi[j - 1] <= 50 : rsi[j] < 50 && rsi[j - 1] >= 50)), sideOk(rsi[i] - rsiMa[i])],
     ['StochRSI', W.some((j) => cross(stoch.k, stoch.d, j)) && (up ? stoch.k[i] < 85 : stoch.k[i] > 15), sideOk(stoch.k[i] - stoch.d[i])],
     ['MACD', W.some((j) => cross(macd.line, macd.signal, j) || turn(macd.hist, j)), sideOk(macd.hist[i] - macd.hist[i - 1])],
     ['DynaRange', W.some((j) => turn(dyna, j) || (up ? dyna[j] > 0 && dyna[j - 1] <= 0 : dyna[j] < 0 && dyna[j - 1] >= 0)), sideOk(dyna[i] - dyna[i - 1])],
     ['QQE MOD', W.some((j) => turn(qqe.val, j) || (qqe.bar[j] === dir && qqe.bar[j - 1] !== dir)), sideOk(qqe.val[i] - qqe.val[i - 1])],
-    // Yeşil/kırmızı yuvarlak son 6 mumda çıkmış olmalı (önce yuvarlak, ardından diğer göstergelerin onayı)
-    ['WaveTrend', (() => { const d = wtDot(ind, i); return d.dir === dir && d.barsAgo <= 5; })(), sideOk(wt.wt1[i] - wt.wt2[i])],
   ];
   const fresh = checks.filter(([, f, a]) => f && a).map(([n]) => n);
   const aligned = checks.filter(([, , a]) => a).length;
-  // Çekirdek 4'lü (kullanıcının kurulumu): WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte AL/SAT.
+  // Çekirdek: RSI + StochRSI + MACD birlikte AL/SAT.
   // QQE MOD ve DynaRange genelde bunlardan sonra gelir; çekirdek tamamsa onları beklemeden sinyal verilir.
   const core = CORE.every((n) => fresh.includes(n));
   // Geç gelen onaylar: renk olarak (QQE MOD mavi/pembe çubuk, DynaRange yeşil/kırmızı) yön yönünde mi
@@ -250,10 +224,6 @@ export function coreEvents(ind, i, dir) {
   const crossUp = (a, b, j) => (up ? a[j] > b[j] && a[j - 1] <= b[j - 1] : a[j] < b[j] && a[j - 1] >= b[j - 1]);
   const out = [];
   const W = [i, i - 1, i - 2].filter((j) => j > 2);
-  const dot = wtDot(ind, i);
-  if (dot.dir === dir && dot.barsAgo <= 5) {
-    out.push({ name: 'WaveTrend', t: t[i - dot.barsAgo], text: `WaveTrend ${up ? 'yeşil' : 'kırmızı'} yuvarlak (seviye ${dot.level.toFixed(0)})` });
-  }
   for (const j of W) {
     if (crossUp(rsi, rsiMa, j)) { out.push({ name: 'RSI', t: t[j], text: `RSI ortalamasını ${up ? 'yukarı' : 'aşağı'} kesti (${rsi[j - 1].toFixed(0)} → ${rsi[j].toFixed(0)})` }); break; }
     if (up ? rsi[j] > 50 && rsi[j - 1] <= 50 : rsi[j] < 50 && rsi[j - 1] >= 50) { out.push({ name: 'RSI', t: t[j], text: `RSI 50'yi ${up ? 'yukarı' : 'aşağı'} geçti (${rsi[j].toFixed(0)})` }); break; }
@@ -276,7 +246,7 @@ export function confirmCount(ind, i, dir) {
     const c = confluenceAt(ind, j, dir, 0);
     if (c && c.names.length > best.length) best = c.names;
   }
-  return best.filter((n) => n !== 'WaveTrend'); // WaveTrend kullanılmaz (kullanıcı 05.12)
+  return best;
 }
 
 export function triggerAt(ind, i, dir) {
@@ -297,10 +267,6 @@ export function triggerAt(ind, i, dir) {
   if (dir === 1 && c[i - 1] < ind.vwap[i - 1] && c[i] > ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
   if (dir === -1 && c[i - 1] > ind.vwap[i - 1] && c[i] < ind.vwap[i] && ind.k.v[i] > ind.volSma[i]) out.push('Hacimli VWAP kırılımı');
   if (cloudPos(ind, i) === dir && cloudPos(ind, i - 1) !== dir) out.push(dir === 1 ? 'Ichimoku bulut üstüne çıkış' : 'Ichimoku bulut altına iniş');
-  const w1 = ind.wt.wt1; const w2 = ind.wt.wt2;
-  // WaveTrend yuvarlakları: yeşil = LONG, kırmızı = SHORT (aşırı bölgedeyse dip/tepe dönüşü olarak yazılır)
-  if (dir === 1 && w1[i - 1] <= w2[i - 1] && w1[i] > w2[i]) out.push(w2[i] < -53 ? 'WaveTrend dipten kesişim' : 'WaveTrend yeşil yuvarlak');
-  if (dir === -1 && w1[i - 1] >= w2[i - 1] && w1[i] < w2[i]) out.push(w2[i] > 53 ? 'WaveTrend tepeden kesişim' : 'WaveTrend kırmızı yuvarlak');
   if (ind.qqe.bar[i] === dir && ind.qqe.bar[i - 1] !== dir) out.push(dir === 1 ? 'QQE MOD maviye döndü' : 'QQE MOD pembeye döndü');
   // Ani hareket: ortalamanın N katı hacimle son X mumun zirvesi/dibi kırıldı (borsa kapalıyken gelen hareketler dahil)
   const L = config.breakoutLookback;
@@ -339,7 +305,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     // Bayat sinyal gönderme: tetik mumu en fazla maxSignalAgeMin dakika önce kapanmış olmalı
     // (ör. BTC 4sa: 03:00 mumundaki onay 14:30'da gönderilmişti)
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
-    // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü (WaveTrend filtreleri uygulanmaz)
+    // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü
     // Supertrend/SSL al-sat sadece yeni kapanan mumda gönderilir: mum 5 dk'dan önce kapandıysa bayat sayılır (kullanıcı 02.12: zamanında gelsin)
     if (stMain && ind.k.t[i] + TF_MS[tf] < now - 5 * 60e3) break;
     // 'av' = General AVCI (kullanıcı 05.12, 2. ana sinyal): tetik src/avci-canli.js taramasından gelir (opts.avci: mum, yön, olasılık, kademe)
@@ -353,7 +319,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
       if (sg) { trig = { i, dir: sg, names: [`TrendFlex ${sg === 1 ? 'AL' : 'SAT'}`], stMain: true, tflex: true }; break; }
       continue;
     }
-    // 'ax' = 2. ana sinyal MyTeci Apex Buy/Sell (kullanıcı 03.12 akşam: WaveTrend yerine, TrendFlex ile aynı şekilde, barajsız)
+    // 'ax' = 2. ana sinyal MyTeci Apex Buy/Sell (kullanıcı 03.12 akşam: TrendFlex ile aynı şekilde, barajsız)
     // 'bx' = 2. ana sinyal B-Xtrender @Puppytherapy yeşil/kırmızı nokta (kullanıcı 04.12, barajsız)
     if (stMain && src === 'bx') {
       const sg = ind.bx.signal[i];
@@ -373,12 +339,6 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     if (stMain) {
       const sd = ind.st.dir;
       if (sd[i] && sd[i - 1] === -sd[i]) { trig = { i, dir: sd[i], names: [`Supertrend ${sd[i] === 1 ? 'AL' : 'SAT'} dönüşü`], supertrend: true, stMain: true }; break; }
-      continue;
-    }
-    // Yuvarlak modu: tetik sadece bu mumda çıkan yeşil/kırmızı WaveTrend yuvarlağı
-    if (config.dotOnly) {
-      const d = wtDot(ind, i);
-      if (d.dir && d.barsAgo === 0) { trig = { i, dir: d.dir, names: [`WaveTrend ${d.dir === 1 ? 'yeşil' : 'kırmızı'} yuvarlak`], dot: true }; break; }
       continue;
     }
     // Supertrend AL/SAT dönüşü önceliklidir: yön doğrudan dönüş yönüdür
@@ -403,9 +363,6 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   }
   if (!trig) return null;
   const { dir } = trig;
-  // WaveTrend kuralı: son yuvarlak sinyal yönünde olmalı (yeşil → sadece LONG, kırmızı → sadece SHORT)
-  const dot = wtDot(ind, last);
-  if (!forced && !trig.stMain && config.wtFilter && dot.dir !== dir) return null; // pump sinyalinde 5dk yuvarlağa fast.js bakar
 
   const v = votes(ind, last, btcTrend, benchName);
   const agree = v.filter((x) => x.vote === dir).length;
@@ -416,16 +373,14 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
   const uppers = UPPER_TF[tf].map((u) => ({ tf: u, trend: trends[u] }));
   // Güçlü çoklu onay (6 göstergeden ≥5'i döndü) trend dönüşünün başı olabilir (ör. ETH 01.12 05:00):
   // üst trendlerden en fazla biri tersse sinyal elenmez, mesajda "dönüş" uyarısı çıkar.
-  // 6/6 tam onay (WaveTrend yuvarlağı + RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden): trend ne olursa olsun
+  // tam onay (RSI, StochRSI, MACD, DynaRange, QQE MOD hepsi birden): trend ne olursa olsun
   // sinyal gider (ör. ETH 30.11 23:30, tüm trendler düşüşteyken dipten dönüş).
   const conf = trig.names.some((t) => t.startsWith('Çoklu onay')) ? confluenceAt(ind, trig.i, dir) : null;
-  // çekirdek 4/4 (WaveTrend + RSI + StochRSI + MACD) ya da yuvarlak modu: ikisi de puan/trend barajına takılmaz
-  const fullConf = !!conf?.core || !!trig.dot || !!trig.stMain; // Supertrend ana sinyali de yuvarlak gibi trend/puan barajından muaf (işlem skoru ≥50 ayrıca aranır)
+  // çekirdek onay (RSI + StochRSI + MACD) ya da ana sinyal: puan/trend barajına takılmaz
+  const fullConf = !!conf?.core || !!trig.stMain; // ana sinyal trend/puan barajından muaf
   // Sadece çekirdek onaylı sinyaller (kullanıcının yöntemi). Tek başına MACD/EMA/Supertrend vb. tetikler gönderilmez
   // (ör. ZEC 01.12 14:00: çekirdek onay 13:30'daydı, 14:00'teki geç MACD kesişimi ayrı sinyal olarak gitmişti).
   if (!forced && config.coreOnly && !fullConf) return null;
-  // Zayıf (yapışık) WaveTrend kesişimi: ETH 01.12 16:00 tipi yanlış sinyal
-  if (!forced && !trig.stMain && config.wtMinGap > 0 && dot.gap < config.wtMinGap) return null;
   const strongConf = fullConf || (conf?.names.length || 0) >= 5;
   const against = uppers.filter((u) => u.trend === -dir).length;
   const reversal = strongConf && against > 0 && (fullConf || against <= 1);
@@ -478,7 +433,7 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
 
   return {
     symbol, group, benchName, tf, dir, trigger: trig.names, triggerBarTime: ind.k.t[trig.i], supertrend: !!trig.supertrend, stMain: !!trig.stMain, src: trig.avci ? 'av' : trig.ssl ? 'ssl' : trig.tflex ? 'tf' : trig.apex ? 'ax' : trig.bx ? 'bx' : undefined,
-    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, dotSig: !!trig.dot, wtDot: dot, confLate: conf?.late || null,
+    confluence: trig.names.some((t) => t.startsWith('Çoklu onay')), strongConf, fullConf, reversal, confLate: conf?.late || null,
     avci: trig.avci || null,
     mstat: momentumStatus(ind, trig.i, dir), // mesajdaki onay satırları (tetik mumuna göre, tetik bölümüyle tutarlı)
     // "Sinyali Ne Tetikledi?" için gerçek olaylar ve sinyal mumu
@@ -493,8 +448,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     priceChg4: ((ind.k.c[last] - ind.k.c[last - 4]) / ind.k.c[last - 4]) * 100, // OI değişimiyle aynı pencere
     parts, penalty,
     score: 0, // finalize() ile hesaplanır
-    // TrendFlex (kullanıcı 03.12): güven skoru = mesajdaki BÜTÜN indikatörler, eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
-    trade: trig.tflex || trig.apex || trig.bx || trig.avci ? voteScore(v, dir) : tradeScore(ind, trig.i, dir, { btcTrend, benchName, uppers, entryTrend }),
+    // İşlem skoru (kullanıcı 05.12: SSL de TrendFlex gibi): mesajdaki BÜTÜN indikatörler eşit ağırlık (lehte tam, nötr yarım, aleyhte 0)
+    trade: voteScore(v, dir),
   };
 }
 
@@ -503,34 +458,6 @@ export function voteScore(vs, dir) {
   const w = 100 / vs.length; const parts = {}; let total = 0;
   for (const x of vs) { const r = x.vote * dir; const pts = r > 0 ? w : r === 0 ? w / 2 : 0; parts[x.name] = { pts, max: w, v: r }; total += pts; }
   return { total: Math.round(total), parts, equal: true };
-}
-
-/**
- * İşlem skoru (0-100): BÜTÜN göstergeler + üst zaman dilimi trendleri + BTC yönü; ağırlıklar geçmiş testten
- * (tools/indikator-test.mjs → tools/skor-agirlik.mjs, 02.12, ~62 bin yuvarlak, 15dk/1sa/4sa). Ağırlıklar: src/skor-agirlik.json.
- * Görülmemiş dönemde 1sa: skor 80+ → %62 kazanma, +0.40R · 0-29 → %40, -0.27R. 4sa: 80+ → %59, +0.27R · 0-29 → %39, -0.25R.
- * Gösterge lehteyse tam puan, nötrse yarım, aleyhteyse 0. Başka göstergelerle aynı bilgiyi taşıyanlar 0 ağırlık aldı.
- */
-export function tradeScore(ind, i, dir, ctx = {}) {
-  const { btcTrend = 0, benchName = null, uppers = [], entryTrend = 0 } = ctx;
-  const f = {};
-  for (const v of votes(ind, i, btcTrend, benchName)) f[v.name === benchName ? 'BTC' : v.name] = v.vote * dir;
-  uppers.forEach((u, n) => { f[`Üst${n + 1} trend (${u.tf})`] = (u.trend || 0) * dir; });
-  f['Kendi trendi'] = (entryTrend || 0) * dir;
-  const ms = momentumStatus(ind, i, dir);
-  const d = wtDot(ind, i);
-  const taker = ind.k.v[i] > 0 ? ind.k.tbv[i] / ind.k.v[i] : 0.5;
-  const x = featuresOf({ f, core: ms?.core.length ?? 0, gap: d.dir === dir ? d.gap : 0,
-    vol: ind.volSma[i] > 0 ? ind.k.v[i] / ind.volSma[i] : 1, takerD: dir === 1 ? taker : 1 - taker,
-    ssl: ind.ssl ? (ind.ssl.baseline[i] === dir && ind.ssl.ssl1[i] === dir && ind.ssl.ssl2[i] === dir ? 1 : ind.ssl.baseline[i] === -dir ? -1 : 0) : 0 });
-  const parts = {};
-  let total = 0;
-  for (const [k, max] of Object.entries(SKOR_AGIRLIK)) {
-    const pts = (max * (x[k] + 1)) / 2;
-    parts[k] = { pts, max, v: x[k] };
-    total += pts;
-  }
-  return { total: Math.round(total), parts };
 }
 
 // Vadeli verileri (funding, OI, L/S) ekleyip nihai puanı hesaplar

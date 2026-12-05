@@ -36,6 +36,7 @@ export async function turkce(h) {
   if (!t) try { const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q=' + encodeURIComponent(h.baslik), { headers: UA });
     if (r.ok) { const j = await r.json(); const x = j?.responseData?.translatedText; if (j?.responseStatus === 200 && x && !/MYMEMORY WARNING/i.test(x)) t = x.trim(); } } catch { t = null; }
   if (!t) return (h.tur === 'makro' ? 'Makro haber' : h.tur === 'kripto-olumsuz' ? 'Olumsuz haber' : 'Olumlu haber') + ' (çevrilemedi): ' + h.baslik; // önbelleğe alma, sonra tekrar denensin
+  t = t.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, (m) => (m === '&quot;' ? '"' : "'")); // çevirmen HTML kodlu döndürebiliyor (S&amp;P)
   CEVIRI.set(h.baslik, t); return t;
 }
 

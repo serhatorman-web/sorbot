@@ -210,17 +210,6 @@ export function ichimoku(h, l, c, conv = 9, base = 26, spanLen = 52, shift = 26)
   return { tenkan, kijun, spanA, spanB };
 }
 
-// WaveTrend Oscillator [WT] (LazyBear): wt1, wt2
-export function waveTrend(h, l, c, n1 = 10, n2 = 21) {
-  const ap = c.map((x, i) => (h[i] + l[i] + x) / 3);
-  const esa = ema(ap, n1);
-  const d = ema(ap.map((x, i) => Math.abs(x - esa[i])), n1);
-  const ci = ap.map((x, i) => (ok(d[i]) && d[i] !== 0 ? (x - esa[i]) / (0.015 * d[i]) : NaN));
-  const wt1 = ema(ci, n2);
-  const wt2 = sma(wt1, 4);
-  return { wt1, wt2 };
-}
-
 // QQE çizgisi (RSI'nin EMA'sı + ATR tabanlı takip bandı)
 function qqeLine(c, rsiLen, sf, factor) {
   const wilders = rsiLen * 2 - 1;

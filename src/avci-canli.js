@@ -111,7 +111,7 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
 
 // ---- Ajanlar masası avcının önünde (kullanıcı 05.12 "bütün masaları avcının önüne koy 15dk-1sa-4sa") ----
 // Havuz ve kural ileriye dönük testten (05.12, bekleme süresi masadan sonra, canlıdaki gibi):
-//  15dk: avcının en iyi %10'u · setup ajanı bir setup tanıdı + (dip/tepe dönüşü ya da trend onayı) + vetosuz  (TrendFlex/WaveTrend'siz model: +0.05R, günde ~111, 4/6)
+//  15dk: avcının en iyi %10'u · setup ajanı bir setup tanıdı + (dip/tepe dönüşü ya da trend onayı) + vetosuz  (TrendFlex'siz model: +0.05R, günde ~111, 4/6)
 //  1sa : avcının en iyi %10'u · ilk 5 ajandan (trend, makro, balina, likidasyon, hacim) ≥3 onay, onay > red, vetosuz (+0.13R, günde ~36, 4/5)
 //  4sa : avcının en iyi %5'i  · setup ajanı kırılım tanıdı                                                    (+0.23R, günde ~2, 4/5)
 //  (%20 ve tüm adaylar havuzunda masa artıya geçemedi)

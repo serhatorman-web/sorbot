@@ -140,10 +140,6 @@ function triggerText(t, dir) {
   const m = t.match(/^Hacimli kırılım \((\d+) mum (zirvesi|dibi), ([\d.]+)x hacim\)$/);
   if (m) return up ? `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun zirvesi kırıldı:</b> yükseliş gelebilir` : `💥 <b>Ortalamanın ${m[3]} katı hacimle son ${m[1]} mumun dibi kırıldı:</b> düşüş gelebilir`;
   if (t.startsWith('Ichimoku')) return up ? '☁️ <b>Fiyat Ichimoku bulutunun üstüne çıktı:</b> yükseliş bölgesine geçti' : '☁️ <b>Fiyat Ichimoku bulutunun altına indi:</b> düşüş bölgesine geçti';
-  if (t === 'WaveTrend yeşil yuvarlak') return '🟢 <b>WaveTrend yeşil yuvarlak:</b> WT1 WT2\'yi yukarı kesti, LONG sinyali';
-  if (t === 'WaveTrend kırmızı yuvarlak') return '🔴 <b>WaveTrend kırmızı yuvarlak:</b> WT1 WT2\'yi aşağı kesti, SHORT sinyali';
-  if (t === 'WaveTrend dipten kesişim') return '🌊 <b>WaveTrend aşırı satımdan yukarı kesti:</b> dip dönüşü sinyali';
-  if (t === 'WaveTrend tepeden kesişim') return '🌊 <b>WaveTrend aşırı alımdan aşağı kesti:</b> tepe dönüşü sinyali';
   if (t.startsWith('QQE MOD')) return up ? '🟦 <b>QQE MOD maviye döndü:</b> alım baskısı onaylandı' : '🟪 <b>QQE MOD pembeye döndü:</b> satış baskısı onaylandı';
   if (t.startsWith('Çoklu onay:')) return `🎯 <b>Çoklu onay:</b> ${esc(t.slice(11).trim())} aynı anda ${up ? 'yukarı' : 'aşağı'} döndü; hacimli ${up ? 'yeşil' : 'kırmızı'} mum`;
   const pm = t.match(/^(Pump|Dump) başlangıcı( \(1dk\))?: ([+-][\d.]+%), ([\d.]+)x hacim$/);
@@ -170,8 +166,8 @@ function triggerSection(sig) {
 
   const ev = sig.events || [];
   if (ev.length) {
-    L.push(`🎯 <b>Sinyal onay ${ev.length}/4</b> (${tf} grafik):`);
-    const icon = { WaveTrend: up ? '🟢' : '🔴', RSI: up ? '📈' : '📉', StochRSI: '🔄', MACD: '📊' };
+    L.push(`🎯 <b>Sinyal onay ${ev.length}/${CORE.length}</b> (${tf} grafik):`);
+    const icon = { RSI: up ? '📈' : '📉', StochRSI: '🔄', MACD: '📊' };
     for (const e of ev) L.push(`${icon[e.name]} ${esc(e.text)} · <b>${hhmm(e.t)}</b> mumu`);
     const missing = CORE.filter((n) => !ev.some((e) => e.name === n));
     if (missing.length) L.push(`⏳ Henüz onay vermeyen: ${esc(missing.join(', '))}`);
@@ -181,8 +177,8 @@ function triggerSection(sig) {
     L.push(`🕯️ Sinyal mumu <b>${hhmm(b.t)}</b>: ${b.chg >= 0 ? '+' : ''}${b.chg.toFixed(2)}% ${b.chg >= 0 ? 'yeşil' : 'kırmızı'} · hacim ortalamanın ${b.vol.toFixed(1)} katı`);
   }
   // Aynı mumda gerçekleşen diğer olaylar (sinyali tek başına üretmezler, bilgi amaçlı)
-  // (çekirdekte zaten yazan WaveTrend/StochRSI/MACD olayları tekrar edilmez)
-  const extras = sig.trigger.filter((t) => !t.startsWith('Çoklu onay') && !t.startsWith('WaveTrend') && !t.startsWith('StochRSI') && t !== 'MACD kesişimi' && t !== pumpLabel);
+  // (çekirdekte zaten yazan StochRSI/MACD olayları tekrar edilmez)
+  const extras = sig.trigger.filter((t) => !t.startsWith('Çoklu onay') && !t.startsWith('StochRSI') && t !== 'MACD kesişimi' && t !== pumpLabel);
   if (extras.length) {
     L.push('➕ Aynı mumda ayrıca:');
     for (const t of extras) L.push(triggerText(t, sig.dir));
@@ -210,7 +206,7 @@ function sonDakikaSection(sig, long) {
   return L;
 }
 
-const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200']);
+const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'QQE MOD', 'Hacim', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
 export function indicatorSection(sig) {
   const L = [];
@@ -284,43 +280,12 @@ export function formatSignal(sig, meta) {
     if (ign.burst) lines.push(`⚡ <b>1dk HACİM PATLAMASI</b> · hareketin ilk dakikası`);
     lines.push(`⚡ ${ign.burst ? 'Son 1 dk' : 'Son 10 dk'}: <b>${ign.mv >= 0 ? '+' : ''}${ign.mv.toFixed(2)}%</b> · <b>${ign.volX.toFixed(1)}x</b> hacim · ${long ? 'alıcı' : 'satıcı'} <b>%${((long ? ign.taker : 1 - ign.taker) * 100).toFixed(0)}</b>`);
   }
-  // Tüm sinyallerde aynı onay formatı: çekirdek 4'lü (WaveTrend, RSI, StochRSI, MACD) + arkadan gelen QQE MOD / DynaRange
-  // Supertrend ana sinyalinde onay / yuvarlak / trend uyumu satırları yazılmaz (kullanıcı 02.12)
-  const ms = null; // onay / arkadan gelen onay satırları kaldırıldı (kullanıcı 02.12)
-  if (ms) {
-    const onayTf = sig.confTf || tfText;
-    const side = long ? '🟢 AL' : '🔴 SAT';
-    const missing = CORE.filter((n) => !ms.core.includes(n));
-    lines.push(ms.core.length === 4
-      ? `🎯 <b>SİNYAL ONAY ${side} 4/4</b> · ${onayTf} · WaveTrend + RSI + StochRSI + MACD`
-      : `🎯 <b>Sinyal onay ${ms.core.length}/4</b> · ${onayTf} · ✅ ${esc(ms.core.join(', ') || '-')} · ⏳ ${esc(missing.join(', '))} bekleniyor`);
-    // Kullanıcı grafikte kendisi kontrol eder: şu anki renk ve beklenen renk açıkça yazılır
-    const lt = ms.late || {};
-    const { q, dy } = lateText(lt, long);
-    lines.push(`➕ Arkadan gelen onaylar (${onayTf}):`, `${lt.qqe ? '✅' : '⏳'} ${q}`, `${lt.dyna ? '✅' : '⏳'} ${dy}`);
-  }
   if (sig.reversal) {
     const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
     lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}, risk yüksek`);
   }
   if (sig.supertrend && !sig.stMain) lines.push(`${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
-  if (false && sig.wtDot && sig.wtDot.dir) { // WaveTrend yuvarlak satırı kaldırıldı (kullanıcı 02.12)
-    const d0 = sig.wtDot;
-    const when = d0.barsAgo === 0 ? 'bu mumda' : `${d0.barsAgo} mum önce`;
-    lines.push(`${d0.dir === 1 ? '🟢 <b>WaveTrend yeşil yuvarlak (LONG)</b>' : '🔴 <b>WaveTrend kırmızı yuvarlak (SHORT)</b>'} · ${sig.wtTf || TF_LABEL[sig.tf]} · ${when} · seviye ${d0.level.toFixed(0)}`);
-  }
   const grade = sig.strongConf && sig.score < 75 ? '🎯 Güçlü çoklu onay (trend puanı düşük, erken giriş)' : ign ?(sig.score >= 65 ? '💪 Trend ve göstergeler hareketi destekliyor' : sig.score >= 50 ? '👍 Kısmen destekleniyor' : '⚠️ Trend ve göstergeler zayıf, küçük pozisyon') : sig.score >= 85 ? '💎 Çok güçlü sinyal' : sig.score >= 75 ? '💪 Güçlü sinyal' : sig.score >= 65 ? '👍 Orta güçte sinyal' : '⚠️ Zayıf sinyal';
-  if (true) { // Güven Skoru / yuvarlak / onay 4/4 satırları kaldırıldı (kullanıcı 02.12); işlem skoru en üstte
-    // özetteki "SUPERTREND AL/SAT · mum kapanışı" satırı yeterli
-  } else if (sig.dotSig) {
-    // Yuvarlak modu: sinyal yuvarlak çıktığı an gider; diğer onaylar yukarıdaki "Sinyal onay N/4" satırında
-    lines.push(`${long ? '🟢' : '🔴'} <b>YUVARLAK SİNYALİ</b> → WaveTrend ${long ? 'yeşil' : 'kırmızı'} yuvarlak çıktı, onaylar: ${sig.mstat?.core.length ?? '-'}/4`);
-    lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : sig.score < 65 ? 'trend kısmen destekliyor' : 'trend destekliyor'}`);
-  } else if (sig.fullConf && sig.score < 75) {
-    // Çekirdek 4/4: asıl güç göstergelerin birlikte dönmesi; trend puanı ayrıca bilgi olarak
-    lines.push(`🎯 <b>SİNYAL ONAY 4/4</b> ⭐⭐⭐⭐⭐ → WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte`);
-    lines.push(`📉 Trend uyumu: ${sig.score}/100 → ${sig.score < 40 ? 'trend henüz ters, dipten/tepeden dönüş denemesi' : 'trend kısmen destekliyor'}`);
-  } else lines.push(`🎯 <b>Güven Skoru: ${sig.score}/100</b> ${stars} → ${grade}`);
   if (lines.length > 1) lines.push('');
   // İşlem planı (kullanıcı 02.12): skor varsa detayda "İşlem skoru" satırının hemen altında, yoksa burada
   const plan = ign ? ignitionPlan(sig, f, pct, long) : standardPlan(sig, f, pct, long);
@@ -343,7 +308,7 @@ export function formatSignal(sig, meta) {
 
   // Kısa görünüm (kullanıcı 02.12): kanalda sadece özet görünür, detay dokununca açılan bölümde
   const short = [];
-  // En başta, dikkat çeken işlem skoru (geçmiş testle ağırlıklandırılmış, analyze.js tradeScore)
+  // En başta, dikkat çeken işlem skoru (tüm indikatörler eşit ağırlık, analyze.js voteScore)
   if (sig.trade) {
     const t = sig.trade.total;
     // Etiket yönle birlikte, 4 seviye (kullanıcı 03.12: TrendFlex trend göstergesi, "zayıf" etiketi olmaz):
@@ -402,7 +367,7 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${M.onay} onay / ${M.red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
     out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
-      out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})`); }
+      out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})${sig.trade ? ` · işlem skoru <b>${sig.trade.total}/100</b> (${sig.agree} lehte / ${sig.oppose} aleyhte)` : ''}`); } // skor teknik ajanda (kullanıcı 05.12)
     // likidasyon ajanı satırı 💧 LİKİDASYON HARİTASI bölümünde (kullanıcı 05.12)
     // işlem ajanı masadan kaldırıldı (kullanıcı 05.12)
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);

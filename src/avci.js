@@ -42,16 +42,15 @@ export function liqSeviye(oi, saat = 168, aralik = 0.08, adet = 2) {
   return { fiyat: ph, ust: liste(K.ust), alt: liste(K.alt), ustUsd: top(K.ust), altUsd: top(K.alt), ustKilit: kilit(K.ust), altKilit: kilit(K.alt) };
 }
 export const idxAt = (ind, tf, closeT) => { const t = ind.k.t; let lo = 0, hi = t.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (t[m] + MS[tf] <= closeT) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
-export const SYS = ['tf', 'ax', 'st', 'wt', 'bx'];
-// Avcı TrendFlex'i ve WaveTrend'i kullanmaz (kullanıcı 05.12); g.tf sadece test aracındaki TrendFlex kıyas satırı için
+export const SYS = ['tf', 'ax', 'st', 'bx'];
+// Avcı TrendFlex'i kullanmaz (kullanıcı 05.12); g.tf sadece test aracındaki TrendFlex kıyas satırı için
 export const AVCI_SYS = ['ax', 'st', 'bx'];
 export function triggers(ind) {
-  const n = ind.k.c.length; const { wt1, wt2 } = ind.wt; const sd = ind.st.dir;
+  const n = ind.k.c.length; const sd = ind.st.dir;
   const g = Object.fromEntries(SYS.map((s) => [s, new Int8Array(n)]));
   for (let i = 1; i < n; i++) {
     g.tf[i] = ind.tflex.signal[i] || 0; g.ax[i] = ind.apex.signal[i] || 0; g.bx[i] = ind.bx.signal[i] || 0;
     g.st[i] = sd[i] && sd[i - 1] && sd[i] !== sd[i - 1] ? sd[i] : 0;
-    g.wt[i] = wt1[i] > wt2[i] && wt1[i - 1] <= wt2[i - 1] ? 1 : wt1[i] < wt2[i] && wt1[i - 1] >= wt2[i - 1] ? -1 : 0;
   }
   return g;
 }
