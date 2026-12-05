@@ -125602,6 +125602,58 @@
    "trigT": 1796414400000,
    "dot": false,
    "trade": 65
+  },
+  {
+   "id": "ZECUSDT|15m|-1|tf|1796429718759",
+   "src": "tf",
+   "symbol": "ZECUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 898.76,
+   "sl": 924.9887461505008,
+   "tps": [
+    870.2514984602003,
+    838.0014984602003,
+    807.6014984602003
+   ],
+   "stopPct": 2.918325932451466,
+   "score": 56,
+   "reversal": true,
+   "sentAt": 1796429718759,
+   "chatId": "-1005683656719",
+   "messageId": 2770,
+   "live": false,
+   "trigT": 1796428800000,
+   "dot": false,
+   "trade": 80
+  },
+  {
+   "id": "EULUSDT|15m|1|tf|1796429722018",
+   "src": "tf",
+   "symbol": "EULUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.7174,
+   "sl": 0.694283928186989,
+   "tps": [
+    0.7419535712747956,
+    0.7690535712747956,
+    0.7951535712747956
+   ],
+   "stopPct": 3.2222012563438818,
+   "score": 18,
+   "reversal": true,
+   "sentAt": 1796429722018,
+   "chatId": "-1005683656719",
+   "messageId": 2771,
+   "live": false,
+   "trigT": 1796428800000,
+   "dot": false,
+   "trade": 43
   }
  ]
 }
