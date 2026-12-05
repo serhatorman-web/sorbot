@@ -130908,6 +130908,84 @@
    "trigT": 1796469300000,
    "dot": false,
    "trade": 16
+  },
+  {
+   "id": "WIFUSDT|15m|-1|ssl|1796471129831",
+   "src": "ssl",
+   "symbol": "WIFUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.1116,
+   "sl": 0.11581498152058357,
+   "tps": [
+    0.10450599260823344,
+    0.10239850184794166,
+    0.0989550554382493
+   ],
+   "stopPct": 3.776865161813234,
+   "score": 88,
+   "reversal": false,
+   "sentAt": 1796471129831,
+   "chatId": "-1005683656719",
+   "messageId": 2957,
+   "live": false,
+   "trigT": 1796470200000,
+   "dot": false,
+   "trade": 90
+  },
+  {
+   "id": "SKYUSDT|15m|1|ssl|1796471133196",
+   "src": "ssl",
+   "symbol": "SKYUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.04296,
+   "sl": 0.042484416708855395,
+   "tps": [
+    0.04440776668354216,
+    0.04466776668354216,
+    0.04494776668354216
+   ],
+   "stopPct": 1.1070374561094114,
+   "score": 48,
+   "reversal": true,
+   "sentAt": 1796471133196,
+   "chatId": "-1005683656719",
+   "messageId": 2958,
+   "live": false,
+   "trigT": 1796470200000,
+   "dot": false,
+   "trade": 48
+  },
+  {
+   "id": "NVDAUSDT|15m|1|ssl|1796471139959",
+   "src": "ssl",
+   "symbol": "NVDAUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 133.82,
+   "sl": 133.0479868365756,
+   "tps": [
+    134.99519473463025,
+    135.97519473463024,
+    136.70519473463025
+   ],
+   "stopPct": 0.5769041723392541,
+   "score": 15,
+   "reversal": true,
+   "sentAt": 1796471139959,
+   "chatId": "-1005683656719",
+   "messageId": 2959,
+   "live": false,
+   "trigT": 1796470200000,
+   "dot": false,
+   "trade": 18
   }
  ]
 }
