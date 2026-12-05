@@ -26,7 +26,8 @@ async function sonDakikaGonder(state, tick) {
   for (const [k, t] of Object.entries(state.haber)) if (t < Date.now() - 3 * 86400e3) delete state.haber[k];
   const ilk = !Object.keys(state.haber).length; // ilk çalışmada geçmiş birikimi yağdırma: son 30 dk
   const liste = (await sonDakika(ilk ? 30 : 90)).filter((h) => !state.haber[h.baslik.toLowerCase()]);
-  const kanallar = [...new Set(Object.values(config.channels).filter(Boolean))];
+  // Haberler "SORBOT Haber" kanalına (kullanıcı 05.12 gece); kanal henüz bulunmadıysa eskisi gibi sinyal kanallarına
+  const kanallar = config.channels.HABER ? [config.channels.HABER] : [...new Set(Object.entries(config.channels).filter(([k, v]) => k !== 'HABER' && v).map(([, v]) => v))];
   if (!kanallar.length && config.telegramChatId) kanallar.push(config.telegramChatId);
   const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (p) => (p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 }) : p.toPrecision(4));

@@ -319,7 +319,9 @@ export function formatSignal(sig, meta) {
   lines.push('');
   lines.push(...indicatorSection(sig));
   lines.push('');
-  if (sig.sonDakika) lines.push(...sonDakikaSection(sig, long), ''); // İndikatörler'in altında (kullanıcı 05.12)
+  // 🚨 SON DAKİKA bölümü sinyal mesajından kaldırıldı (kullanıcı 05.12 gece): haberler ayrı "SORBOT Haber" kanalına gider, mesaj kısalır.
+  // Veri (sig.sonDakika) Claude'a sor bağlantısında kullanılmaya devam eder.
+  void sonDakikaSection;
   // "Sinyali Ne Tetikledi?" bölümü kullanıcı isteğiyle kaldırıldı (01.12 22:50); triggerSection() duruyor, gerekirse geri eklenir
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
   // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 / 240 dk)
