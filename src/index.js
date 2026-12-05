@@ -179,6 +179,9 @@ export async function main() {
       sendErrors++;
       console.error(`❌ Telegram'a gönderilemedi ${s.symbol}: ${e.message}`);
     }
+    // Her gönderimden sonra kayıt diske (06.12 01:45 TR: 81 sinyal Telegram hız sınırıyla 7 dk sürdü; iş kayıt yazılmadan
+    // kesilirse yeniden başlayan iş aynı sinyalleri tekrar gönderiyordu). Süre aşımında da gönderilenler bilinir.
+    if (!config.dryRun) saveState(state);
   }
 
   // Elle başlatılan çalıştırmada (Run workflow) Telegram'a durum özeti gönder
