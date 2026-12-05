@@ -1,12 +1,15 @@
 // 💓 NABIZ KONTROLÜ (komutan her 2 dakikada çalıştırır): tarama işi her dakika state/health.json'a "lastLoop" yazar.
-// İş "çalışıyor" görünüp 9 dk'dır nabız yoksa takılmıştır → iptal et, yeniden başlat, haber ver.
+// İş "çalışıyor" görünüp 13 dk'dır nabız yoksa takılmıştır → iptal et, yeniden başlat, haber ver.
 // (02.12 16:17 TR: iş 35 dk takılı kaldı, 15 dk'lık kontrol geç yakaladı, BTC 16:15 sinyali kaçtı.)
 import { send } from './telegram.js';
 import { loadJson } from './symbols.js';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
-const STALE = 9 * 60e3;
+// 13 dk (06.12): tam tarama (index.js) 10 dk'ya kadar sürebilir (timeout 600) ve nabzı ancak bitince yazılır. 9 dk'da iş uzun bir
+// taramanın ortasında iptal ediliyordu: gönderilen sinyaller kayda geçmeden iş kapanıyor, yeni iş aynı mumu TEKRAR gönderiyordu
+// (06.12 01:47 ve 01:54 TR: BTC ve ETH 15dk SHORT iki kez). Takılan tarama zaten 10 dk'da kendi kendine kesilir.
+const STALE = 13 * 60e3;
 
 async function gh(p, opts = {}) {
   const res = await fetch(`https://api.github.com/repos/${repo}${p}`, {
