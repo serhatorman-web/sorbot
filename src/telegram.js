@@ -543,32 +543,51 @@ export function channelFor(sig) {
 // Butonlar sadece bağlantı açar: Claude'a sor → Claude'da sinyal bilgisiyle hazır soru açılır (karar birlikte verilir),
 // Binance → ilgili vadeli işlem ekranı açılır; emri kullanıcı kendisi girer. Bot hiçbir emir göndermez.
 const n2 = (x) => (x >= 1000 ? x.toFixed(2) : x >= 1 ? x.toFixed(4) : x.toPrecision(5));
+// Claude'a sor (kullanıcı 05.12: "şu anki sistemle güncelle"): TrendFlex / SSL Hybrid sinyali + ajanlar masası + likidasyon haritası +
+// vadeli veriler + göstergeler + haber ajanı + son dakika. Önemli bilgi başta: bağlantı uzunsa sondan (yöntem satırından önceki) satırlar atılır.
 export function claudePrompt(sig) {
-  const long = sig.dir === 1;
+  const long = sig.dir === 1; const side = long ? 'LONG' : 'SHORT';
   const tf = sig.pump ? '5dk' : TF_LABEL[sig.tf];
-  const kind = sig.pump ? (long ? 'PUMP BAŞLIYOR (LONG)' : 'DUMP BAŞLIYOR (SHORT)') : long ? 'LONG' : 'SHORT';
+  const sys = sig.pump ? (long ? 'PUMP BAŞLIYOR' : 'DUMP BAŞLIYOR') : sig.src === 'ssl' ? `SSL Hybrid ${long ? 'BUY' : 'SELL'}` : sig.src === 'tf' ? `TrendFlex ${long ? 'AL' : 'SAT'}` : 'SORBOT';
   const pc = (x) => `${(((x - sig.entry) / sig.entry) * 100 * sig.dir).toFixed(2)}%`;
+  const isr = (x) => (x === 1 ? '+' : x === -1 ? '-' : '0');
+  const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
   const L = [];
-  L.push('SORBOT sinyalini benimle değerlendir. Karar ver: GİR / BEKLE / GİRME. Gerekçeni, riskleri ve dikkat etmem gereken seviyeleri kısaca yaz. İşlemi ben kendim açacağım.');
-  L.push('');
-  L.push(`Sinyal: ${kind} ${sig.symbol} · ${tf} · gönderim ${new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date())} (TR)`);
-  L.push(`Giriş ${n2(sig.entry)} · Stop ${n2(sig.sl)} (-${sig.stopPct.toFixed(2)}%) · ${sig.tps.map((t, i) => `TP${i + 1} ${n2(t)} (+${pc(t)})`).join(' · ')} · önerilen maks. kaldıraç ${sig.leverage}x`);
-  const ev = sig.events || [];
-  if (ev.length) L.push(`Sinyal onay ${ev.length}/4: ${ev.map((e) => `${e.text} [${hhmm(e.t)}]`).join('; ')}`);
-  const lt = sig.mstat?.late;
-  if (lt) { const { q, dy } = lateText(lt, long); L.push(`Arkadan gelen: ${q} · ${dy}`); }
+  L.push('SORBOT sinyalini değerlendir: GİR / BEKLE / GİRME, kısa gerekçe, riskler ve önemli seviyeler. İşlemi kendim açacağım.');
+  if (sig.src === 'ssl') L.push(`Asıl soru: bu SSL ${long ? 'BUY' : 'SELL'} gerçek ${long ? 'dip' : 'tepe'} dönüşü mü, yalancı dönüş mü?`);
+  else if (sig.src === 'tf') L.push(`Asıl soru: TrendFlex ${long ? 'AL' : 'SAT'} yeni ${long ? 'yükseliş' : 'düşüş'} trendinin başı mı, geç mi kalındı?`);
+  L.push(`Sinyal: ${sys} → ${side} ${sig.symbol} · ${tf} · ${new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date())}`);
+  L.push(`Giriş ${n2(sig.entry)} · Stop ${n2(sig.sl)} (-${sig.stopPct.toFixed(2)}%) · ${sig.tps.map((t, i) => `TP${i + 1} ${n2(t)} (+${pc(t)})`).join(' · ')}`);
+  if (sig.trade) L.push(`İşlem skoru ${sig.trade.total}/100`);
   const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');
   if (sig.trends) L.push(`Trend: ${TREND_TFS.map((t) => `${TF_LABEL[t]} ${tr(sig.trends[t])}`).join(', ')}${sig.reversal ? ' (trend dönüşü denemesi)' : ''}`);
+  const a = sig.avci; const M = a?.masa; const b = a?.bilgi || {};
+  if (M) L.push(`Ajanlar ${M.onay} onay/${M.red} red: trend${isr(M.o.trend)} makro${isr(M.o.makro)} balina${isr(M.o.balina)} likidasyon${isr(M.o.likidasyon)} hacim${isr(M.o.hacim)} haber${isr(M.o.haber)} teknik${isr(M.o.teknik)}${M.veto?.length ? ' · uyarı: ' + M.veto.join(', ') : ''}`);
+  const H = b.harita;
+  if (H && H.ustUsd + H.altUsd > 0) {
+    const yon = H.ustUsd > H.altUsd * 1.3 ? 'üstte short ağır' : H.altUsd > H.ustUsd * 1.3 ? 'altta long ağır' : 'iki yönlü';
+    const enb = (l) => [...l].sort((x, y) => y.usd - x.usd).slice(0, 1).map((x) => `${n2(x.fiyat)} ${usd(x.usd)}`).join(', ');
+    L.push(`Likidasyon 24s: ${yon} · üst ${usd(H.ustUsd)} (en büyük ${enb(H.ustKilit)}) · alt ${usd(H.altUsd)} (en büyük ${enb(H.altKilit)})${M?.likidasyon?.durum ? ' · ajan: ' + M.likidasyon.durum : ''}`);
+  }
+  const ex = sig.extras || {}; const fx = [];
+  if (b.oi24 != null) fx.push(`OI 24s ${b.oi24 >= 0 ? '+' : ''}${b.oi24.toFixed(1)}%`);
+  if (b.balinaLS != null) fx.push(`balina L/S ${b.balinaLS.toFixed(2)}`);
+  if (b.kalabalikLS != null) fx.push(`kalabalık ${b.kalabalikLS.toFixed(2)}`); else if (ex.longShort != null) fx.push(`L/S ${ex.longShort.toFixed(2)}`);
+  if (ex.funding != null) fx.push(`fonlama ${(ex.funding * 100).toFixed(4)}%`);
+  fx.push(`hacim ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`);
+  L.push(`Vadeli: ${fx.join(' · ')}`);
   const v = (n) => sig.votes?.find((x) => x.name === n);
-  const pick = ['RSI', 'StochRSI', 'QQE MOD', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
-  if (pick.length) L.push(`Göstergeler: ${pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}${/\d/.test(x.text) ? ` (${x.text})` : ''}`).join(', ')}`);
-  const ex = sig.extras || {};
-  const fx = [`mum hacmi ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker alım %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`];
-  if (ex.funding != null) fx.push(`fonlama oranı ${(ex.funding * 100).toFixed(4)}%`);
-  if (ex.oiChangePct != null) fx.push(`OI değişimi ${ex.oiChangePct.toFixed(2)}%`);
-  if (ex.longShort != null) fx.push(`L/S ${ex.longShort.toFixed(2)}`);
-  L.push(`Hacim/vadeli: ${fx.join(' · ')}`);
-  L.push('Yöntemim: WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönünce giriş; QQE MOD ve DynaRange sonradan teyit.');
+  const pick = ['RSI', 'MACD', 'QQE MOD', 'EMA200', 'Supertrend'].map((n) => v(n)).filter(Boolean);
+  if (sig.votes) L.push(`Göstergeler: ${sig.agree} lehte / ${sig.oppose} aleyhte${pick.length ? ' · ' + pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}`).join(', ') : ''}`);
+  const HO = a?.haberOzet;
+  const sd = (sig.sonDakika || []).slice(0, 3).map((h) => `${h.konu.split(' ')[0]}${h.yon > 0 ? '+' : h.yon < 0 ? '-' : '0'}`);
+  if (HO || sd.length) L.push(`Haber: ${HO ? `coin ${HO.coin.olumlu}+/${HO.coin.olumsuz}- · piyasa ${HO.piyasa.olumlu}+/${HO.piyasa.olumsuz}-` : ''}${sd.length ? ` · son dakika ${sd.join(' ')}` : ''}`);
+  // Sinyal türüne göre yöntem (kullanıcı 05.12: "ssl ise ona göre, trendflex ise ona göre")
+  L.push(sig.src === 'ssl'
+    ? 'Sistem: SSL Hybrid BUY/SELL = tepe/dip dönüş sinyali, çok sinyal verir, elenmeden gelir. Ajanlar ve harita sadece bilgi.'
+    : sig.src === 'tf'
+      ? 'Sistem: TrendFlex AL/SAT = trend başlangıcı göstergesi (hassasiyet 4), elenmeden gelir. Ajanlar ve harita sadece bilgi.'
+      : 'Sistem: SORBOT sinyali. Ajanlar ve harita sadece bilgi.');
   return L.join('\n');
 }
 
