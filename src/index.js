@@ -6,7 +6,7 @@ import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './sym
 import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal } from './pending.js';
-import { avciTara, avciBilgi, avciMasa, AV_COOL } from './avci-canli.js';
+import { avciTara, avciBilgi, avciMasa, masaBilgi, AV_COOL } from './avci-canli.js';
 import { haberRadar } from './haber.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
@@ -69,6 +69,7 @@ export async function main() {
 
   const candidates = [];
   const AV = config.signalSystems.includes('av') && !LIVE; // General AVCI sadece mum kapanışı taramasında
+  const MASA = config.signalSystems.includes('ssl') && !LIVE; // SSL sinyallerine ajanlar masası bilgisi (kullanıcı 05.12 akşam)
   const allInds = new Map(); // avcı için tüm coinlerin göstergeleri (piyasa ısı haritası ve tarama)
   await B.pool(symbols, config.concurrency, async (sym) => {
     try {
@@ -76,7 +77,7 @@ export async function main() {
       const b = GROUP_BENCHMARK[group];
       const bench = b ? benchData[b.symbol] : null;
       const inds = benchData[sym] || (await loadAll(sym));
-      if (AV) allInds.set(sym, { ...inds, _opts: { group, b, bench } });
+      if (AV || MASA) allInds.set(sym, { ...inds, _opts: { group, b, bench } });
       const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
       for (const tf of config.entryTimeframes) for (const src of config.signalSystems) {
         if (src === 'av') continue; // avcı tetikleri aşağıda tüm coinler yüklendikten sonra
@@ -154,7 +155,12 @@ export async function main() {
   const toSend = finals.filter((s) => { const c = channelFor(s) + (s.src || ''); return !config.maxSignalsPerRun || (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
 
   // Avcı sinyallerine 30 günlük vadeli veriler (büyük oyuncu L/S, likidasyon, açık pozisyon) ve haber radarı (mesajda bilgi olarak)
-  try { await avciBilgi(toSend.filter((s) => s.src === 'av'), B.get); } catch (e) { console.log(`avcı bilgi hatası: ${e.message}`); }
+  if (MASA) try {
+    const ss = toSend.filter((s) => s.src === 'ssl');
+    if (ss.length) { const im = new Map([...allInds].map(([k, v]) => { const { _opts, ...rest } = v; void _opts; return [k, rest]; }));
+      await masaBilgi(ss, im, benchData.BTCUSDT || im.get('BTCUSDT') || (await loadAll('BTCUSDT'))); }
+  } catch (e) { console.log(`masa bilgi hatası: ${e.message}`); }
+  try { await avciBilgi(toSend.filter((s) => s.avci), B.get); } catch (e) { console.log(`avcı bilgi hatası: ${e.message}`); }
   let sendErrors = 0;
   for (const s of toSend) {
     const t = tick.get(s.symbol);

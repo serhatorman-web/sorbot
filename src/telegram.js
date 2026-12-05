@@ -374,12 +374,12 @@ const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ
 // General AVCI bölümü: modelin gördüğü öne çıkan durumlar + modele henüz giremeyen vadeli veriler ve haberler (bilgi/uyarı)
 function avciSection(sig, long, fp = (x) => String(x)) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
-  const out = ['🧠 <b>AVCI</b>', HR];
-  out.push(a.kaynak === 'ssl' ? `📍 <b>SSL Hybrid ${long ? 'BUY' : 'SELL'}</b> sinyali · avcı en iyilerden seçti: olasılık <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b>` : a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
+  const out = [a.kaynak === 'masa' ? '🤝 <b>AJANLAR MASASI</b>' : '🧠 <b>AVCI</b>', HR];
+  if (a.kaynak !== 'masa') out.push(a.kaynak === 'ssl' ? `📍 <b>SSL Hybrid ${long ? 'BUY' : 'SELL'}</b> sinyali · avcı en iyilerden seçti: olasılık <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b>` : a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
   if (a.masa) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };
-    out.push(`🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
+    out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${M.onay} onay / ${M.red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
     out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 İşlem ${isr(M.o.setup)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
       out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})`); }
@@ -399,7 +399,19 @@ function avciSection(sig, long, fp = (x) => String(x)) {
     out.push(`🐋 Büyük oyuncular L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
   }
   if (b.oi24 != null) out.push(`📊 Açık pozisyon 24 saatte ${n(b.oi24, 1)}%`);
-  // Likidasyon haritası mesajda yazılmaz; likidasyon ajanı masada arka planda bakar (kullanıcı 05.12)
+  // Likidasyon haritası ajanlar masası bölümünde (kullanıcı 05.12 akşam: "likidasyon haritası bilgileri burda olsun"): uyumlu / ters / iki yönlü + yığınların fiyatları
+  const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
+  const seviye = (q) => q.map((x) => `<code>${fp(x.fiyat)}</code> (${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(1)}%, ~${usd(x.usd)})`).join(' · ');
+  for (const [ad, L] of [['7 günlük', b.likit7], ['24 saatlik', b.likit24]]) {
+    if (!L || L.ustUsd + L.altUsd <= 0) continue;
+    const yukari = L.ustUsd > L.altUsd * 1.3, asagi = L.altUsd > L.ustUsd * 1.3;
+    const durum = yukari ? (long ? `✅ <b>${side} likidasyon haritasına uyumlu</b> · üstte short likidasyonları ağır` : `⚠️ <b>${side} likidasyon haritasına ters</b> · üstte short likidasyonları ağır`)
+      : asagi ? (!long ? `✅ <b>${side} likidasyon haritasına uyumlu</b> · altta long likidasyonları ağır` : `⚠️ <b>${side} likidasyon haritasına ters</b> · altta long likidasyonları ağır`)
+        : `↕️ <b>İki yönlü likidasyon</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir`;
+    out.push(`💧 Likidasyon haritası (${ad}, ±%8): ${durum}`);
+    if (L.ust.length) out.push(`   ⬆️ Short likidasyonları: ${seviye(L.ust)}`);
+    if (L.alt.length) out.push(`   ⬇️ Long likidasyonları: ${seviye(L.alt)}`);
+  }
   for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`);
   return out;
 }

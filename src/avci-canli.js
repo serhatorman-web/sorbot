@@ -131,6 +131,25 @@ export function avciMasa(a, stopPct, haber = []) {
   return { gecti, kural: a.kaynak === 'ssl' ? SSL_KURAL[a.tf] : MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik };
 }
 
+// Ajanlar masası BİLGİ olarak (kullanıcı 05.12 akşam: "avcıyı kaldır, bu bölüm ajanlar masası olsun, bunlar bilgi versin"):
+// SSL sinyalleri elenmez; her sinyale trend, makro, balina, likidasyon, hacim, işlem, teknik ajanlarının görüşü ve risk/haber uyarısı eklenir
+export async function masaBilgi(sigs, inds, btc) {
+  if (!sigs.length) return;
+  const MAKRO = await makroCanli(); let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
+  for (const s of sigs) {
+    try {
+      const D = inds.get(s.symbol); const ind = D?.[s.tf]; if (!ind) continue; const i = ind.k.t.indexOf(s.triggerBarTime); if (i < 0) continue;
+      const sp = await spotCanli(s.symbol, s.tf); const v = await vadeliCanli(s.symbol);
+      const DD = { ...D, _ek: { sp: sp ? { [s.tf]: sp } : {}, fu: v?.fu || null, liq: v?.liq || null } };
+      const f = avciFeatures({ BTC: btc, HEAT: {}, MAKRO, EK: true }, s.tf, DD, i, s.dir, triggers(ind));
+      const h = haber.find((x) => x.coinler.includes(s.symbol) && x.yon && x.yon !== s.dir);
+      const m = ajanMasasi(f, s.stopPct, h ? { ters: h.baslik_tr || h.baslik } : null, s.tf);
+      s.avci = { kaynak: 'masa', tf: s.tf, dir: s.dir, masa: { o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: m.setup.tip, kovalama: !!m.setup.kovalama, nedenler: m.setup.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik } };
+      await sleep(200);
+    } catch (e) { console.log(`masa bilgi ${s.symbol}: ${e.message}`); }
+  }
+}
+
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir
 export async function avciBilgi(sigs, get) {
   if (!sigs.length) return;
