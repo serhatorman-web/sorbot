@@ -137066,6 +137066,106 @@
    "live": false,
    "trigT": 1796482800000,
    "trade": 42
+  },
+  {
+   "id": "AKEUSDT|15m|-1|ssl|1796484629267",
+   "src": "ssl",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.000438,
+   "sl": 0.00046108403743832046,
+   "tps": [
+    0.00040863361497532825,
+    0.00039183192512335914,
+    0.0003687478876850387
+   ],
+   "stopPct": 5.27032818226494,
+   "score": 52,
+   "reversal": false,
+   "sentAt": 1796484629267,
+   "chatId": "-1005683656719",
+   "messageId": 3181,
+   "live": false,
+   "trigT": 1796483700000,
+   "trade": 53
+  },
+  {
+   "id": "ARIAUSDT|15m|1|tf|1796484632612",
+   "src": "tf",
+   "symbol": "ARIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.21576,
+   "sl": 0.20986250045752564,
+   "tps": [
+    0.22419100018301025,
+    0.22838100018301025,
+    0.24325100018301024
+   ],
+   "stopPct": 2.7333609299566053,
+   "score": 52,
+   "reversal": true,
+   "sentAt": 1796484632612,
+   "chatId": "-1005683656719",
+   "messageId": 3182,
+   "live": false,
+   "trigT": 1796483700000,
+   "trade": 92
+  },
+  {
+   "id": "ARIAUSDT|15m|1|ssl|1796484635963",
+   "src": "ssl",
+   "symbol": "ARIAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.21576,
+   "sl": 0.20986250045752564,
+   "tps": [
+    0.22419100018301025,
+    0.22838100018301025,
+    0.24325100018301024
+   ],
+   "stopPct": 2.7333609299566053,
+   "score": 52,
+   "reversal": true,
+   "sentAt": 1796484635963,
+   "chatId": "-1005683656719",
+   "messageId": 3183,
+   "live": false,
+   "trigT": 1796483700000,
+   "trade": 92
+  },
+  {
+   "id": "PROMUSDT|15m|-1|ssl|1796484639274",
+   "src": "ssl",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3.836,
+   "sl": 3.91953487000636,
+   "tps": [
+    3.605613948002544,
+    3.514613948002544,
+    3.4728465129993635
+   ],
+   "stopPct": 2.1776556310312842,
+   "score": 40,
+   "reversal": false,
+   "sentAt": 1796484639274,
+   "chatId": "-1005683656719",
+   "messageId": 3184,
+   "live": false,
+   "trigT": 1796483700000,
+   "trade": 53
   }
  ]
 }
