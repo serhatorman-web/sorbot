@@ -389,11 +389,8 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     out.push(`📊 Açık pozisyon 24 saatte ${n(oi, 1)}% → ${yorum}`);
   }
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
-  // 📰 Haber ajanı: özet + başlıklar (lehte ✅ / aleyhte ❌ / nötr ➖, sert haber ⚠️)
-  const HO = a.haberOzet;
-  if (HO) { const c = HO.coin, p = HO.piyasa; const v = a.masa?.o?.haber;
-    out.push(`📰 Haber ajanı: ${v === 1 ? '✅' : v === -1 ? '❌' : '➖'} ${c.toplam ? `coine özel ${c.toplam} haber (${c.olumlu} olumlu / ${c.olumsuz} olumsuz)` : 'coine özel haber yok (son 24 saat)'} · piyasa geneli ${p.olumlu} olumlu / ${p.olumsuz} olumsuz → ${v === 1 ? side + ' yönüne uygun' : v === -1 ? side + ' yönüne ters' : 'yön vermiyor'}`); }
-  for (const h of b.haber || []) { const y = (h.yon || 0) * (long ? 1 : -1); out.push(`${h.sert ? '⚠️' : y > 0 ? '✅' : y < 0 ? '❌' : '➖'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`); }
+  // 📰 Haber ajanı satırı ve haber başlıkları masada yazılmaz (kullanıcı 05.12: "bu bölümde böyle gelsin");
+  // haber ajanının oyu 📰 Haber ✅/❌ olarak özet satırında, önemli haberler 🚨 SON DAKİKA bölümünde
   return out;
 }
 
