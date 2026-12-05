@@ -88,6 +88,13 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   };
   // Hiç bölge yoksa: son 10 mumun gerçek dibi/tepesi (ATR sınırı uygulanmadan)
   let sl, slLabel;
+  // Stop son mumların tepesi/dibi (kullanıcı 05.12, BTC 15dk SHORT: stop 45618 (%7.55) yerine son tepe 43584 olmalı):
+  // son 3 mumun en yüksek tepesi (LONG'da en düşük dibi) girişten en az 0.5 ATR gerideyse stop onun 0.1 ATR ötesi;
+  // çok yakınsa son 10 mum; o da yakınsa eski kural (güçlü destek/direnç bölgesi).
+  const kk = inds[tf]?.k; let nn = kk ? kk.t.length : 0; while (nn > 0 && kk.t[nn - 1] + MS[tf] > endT) nn--; // sadece kapanmış mumlar
+  const uc = (m) => (nn ? (dir === 1 ? Math.min(...kk.l.slice(Math.max(0, nn - m), nn)) : Math.max(...kk.h.slice(Math.max(0, nn - m), nn))) : NaN);
+  const mumStop = [3, 10].map((m) => [m, uc(m)]).find(([, p]) => Number.isFinite(p) && (E - p) * dir >= 0.5 * a);
+  if (mumStop) { sl = mumStop[1] - dir * 0.1 * a; slLabel = `son ${mumStop[0]} mumun ${dir === 1 ? 'dibi' : 'tepesi'}`; } else
   if (sz) { sl = edge(sz) - dir * 0.25 * a; slLabel = zoneLabel(sz, dir === 1 ? 'destek' : 'direnç'); } else {
     const k = inds[tf].k; let n = k.t.length; while (n > 0 && k.t[n - 1] + MS[tf] > endT + MS[tf]) n--;
     const sw = dir === 1 ? Math.min(...k.l.slice(Math.max(0, n - 10), n)) : Math.max(...k.h.slice(Math.max(0, n - 10), n));
