@@ -6,7 +6,7 @@
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
 import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, setupTipi, BARS24, MS } from './avci.js';
-import { haberRadar, turkce } from './haber.js';
+import { haberRadar, haberCoin, duygu, turkce } from './haber.js';
 import { get, pool } from './binance.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
@@ -149,7 +149,15 @@ export async function masaBilgi(sigs, inds, btc) {
       // Trend ajanı mesajdaki Trend Durumu bölümüyle aynı karar (4 zaman dilimi): ≥3 lehte ✅, ≥2 ters ❌, değilse ➖ (çelişmesin)
       if (s.trends) { const T = Object.values(s.trends); const n = T.filter((x) => x === s.dir).length, op = T.filter((x) => x === -s.dir).length;
         m.o.trend = n >= 3 ? 1 : op >= 2 ? -1 : 0; m.onay = Object.values(m.o).filter((x) => x === 1).length; m.red = Object.values(m.o).filter((x) => x === -1).length; }
-      s.avci = { kaynak: 'masa', tf: s.tf, dir: s.dir, masa: { o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: m.setup.tip, kovalama: !!m.setup.kovalama, nedenler: m.setup.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik } };
+      // 📰 Haber ajanı (kullanıcı 05.12: "işlem ajanını kaldır, haber ajanı çalışsın"): coine/hisseye özel haberler + piyasa geneli
+      const coinH = await haberCoin(s.symbol, s.group, haber); const piyasaH = haber.filter((x) => x.tum_piyasa && !x.coinler.includes(s.symbol)).map((x) => ({ ...x, yon: x.yon || duygu(x.baslik) }));
+      const pNet = piyasaH.reduce((a, x) => a + x.yon, 0); // piyasa geneli tek başına ancak güçlüyse (net ≥3) oy verir
+      const puan = coinH.reduce((a, x) => a + x.yon * (x.sert ? 2 : 1), 0) + Math.sign(pNet) * (Math.abs(pNet) >= 3 ? 1 : 0.5);
+      delete m.o.setup; m.o.haber = puan * s.dir >= 1 ? 1 : puan * s.dir <= -1 ? -1 : 0;
+      m.onay = Object.values(m.o).filter((x) => x === 1).length; m.red = Object.values(m.o).filter((x) => x === -1).length;
+      const say = (L) => ({ olumlu: L.filter((x) => x.yon > 0).length, olumsuz: L.filter((x) => x.yon < 0).length, toplam: L.length });
+      const haberOzet = { coin: say(coinH), piyasa: say(piyasaH), liste: [...coinH.slice(0, 3), ...piyasaH.filter((x) => x.yon || x.sert).slice(0, 2)] };
+      s.avci = { kaynak: 'masa', tf: s.tf, dir: s.dir, haberOzet, masa: { o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: m.setup.tip, kovalama: !!m.setup.kovalama, nedenler: m.setup.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik } };
       await sleep(200);
     } catch (e) { console.log(`masa bilgi ${s.symbol}: ${e.message}`); }
   });
@@ -162,7 +170,7 @@ export async function avciBilgi(sigs, get) {
   let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
   const makroHaber = haber.filter((h) => h.tum_piyasa && h.sert).slice(0, 2);
   for (const s of sigs) {
-    const bilgi = { haber: [...haber.filter((h) => h.coinler.includes(s.symbol)).slice(0, 2), ...makroHaber] };
+    const bilgi = { haber: s.avci.haberOzet ? s.avci.haberOzet.liste : [...haber.filter((h) => h.coinler.includes(s.symbol)).slice(0, 2), ...makroHaber] };
     for (const h of bilgi.haber) h.baslik_tr ||= await turkce(h);
     try {
       const [top, glo, oi] = await Promise.all([

@@ -39,20 +39,40 @@ export async function turkce(h) {
   CEVIRI.set(h.baslik, t); return t;
 }
 
+// Genel olumlu/olumsuz başlık sınıflaması (hisse ve coin haberleri için; kullanıcı 05.12 "haber ajanı çalışsın")
+const OLUMLU = /\b(beats?|surg\w*|soar\w*|jump\w*|rall(y|ies|ied)|upgrade[sd]?|record (high|revenue|profit)|raises? (guidance|outlook|forecast)|outperform\w*|rebound\w*|breakout|approv\w+|partnership|buyback|bullish|inflows?|wins?|expands?|launch\w*|adds?|higher|climb\w*|up \d+%)\b/gi;
+const OLUMSUZ = /\b(miss(es|ed)?|plung\w*|tumbl\w*|fall(s|ing)?|drop(s|ped)?|slump\w*|sink\w*|downgrade[sd]?|cuts? (guidance|outlook|forecast)|probe|investigat\w+|lawsuit|sues?|recall\w*|crash\w*|sell-?off|bearish|outflows?|hack\w*|exploit\w*|delist\w*|ban(s|ned)?|erases?|warns?|behind|delay\w*|fraud|layoffs?|losses|liquidat\w+|rekt|down|lower|slid\w*|slides?)\b/gi;
+export function duygu(b) { const p = (b.match(OLUMLU) || []).length, n = (b.match(OLUMSUZ) || []).length; return p > n ? 1 : n > p ? -1 : 0; }
+const HISSE_KOD = { SAMSUNG: '005930.KS' };
+// Yahoo akışı ilgili başka şirketlerin haberlerini de veriyor: sadece başlığında şirket adı geçenler o hisseye sayılır
+const HISSE_AD = { AMD: 'AMD|Advanced Micro', DELL: 'Dell', GOOGL: 'Google|Alphabet', INTC: 'Intel', MRVL: 'Marvell', MSFT: 'Microsoft', MSTR: 'MicroStrategy|Strategy|Saylor', MU: 'Micron', NBIS: 'Nebius', NVDA: 'Nvidia', QCOM: 'Qualcomm', QQQ: 'Nasdaq|QQQ|Wall Street|stocks', RKLB: 'Rocket Lab', SAMSUNG: 'Samsung', SOXS: 'chip|semiconductor', SPCX: 'SpaceX', TSLA: 'Tesla' }; // Binance adı → Yahoo kodu (farklı olanlar)
+// Coine/hisseye özel haberler: radardaki coin eşleşmeleri + hisselerde Yahoo Finance'in o hisse akışı (son 'saat' saat)
+export async function haberCoin(symbol, group, radar = [], saat = 24) {
+  const out = radar.filter((h) => h.coinler.includes(symbol)).map((h) => ({ ...h, yon: h.yon || duygu(h.baslik) }));
+  if (group === 'NASDAQ') {
+    const kod = HISSE_KOD[taban(symbol)] || taban(symbol); const x = await oku(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(kod)}&region=US&lang=en-US`);
+    const sinir = Date.now() - saat * 3600e3; const gor = new Set(out.map((h) => h.baslik));
+    const adRe = new RegExp('\\b(' +(HISSE_AD[taban(symbol)] || taban(symbol)) + ')', 'i');
+    if (x) for (const h of rss(x, 'Yahoo Finance')) if (h.zaman >= sinir && !gor.has(h.baslik) && adRe.test(h.baslik)) { gor.add(h.baslik); out.push({ ...h, yon: duygu(h.baslik), sert: SERT.test(h.baslik), coinler: [symbol], tum_piyasa: false }); }
+  }
+  return out.sort((a, b) => b.zaman - a.zaman);
+}
+
 export async function haberRadar(saat = 24) {
   const out = [];
   const bn = await oku('https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20', true);
   for (const c of bn?.data?.catalogs || []) if ([48, 49, 161].includes(c.catalogId)) for (const a of c.articles || []) out.push({ kaynak: `Binance · ${c.catalogName}`, baslik: a.title, zaman: a.releaseDate, link: `https://www.binance.com/en/support/announcement/${a.code}` });
   const ct = await oku('https://cointelegraph.com/rss'); if (ct) out.push(...rss(ct, 'Cointelegraph'));
   const yh = await oku('https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,QQQ,BTC-USD&region=US&lang=en-US'); if (yh) out.push(...rss(yh, 'Yahoo Finance'));
+  const dc = await oku('https://decrypt.co/feed'); if (dc) out.push(...rss(dc, 'Decrypt')); // ek kripto kaynağı (kullanıcı 05.12: 'haber çok eksik')
   const sy = semboller(); const tabanlar = new Map(sy.map((s) => [taban(s), s]));
   const sinir = Date.now() - saat * 3600e3; const gor = new Set(); const sonuc = [];
   for (const h of out.sort((a, b) => b.zaman - a.zaman)) {
     if (!h.zaman || h.zaman < sinir || gor.has(h.baslik)) continue; gor.add(h.baslik);
-    const k = KURAL.find((r) => r.re.test(h.baslik)); if (!k) continue;
     const coinler = new Set();
     for (const w of h.baslik.match(/\b[A-Z0-9]{2,10}\b/g) || []) if (tabanlar.has(w)) coinler.add(tabanlar.get(w));
     for (const [ad, tk] of Object.entries(AD)) if (new RegExp(`\\b${ad}\\b`, 'i').test(h.baslik) && tabanlar.has(tk)) coinler.add(tabanlar.get(tk));
+    const k = KURAL.find((r) => r.re.test(h.baslik)) || (coinler.size && duygu(h.baslik) ? { tur: duygu(h.baslik) > 0 ? 'kripto-olumlu' : 'kripto-olumsuz', yon: duygu(h.baslik) } : null); if (!k) continue; // coin adı geçen olumlu/olumsuz haber de alınır
     const delist = /delist|removal of/i.test(h.baslik);
     sonuc.push({ ...h, tur: k.tur, yon: k.yon, sert: SERT.test(h.baslik) || delist, coinler: [...coinler], tum_piyasa: k.tur === 'makro' || coinler.has('BTCUSDT') });
   }

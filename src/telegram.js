@@ -383,11 +383,11 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };
     out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${M.onay} onay / ${M.red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
-    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 İşlem ${isr(M.o.setup)} · 📊 Teknik ${isr(M.o.teknik)}`);
+    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
       out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})`); }
     // likidasyon ajanı satırı 💧 LİKİDASYON HARİTASI bölümünde (kullanıcı 05.12)
-    if (M.setup.tip) out.push(`🧩 İşlem ajanı: <b>${SETUP_AD[M.setup.tip]}</b> · ${esc(M.setup.nedenler.join(', '))}`);
+    // işlem ajanı masadan kaldırıldı (kullanıcı 05.12)
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
   }
   const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);
@@ -407,7 +407,11 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     out.push(`📊 Açık pozisyon 24 saatte ${n(oi, 1)}% → ${yorum}`);
   }
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
-  for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`);
+  // 📰 Haber ajanı: özet + başlıklar (lehte ✅ / aleyhte ❌ / nötr ➖, sert haber ⚠️)
+  const HO = a.haberOzet;
+  if (HO) { const c = HO.coin, p = HO.piyasa; const v = a.masa?.o?.haber;
+    out.push(`📰 Haber ajanı: ${v === 1 ? '✅' : v === -1 ? '❌' : '➖'} ${c.toplam ? `coine özel ${c.toplam} haber (${c.olumlu} olumlu / ${c.olumsuz} olumsuz)` : 'coine özel haber yok (son 24 saat)'} · piyasa geneli ${p.olumlu} olumlu / ${p.olumsuz} olumsuz → ${v === 1 ? side + ' yönüne uygun' : v === -1 ? side + ' yönüne ters' : 'yön vermiyor'}`); }
+  for (const h of b.haber || []) { const y = (h.yon || 0) * (long ? 1 : -1); out.push(`${h.sert ? '⚠️' : y > 0 ? '✅' : y < 0 ? '❌' : '➖'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`); }
   return out;
 }
 
