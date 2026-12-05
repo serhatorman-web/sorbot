@@ -379,6 +379,14 @@ function avciSection(sig, long) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
   const out = ['🧠 <b>AVCI</b>', HR];
   out.push(`🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
+  if (a.masa) {
+    const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
+    const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı' };
+    out.push(`🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
+    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 Setup ${isr(M.o.setup)}`);
+    if (M.setup.tip) out.push(`🧩 Setup: <b>${SETUP_AD[M.setup.tip]}</b> · ${esc(M.setup.nedenler.join(', '))}`);
+    if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
+  }
   const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);
   if (b.balinaLS != null && b.kalabalikLS != null) {
     const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';

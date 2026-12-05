@@ -6,7 +6,8 @@ import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './sym
 import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal } from './pending.js';
-import { avciTara, avciBilgi, AV_COOL } from './avci-canli.js';
+import { avciTara, avciBilgi, avciMasa, AV_COOL } from './avci-canli.js';
+import { haberRadar } from './haber.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -103,11 +104,16 @@ export async function main() {
       const btc = benchData.BTCUSDT || allInds.get('BTCUSDT') || (await loadAll('BTCUSDT'));
       const inds = new Map([...allInds].map(([k, v]) => { const { _opts, ...rest } = v; void _opts; return [k, rest]; }));
       const found = await avciTara(inds, btc, B.pool);
+      let haber = []; if (found.length) try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
+      let gecen = 0;
       for (const a of found) {
         const v = allInds.get(a.symbol); const o = v._opts;
         const s = evaluate(a.symbol, a.tf, inds.get(a.symbol), o.bench, { group: o.group, benchName: o.b ? o.b.name : null, inverse: INVERSE_SYMBOLS.has(a.symbol), isBench: !!o.b && o.b.symbol === a.symbol, src: 'av', avci: a });
-        if (s) candidates.push(s);
+        // Ajanlar masası avcının önünde (kullanıcı 05.12): sadece masanın onayladığı setuplar gider
+        if (s) { const m = avciMasa(a, s.stopPct, haber); a.masa = m; if (m.gecti) { gecen++; candidates.push(s); } }
+        delete a.f; // özellikler sinyal kaydına yazılmasın
       }
+      console.log(`Ajanlar masası: ${found.length} avcı setupından ${gecen} onaylandı`);
     } catch (e) { console.log(`avcı taraması hatası: ${e.message}`); }
   }
 

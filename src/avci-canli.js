@@ -5,7 +5,7 @@
 // makro radar (Nasdaq vadeli, Nvidia, SOX, DXY) ve ETF (IBIT/ETHA). Sadece 30 günlük geçmişi olan vadeli verileri (büyük oyuncu L/S,
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
-import { avciFeatures, vector, predict, triggers, ret, liqMap, BARS24, MS } from './avci.js';
+import { avciFeatures, vector, predict, triggers, ret, liqMap, ajanMasasi, BARS24, MS } from './avci.js';
 import { haberRadar, turkce } from './haber.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
@@ -60,15 +60,33 @@ export async function avciTara(inds, btc, pool, now = Date.now()) {
       const DD = { ...D, _ek: { sp: sp ? { [tf]: sp } : {}, fu: null, liq: null } }; // göstergelere dokunmadan (evaluate tüm anahtarları dolaşır)
       const trg = triggers(ind); let best = null;
       for (const dir of [1, -1]) {
-        const p = predict(m, vector(avciFeatures(ctx, tf, DD, i, dir, trg), m.feat));
+        const f = avciFeatures(ctx, tf, DD, i, dir, trg); const p = predict(m, vector(f, m.feat));
         const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : 100;
-        if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q };
+        if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q, f };
       }
       n++; if (best) out.push(best);
     });
     console.log(`Avcı ${tf}: ${n} coin tarandı · ${out.filter((x) => x.tf === tf).length} setup · ısı haritası ${e.n} coin`);
   }
   return out;
+}
+
+// ---- Ajanlar masası avcının önünde (kullanıcı 05.12 "bütün masaları avcının önüne koy 15dk-1sa-4sa") ----
+// Her zaman dilimine testte en iyi çıkan kural (avcı %5 seçimi üzerinde, ileriye dönük test):
+//  15dk: setup ajanı bir setup tanıdı + (dip/tepe dönüşü ya da trend ajanı onay) + risk/haber vetosu yok  (+0.31R, günde ~19, 6/6 pencere kârlı)
+//  1sa : ilk 5 ajandan (trend, makro, balina, likidasyon, hacim) en az 3 onay, onay > red, veto yok        (+0.20R, günde ~15, 4/5 pencere kârlı)
+//  4sa : setup ajanı kırılım tanıdı                                                                         (+0.16R; 4sa'te başka sağlam kural çıkmadı)
+const ESKI = ['trend', 'makro', 'balina', 'likidasyon', 'hacim'];
+export const MASA_KURAL = { '15m': 'setup + (dip ya da trend onayı) + vetosuz', '1h': '5 ajandan ≥3 onay, vetosuz', '4h': 'kırılım setupı' };
+export function avciMasa(a, stopPct, haber = []) {
+  const h = haber.find((x) => x.coinler.includes(a.symbol) && x.yon && x.yon !== a.dir);
+  const m = ajanMasasi(a.f, stopPct, h ? { ters: h.baslik_tr || h.baslik } : null);
+  const st = m.setup; const veto = m.veto.length > 0;
+  const on = ESKI.filter((k) => m.o[k] === 1).length, red = ESKI.filter((k) => m.o[k] === -1).length;
+  const gecti = a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && !veto
+    : a.tf === '1h' ? !veto && on >= 3 && on > red
+    : a.tf === '4h' ? st.tip === 'kirilim' : false;
+  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler } };
 }
 
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir

@@ -153,3 +153,52 @@ export function avciFeatures(ctx, tf, D, i, dir, trg) {
 const node = (nd, x) => (nd.l ? (x[nd.j] <= nd.t ? node(nd.l, x) : node(nd.r, x)) : nd.v);
 export function predict(m, x) { let s = m.p0; for (const t of m.trees) s += node(t, x); return 1 / (1 + Math.exp(-s)); }
 export const vector = (f, FEAT) => Float32Array.from(FEAT.map((x) => (ok(f[x]) ? f[x] : 0)));
+// ---- Ajanlar masası (kullanıcı 05.12): avcının setupını uzman ajanlar oylar; +1 onay, -1 red, 0 çekimser ----
+// f: avciFeatures çıktısı (yönle düzeltilmiş: pozitif = sinyal lehine). stopPct: stop mesafesi %. haber: canlıda haber radarı (testte yok)
+const sg = (x, e) => (x > e ? 1 : x < -e ? -1 : 0);
+const oy = (s) => (s >= 1 ? 1 : s <= -1 ? -1 : 0);
+export const AJANLAR = ['trend', 'makro', 'balina', 'likidasyon', 'hacim', 'setup'];
+export const SETUP_KOD = { dip: 1, geri_cekilme: 2, kirilim: 3 };
+// 🎯 Setup ajanı (kullanıcı 05.12): avcının bulduğu fırsatın hangi klasik setup olduğunu tanır
+//  - dip: dipten dönüş (SHORT'ta tepeden dönüş): aşırılık (RSI/MFI/Bollinger dışı) + dönüş izi (likidite süpürmesi, RSI uyumsuzluğu, uzun fitil, dönüş mumu)
+//  - geri_cekilme: trend içi dönüş: üst zaman dilimi trendi lehte, fiyat EMA50'ye geri çekilmiş, momentum yeniden sinyal yönüne dönüyor
+//  - kirilim: yükseliş (SHORT'ta düşüş) kırılımı: 20/50 mumluk tepe kırılır, hacim patlar, sıkışma çözülür
+//  - kovalama (red): fiyat ortalamadan çok uzaklaşmış ve sinyal yönünde aşırı alım/satımda → geç kalınmış hareket
+export function setupTipi(f) {
+  const v = (k) => (Number.isFinite(f[k]) ? f[k] : 0);
+  const asiri = v('rsi') < -0.3 || v('bb_b') < -0.8 || v('mfi') < -0.4;
+  const iz = [v('supurme') > 0 && 'likidite süpürmesi', v('rsi_uyumsuz') > 0 && 'RSI uyumsuzluğu', v('fitil') > 0.6 && 'uzun dönüş fitili', v('mum') > 0.3 && 'dönüş mumu'].filter(Boolean);
+  if (v('trend_kendi') <= 0 && asiri && iz.length >= 2) return { tip: 'dip', nedenler: ['aşırılık bölgesi (RSI/MFI/Bollinger)', ...iz] };
+  const ustLehte = v('trend_ust2') > 0 && v('trend_ust1') >= 0;
+  const geriCekildi = Math.abs(v('ema50_uzak')) < 1.5 && (v('stoch') < 0 || v('rsi') < 0.15);
+  const donuyor = v('macd_ivme') > 0 || v('mum') > 0.3;
+  if (ustLehte && geriCekildi && donuyor) return { tip: 'geri_cekilme', nedenler: ['üst trend lehte', "EMA50'ye geri çekilme", 'momentum dönüyor'] };
+  const kir = v('kirilim20') > 0 || v('kirilim50') > 0;
+  if (kir && v('hacim_patlama') > 0.3 && v('trend_ust1') >= 0) return { tip: 'kirilim', nedenler: [v('kirilim50') > 0 ? '50 mumluk kırılım' : '20 mumluk kırılım', 'hacim patlaması', ...(v('sikisma_cozulme') > 1.15 ? ['sıkışmadan çıkış'] : [])] };
+  if (v('ema50_uzak') > 4 && v('rsi') > 0.4) return { tip: null, kovalama: true, nedenler: ['fiyat ortalamadan çok uzak, aşırı alım/satımda'] };
+  return { tip: null, nedenler: [] };
+}
+export function ajanMasasi(f, stopPct, haber = null) {
+  const v = (k) => (Number.isFinite(f[k]) ? f[k] : 0);
+  const o = {};
+  // 📈 Trend: kendi + iki üst zaman dilimi trendi
+  o.trend = oy(v('trend_kendi') + v('trend_ust1') + v('trend_ust2'));
+  // 🌍 BTC ve makro: BTC'nin üst zaman dilimi trendi, Nasdaq vadeli 4s, IBIT ETF akışı
+  o.makro = oy(v('btc_rejim') + sg(v('makro_nq_4s'), 0.3) + sg(v('etf_ibit_akis'), 0.2));
+  // 🐋 Balina: spot agresif akış, büyük işlem yönü, büyük oyuncu–kalabalık farkı (varsa)
+  o.balina = oy(sg(v('spot_akis20'), 0.05) + sg(v('balina_yon'), 0.02) + (f.balina_vs_kalabalik != null ? sg(v('balina_vs_kalabalik'), 0.2) : 0));
+  // 💧 Likidasyon mıknatısı (vadeli verisi yoksa çekimser)
+  o.likidasyon = f.likit_miknatis != null ? sg(v('likit_miknatis'), 0.2) : 0;
+  // 🔊 Hacim: hacim patlaması + alıcı baskısı, OBV eğimi, CMF
+  o.hacim = oy((v('hacim_patlama') > 0.3 ? sg(v('alici3'), 0.03) : 0) + sg(v('obv_egim'), 0.05) + sg(v('cmf_deger'), 0.05));
+  const st = setupTipi(f); o.setup = st.tip ? 1 : st.kovalama ? -1 : 0;
+  const veto = [];
+  // 🛡️ Risk: stop çok geniş, iki zaman diliminde birden sinyal yönünde aşırılık (RSI), fonlama sinyal yönünde aşırı
+  if (stopPct > 6) veto.push('risk: stop çok geniş');
+  else if (v('rsi_asiri') === 1 && v('rsi_ust1') > 0.4) veto.push('risk: iki zaman diliminde aşırı alım/satım');
+  else if (f.fonlama != null && v('fonlama') > 3) veto.push('risk: fonlama sinyal yönünde aşırı');
+  // 📰 Haber: coine özel sert olumsuz/olumlu haber sinyalin tersindeyse
+  if (haber && haber.ters) veto.push('haber: ' + haber.ters);
+  const onay = AJANLAR.filter((k) => o[k] === 1).length, red = AJANLAR.filter((k) => o[k] === -1).length;
+  return { o, onay, red, veto, setup: st };
+}

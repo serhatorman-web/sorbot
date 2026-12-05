@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { config, TF_MS } from '../src/config.js';
 import { compute, votes, trendOf } from '../src/analyze.js';
 import * as I from '../src/indicators.js';
-import { avciFeatures, vector, liqMap, last, ret, triggers, SYS, BARS24, UP, MS } from '../src/avci.js';
+import { avciFeatures, ajanMasasi, AJANLAR, SETUP_KOD, vector, liqMap, last, ret, triggers, SYS, BARS24, UP, MS } from '../src/avci.js';
 
 const TFS = (process.argv[2] || '15m,1h,4h').split(',');
 const PAGES = { '15m': 4, '1h': 3, '4h': 2, '1d': 2 };
@@ -66,7 +66,7 @@ function trade(k, ind, i, dir, H) {
     if (hit === 3) done = true;
   }
   if (!done) { const lc = k.c[end - 1]; r += ((lc - entry) * dir / dist) * (3 - hit) / 3; }
-  return { r: r - 0.1 / ((dist / entry) * 100), win: hit > 0 };
+  return { r: r - 0.1 / ((dist / entry) * 100), win: hit > 0, stopPct: (dist / entry) * 100 };
 }
 const HEAT = {};
 // 9. grup: makro radar (Yahoo Finance 1 saatlik, ~2 yıl): Nasdaq vadeli, Nvidia, çip endeksi SOX, dolar endeksi DXY,
@@ -89,8 +89,10 @@ async function makroYukle() {
 let FEAT = null;
 let BTC = null;
 const CTX = { BTC: null, HEAT, MAKRO, EK };
-function features(tf, D, i, dir, trg) {
+let SON_AJAN = null; // son features çağrısının ajan oyları (DROP'tan önce, tüm özelliklerle)
+function features(tf, D, i, dir, trg, stopPct = 0) {
   const f = avciFeatures(CTX, tf, D, i, dir, trg);
+  { const m = ajanMasasi(f, stopPct); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
   for (const p of DROP) for (const key of Object.keys(f)) if (key.startsWith(p)) delete f[key]; // DROP=önek1,önek2 → bu özellikleri çıkar
   if (!FEAT) FEAT = Object.keys(f);
   return vector(f, FEAT);
@@ -116,7 +118,7 @@ for (const s of syms) {
         if (SON30 && ind.k.t[i] < Date.now() - 30 * 864e5) continue;
         if (STEP[tf] > 1 && i % STEP[tf] && !SYS.some((sy) => trg[sy][i])) continue; // her mum değil, 15dk'da yarısı (tetik mumları hep dahil)
         const res = trade(ind.k, ind, i, dir, HOLD[tf]); if (!res) continue;
-        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg), r: res.r, win: res.win, tf: trg.tf[i] === dir });
+        DATA[tf].push({ s, dir, t: ind.k.t[i], x: features(tf, D, i, dir, trg, res.stopPct), ag: SON_AJAN, r: res.r, win: res.win, tf: trg.tf[i] === dir });
       }
     }
   } catch (e) { console.log(s, e.message); }
@@ -210,6 +212,26 @@ for (const tf of TFS) {
   // kademe kademe (en iyi %1 / %2 / %5) her pencerede ort R ve kârlı pencere sayısı
   for (const q of [1, 2, 5]) { const per = wins.map((w) => { const a = pick(w.te, (d) => d.q <= q, tf); return { r: avg(a, (d) => d.r), n: a.length, tf: avg(w.te.filter((d) => d.tf), (d) => d.r) }; });
     console.log(`Kademe %${q} pencere pencere: ` + per.map((p, j) => `${new Date(wins[j].from).toISOString().slice(5, 10)} ${p.r.toFixed(2)} (${p.n})`).join(' · ') + ` → kârlı ${per.filter((p) => p.r > 0).length}/${per.length}, TrendFlex'i geçen ${per.filter((p) => p.r > p.tf).length}/${per.length}`); }
+  // ---- ajanlar masası + setup ajanı: avcının %5 seçimi üzerinde ----
+  { const a = pick(tests, (d) => d.q <= 5, tf); const NA = AJANLAR.length, VT = NA, ST = NA + 1, TR = AJANLAR.indexOf('trend');
+    console.log('Ajanlar (avcı %5 seçimi üzerinde; ajan onaylayınca / reddedince / çekimser ort R):');
+    AJANLAR.forEach((ad, j) => { const on = a.filter((d) => d.ag[j] === 1), re = a.filter((d) => d.ag[j] === -1), ce = a.filter((d) => d.ag[j] === 0);
+      console.log(`  ${ad.padEnd(11)} onay ${avg(on, (d) => d.r).toFixed(3)} (${on.length}) · red ${avg(re, (d) => d.r).toFixed(3)} (${re.length}) · çekimser ${avg(ce, (d) => d.r).toFixed(3)} (${ce.length})`); });
+    for (const [ad, k] of [['dip/tepe dönüşü', 1], ['trend içi geri çekilme', 2], ['kırılım', 3], ['kovalama (geç kalınmış)', -1], ['setup yok', 0]]) line(`  SETUP ${ad}`, a.filter((d) => d.ag[ST] === k));
+    const vt = a.filter((d) => d.ag[VT]); console.log(`  risk vetosu  vetolanan ${avg(vt, (d) => d.r).toFixed(3)} (${vt.length}) · geçen ${avg(a.filter((d) => !d.ag[VT]), (d) => d.r).toFixed(3)}`);
+    const say = (d, x, js) => js.reduce((n, j) => n + (d.ag[j] === x), 0);
+    const ESKI = [0, 1, 2, 3, 4], DIGER = [1, 2, 3, 4];
+    const V = [
+      ['A eski masa ≥3 onay, vetosuz', (d) => !d.ag[VT] && say(d, 1, ESKI) >= 3 && say(d, 1, ESKI) > say(d, -1, ESKI)],
+      ['B setup var', (d) => d.ag[ST] > 0],
+      ['C setup var + (dip ya da trend onay)', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1)],
+      ['D C + vetosuz', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && !d.ag[VT]],
+      ['E C + diğer ajanlar onay ≥ red', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && say(d, 1, DIGER) >= say(d, -1, DIGER)],
+      ['F E + vetosuz', (d) => d.ag[ST] > 0 && (d.ag[ST] === 1 || d.ag[TR] === 1) && say(d, 1, DIGER) >= say(d, -1, DIGER) && !d.ag[VT]],
+    ];
+    for (const [ad, ok2] of V) { line(`  MASA ${ad}`, a.filter(ok2));
+      const per = wins.map((w) => avg(pick(w.te, (d) => d.q <= 5, tf).filter(ok2), (d) => d.r));
+      console.log(`     pencere: ${per.map((p) => p.toFixed(2)).join(' · ')} → kârlı ${per.filter((p) => p > 0).length}/${per.length}`); } }
   // kademeli sinyal: %1 ÇOK GÜÇLÜ, %1-2 GÜÇLÜ, %2-5 NORMAL (aynı coin/yönde bekleme süresi tüm kademelerde ortak)
   { const a = pick(tests, (d) => d.q <= 5, tf); for (const [ad, lo, hi] of [['ÇOK GÜÇLÜ (%1)', 0, 1], ['GÜÇLÜ (%1-2)', 1, 2], ['NORMAL (%2-5)', 2, 5]]) line(`  ${ad}`, a.filter((d) => d.q > lo && d.q <= hi)); }
   const top = [...imp].map((v, j) => [FEAT[j], v]).sort((a, b) => b[1] - a[1]).slice(0, 12); const tot = top.reduce((a, b) => a + b[1], 0);
