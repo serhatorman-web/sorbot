@@ -310,11 +310,11 @@ export function formatSignal(sig, meta) {
   // İşlem planı (kullanıcı 02.12): skor varsa detayda "İşlem skoru" satırının hemen altında, yoksa burada
   const plan = ign ? ignitionPlan(sig, f, pct, long) : standardPlan(sig, f, pct, long);
   if (!sig.trade) lines.push(...plan, '');
+  if (sig.avci) lines.push(...avciSection(sig, long), ''); // AVCI bölümü: Hacim ve Para Akışı'nın üstünde (kullanıcı 05.12)
   lines.push(...volumeSection(sig, meta, ex));
   lines.push('');
   lines.push(...trendSection(sig));
   lines.push('');
-  if (sig.avci) lines.push(...avciSection(sig, long), ''); // General AVCI: neden seçti + balina/likidasyon/haber (kullanıcı 05.12)
   lines.push(...indicatorSection(sig));
   lines.push('');
   // "Sinyali Ne Tetikledi?" bölümü kullanıcı isteğiyle kaldırıldı (01.12 22:50); triggerSection() duruyor, gerekirse geri eklenir
@@ -394,7 +394,7 @@ function avciSection(sig, long) {
       out.push(`💧 Likidasyon mıknatısı (±%8): ${yon}${yon !== 'dengeli' ? (lehte ? ` · ${side} lehine` : ` · ⚠️ ${side} aleyhine`) : ''}`);
     }
   }
-  for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc(h.baslik.slice(0, 110))} <i>(${esc(h.kaynak)})</i>`);
+  for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`);
   return out;
 }
 

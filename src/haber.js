@@ -25,6 +25,17 @@ const rss = (xml, kaynak) => xml.split('<item>').slice(1).map((it) => {
 });
 async function oku(url, json) { try { const r = await fetch(url, { headers: UA }); if (!r.ok) return null; return json ? r.json() : r.text(); } catch { return null; } }
 
+// Başlığı Türkçeye çevir (kullanıcı 05.12: "İngilizce olmasın, Türkçe olsun"); çeviri alınamazsa konu etiketiyle Türkçe özet
+const CEVIRI = new Map();
+export async function turkce(h) {
+  if (CEVIRI.has(h.baslik)) return CEVIRI.get(h.baslik);
+  let t = null;
+  try { const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=' + encodeURIComponent(h.baslik), { headers: UA });
+    if (r.ok) { const j = await r.json(); t = j[0].map((x) => x[0]).join('').trim() || null; } } catch { t = null; }
+  if (!t) t = h.tur === 'makro' ? 'Piyasayı etkileyebilecek makro haber' : h.tur === 'kripto-olumsuz' ? 'Kripto için olumsuz haber' : 'Kripto için olumlu haber';
+  CEVIRI.set(h.baslik, t); return t;
+}
+
 export async function haberRadar(saat = 24) {
   const out = [];
   const bn = await oku('https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20', true);
@@ -45,7 +56,7 @@ export async function haberRadar(saat = 24) {
   return sonuc;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('haber.js')) {
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('src/haber.js')) {
   const r = await haberRadar(Number(process.argv[2] || 24));
   const ik = { 'kripto-olumsuz': '🔴', 'kripto-olumlu': '🟢', makro: '🌐' };
   console.log(`Haber radarı · son ${process.argv[2] || 24} saat · ${r.length} önemli başlık`);

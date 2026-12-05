@@ -6,7 +6,7 @@
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
 import { avciFeatures, vector, predict, triggers, ret, liqMap, BARS24, MS } from './avci.js';
-import { haberRadar } from './haber.js';
+import { haberRadar, turkce } from './haber.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
 export const AV_TIER_MAX = { '15m': 5, '1h': 5, '4h': 1 }; // 4sa'te sadece en iyi %1 (testte %1-2 ve %2-5 dilimleri ekside kaldı)
@@ -78,6 +78,7 @@ export async function avciBilgi(sigs, get) {
   const makroHaber = haber.filter((h) => h.tum_piyasa && h.sert).slice(0, 2);
   for (const s of sigs) {
     const bilgi = { haber: [...haber.filter((h) => h.coinler.includes(s.symbol)).slice(0, 2), ...makroHaber] };
+    for (const h of bilgi.haber) h.baslik_tr ||= await turkce(h);
     try {
       const [top, glo, oi] = await Promise.all([
         get('/futures/data/topLongShortPositionRatio', { symbol: s.symbol, period: '1h', limit: 2 }),
