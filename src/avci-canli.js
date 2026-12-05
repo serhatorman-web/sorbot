@@ -168,7 +168,7 @@ export async function avciBilgi(sigs, get) {
       if (glo?.length) bilgi.kalabalikLS = +glo[glo.length - 1].longShortRatio;
       if (oi?.length > 30) {
         const o = { t: oi.map((x) => x.timestamp), oi: oi.map((x) => +x.sumOpenInterest), val: oi.map((x) => +x.sumOpenInterestValue) };
-        const h = o.t.length - 1; bilgi.likit7 = liqSeviye(o, 168); bilgi.likit24 = liqSeviye(o, 24); // 7 günlük ve 24 saatlik likidasyon haritası (kullanıcı 05.12)
+        const h = o.t.length - 1; bilgi.likit7 = liqSeviye(o, 168); bilgi.likit24 = liqSeviye(o, 24); bilgi.harita = liqSeviye(o, 24, 0.2, 8); // 7 günlük ve 24 saatlik likidasyon haritası (kullanıcı 05.12)
         bilgi.oi24 = (o.oi[h] / o.oi[Math.max(0, h - 24)] - 1) * 100;
       }
     } catch (e) { console.log(`avcı bilgi ${s.symbol}: ${e.message}`); }

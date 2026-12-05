@@ -25,7 +25,7 @@ export function liqMap(oi) { const n = oi.t.length; const p = oi.val.map((v, j) 
 // Likidasyon seviyeleri (kullanıcı 05.12: "likidasyon fiyatlarıda yazsın"): liqMap ile aynı tahmin (açık pozisyon artışları × 10/25/50/100x,
 // fiyatın zaten geçtiği seviyeler düşer). Son 'saat' saatte açılan pozisyonlar, fiyatın ±aralik içinde; %0.5'lik kovalarda toplanır.
 // Dönüş: { fiyat, ust: [{fiyat, pct, usd}], alt: [...], ustUsd, altUsd } (en büyük 2 kova, fiyata göre sıralı)
-export function liqSeviye(oi, saat = 168, aralik = 0.08) {
+export function liqSeviye(oi, saat = 168, aralik = 0.08, adet = 2) {
   const n = oi.t.length, h = n - 1; if (n < 30) return null; const p = oi.val.map((v, j) => v / oi.oi[j]); const ph = p[h]; const LV = [10, 25, 50, 100];
   const K = { ust: new Map(), alt: new Map() }; const ekle = (yan, fy, w) => { const k = Math.round(Math.log(fy / ph) / 0.005); const b = K[yan].get(k) || { w: 0, pw: 0 }; b.w += w; b.pw += fy * w; K[yan].set(k, b); };
   let mn = ph, mx = ph;
@@ -37,7 +37,9 @@ export function liqSeviye(oi, saat = 168, aralik = 0.08) {
     mn = Math.min(mn, p[j]); mx = Math.max(mx, p[j]); }
   const liste = (m) => [...m.values()].sort((a, b) => b.w - a.w).slice(0, 2).map((b) => ({ fiyat: b.pw / b.w, pct: (b.pw / b.w / ph - 1) * 100, usd: b.w })).sort((a, b) => Math.abs(a.pct) - Math.abs(b.pct));
   const top = (m) => [...m.values()].reduce((x, b) => x + b.w, 0);
-  return { fiyat: ph, ust: liste(K.ust), alt: liste(K.alt), ustUsd: top(K.ust), altUsd: top(K.alt) };
+  // kilit seviyeler (kullanıcı 05.12, Coinglass ısı haritası gibi): en ağır 'adet' yığın, fiyata göre yukarıdan aşağı
+  const kilit = (m) => [...m.values()].sort((a, b) => b.w - a.w).slice(0, adet).map((b) => ({ fiyat: b.pw / b.w, pct: (b.pw / b.w / ph - 1) * 100, usd: b.w })).sort((a, b) => b.fiyat - a.fiyat);
+  return { fiyat: ph, ust: liste(K.ust), alt: liste(K.alt), ustUsd: top(K.ust), altUsd: top(K.alt), ustKilit: kilit(K.ust), altKilit: kilit(K.alt) };
 }
 export const idxAt = (ind, tf, closeT) => { const t = ind.k.t; let lo = 0, hi = t.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (t[m] + MS[tf] <= closeT) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
 export const SYS = ['tf', 'ax', 'st', 'wt', 'bx'];
