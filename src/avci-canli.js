@@ -177,5 +177,14 @@ export async function avciBilgi(sigs, get) {
       }
     } catch (e) { console.log(`avcı bilgi ${s.symbol}: ${e.message}`); }
     s.avci.bilgi = bilgi;
+    // Likidasyon ajanının 'hedef' kararı mesajdaki 24 saatlik haritayla aynı veriden (kullanıcı 05.12: 'sadece 24 saat'; 7 günlük ±%8 ile çelişiyordu)
+    const M = s.avci.masa, H = bilgi.harita;
+    if (M?.likidasyon && H && H.ustUsd + H.altUsd > 0) {
+      const lehte = s.dir === 1 ? H.ustUsd > H.altUsd * 1.3 : H.altUsd > H.ustUsd * 1.3;
+      const giris = M.likidasyon.durum === 'giris' || M.likidasyon.durum === 'ikisi';
+      const durum = giris && lehte ? 'ikisi' : giris ? 'giris' : lehte ? 'hedef' : null;
+      M.likidasyon = { ...M.likidasyon, durum, oy: durum === 'ikisi' || durum === 'hedef' || (durum === 'giris' && s.tf === '4h') ? 1 : 0 };
+      M.o.likidasyon = M.likidasyon.oy; M.onay = Object.values(M.o).filter((x) => x === 1).length; M.red = Object.values(M.o).filter((x) => x === -1).length;
+    }
   }
 }
