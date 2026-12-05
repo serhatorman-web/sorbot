@@ -69,7 +69,7 @@ export async function main() {
 
   const candidates = [];
   const AV = config.signalSystems.includes('av') && !LIVE; // General AVCI sadece mum kapanışı taramasında
-  const MASA = config.signalSystems.includes('ssl') && !LIVE; // SSL sinyallerine ajanlar masası bilgisi (kullanıcı 05.12 akşam)
+  const MASA = (config.signalSystems.includes('ssl') || config.signalSystems.includes('tf')) && !LIVE; // SSL ve TrendFlex sinyallerine ajanlar masası bilgisi (kullanıcı 05.12 akşam)
   const allInds = new Map(); // avcı için tüm coinlerin göstergeleri (piyasa ısı haritası ve tarama)
   await B.pool(symbols, config.concurrency, async (sym) => {
     try {
@@ -156,7 +156,7 @@ export async function main() {
 
   // Avcı sinyallerine 30 günlük vadeli veriler (büyük oyuncu L/S, likidasyon, açık pozisyon) ve haber radarı (mesajda bilgi olarak)
   if (MASA) try {
-    const ss = toSend.filter((s) => s.src === 'ssl');
+    const ss = toSend.filter((s) => s.src === 'ssl' || s.src === 'tf');
     if (ss.length) { const im = new Map([...allInds].map(([k, v]) => { const { _opts, ...rest } = v; void _opts; return [k, rest]; }));
       await masaBilgi(ss, im, benchData.BTCUSDT || im.get('BTCUSDT') || (await loadAll('BTCUSDT'))); }
   } catch (e) { console.log(`masa bilgi hatası: ${e.message}`); }
