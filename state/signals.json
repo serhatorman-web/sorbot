@@ -126948,6 +126948,58 @@
    "live": false,
    "dot": false,
    "trade": 71
+  },
+  {
+   "id": "USELESSUSDT|15m|1|tf|1796451356219",
+   "src": "tf",
+   "symbol": "USELESSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.07322,
+   "sl": 0.07067417791554999,
+   "tps": [
+    0.07730367116622,
+    0.08144367116621999,
+    0.08294367116621999
+   ],
+   "stopPct": 3.4769490363971673,
+   "score": 43,
+   "reversal": true,
+   "sentAt": 1796451356219,
+   "chatId": "-1005683656719",
+   "messageId": 2816,
+   "live": false,
+   "trigT": 1796450400000,
+   "dot": false,
+   "trade": 71
+  },
+  {
+   "id": "TRUMPUSDT|15m|1|tf|1796451359386",
+   "src": "tf",
+   "symbol": "TRUMPUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.745,
+   "sl": 0.7322996787405908,
+   "tps": [
+    0.7655198714962363,
+    0.7835198714962364,
+    0.7985198714962364
+   ],
+   "stopPct": 1.7047411086455344,
+   "score": 42,
+   "reversal": true,
+   "sentAt": 1796451359386,
+   "chatId": "-1005683656719",
+   "messageId": 2817,
+   "live": false,
+   "trigT": 1796450400000,
+   "dot": false,
+   "trade": 76
   }
  ]
 }
