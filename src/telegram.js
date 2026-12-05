@@ -253,7 +253,8 @@ export function indicatorSection(sig) {
       : pts >= 50 ? `⚖️ İndikatörler kararsız, ${side} yönüne net destek yok`
         : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
   const warns = [];
-  if (momWeak) warns.push(`⚠️ momentum henüz teyit etmiyor (${momOk}/${momVs.length})`);
+  // "⚠️ momentum henüz teyit etmiyor (x/5)" satırı kaldırıldı (kullanıcı 06.12: "indikatörlerde zaten bunlar var")
+  void momWeak;
   L.push('');
   L.push(`🧭 Özet: ${sum}`);
   for (const w of warns) L.push(w);
