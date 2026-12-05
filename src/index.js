@@ -6,6 +6,7 @@ import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './sym
 import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal } from './pending.js';
+import { avciTara, avciBilgi, AV_COOL } from './avci-canli.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -66,14 +67,18 @@ export async function main() {
   }
 
   const candidates = [];
+  const AV = config.signalSystems.includes('av') && !LIVE; // General AVCI sadece mum kapanışı taramasında
+  const allInds = new Map(); // avcı için tüm coinlerin göstergeleri (piyasa ısı haritası ve tarama)
   await B.pool(symbols, config.concurrency, async (sym) => {
     try {
       const group = groupOf.get(sym);
       const b = GROUP_BENCHMARK[group];
       const bench = b ? benchData[b.symbol] : null;
       const inds = benchData[sym] || (await loadAll(sym));
+      if (AV) allInds.set(sym, { ...inds, _opts: { group, b, bench } });
       const opts = { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(sym), isBench: !!b && b.symbol === sym };
       for (const tf of config.entryTimeframes) for (const src of config.signalSystems) {
+        if (src === 'av') continue; // avcı tetikleri aşağıda tüm coinler yüklendikten sonra
         if ((src === 'ssl' || src === 'tf' || src === 'ax' || src === 'bx') && !config.stMainTfs.includes(tf)) continue;
         const s = evaluate(sym, tf, inds, bench, { ...opts, src });
         if (s && LIVE) {
@@ -92,12 +97,27 @@ export async function main() {
     }
   });
 
+  // General AVCI: tüm coinler yüklendikten sonra (piyasa ısı haritası için) her coini iki yönde puanla
+  if (AV) {
+    try {
+      const btc = benchData.BTCUSDT || allInds.get('BTCUSDT') || (await loadAll('BTCUSDT'));
+      const inds = new Map([...allInds].map(([k, v]) => { const { _opts, ...rest } = v; void _opts; return [k, rest]; }));
+      const found = await avciTara(inds, btc, B.pool);
+      for (const a of found) {
+        const v = allInds.get(a.symbol); const o = v._opts;
+        const s = evaluate(a.symbol, a.tf, inds.get(a.symbol), o.bench, { group: o.group, benchName: o.b ? o.b.name : null, inverse: INVERSE_SYMBOLS.has(a.symbol), isBench: !!o.b && o.b.symbol === a.symbol, src: 'av', avci: a });
+        if (s) candidates.push(s);
+      }
+    } catch (e) { console.log(`avcı taraması hatası: ${e.message}`); }
+  }
+
   // Tekrar/cooldown filtresi + ön eleme (vadeli verileri en fazla 10 puan ekler)
   const fresh = candidates.filter((s) => {
     const key = sigKey(s);
     const last = state.sent[key];
     // Supertrend/SSL: her al/sat etiketi gider (sadece aynı mum ikinci kez gönderilmez)
-    return !(last && s.triggerBarTime - last < (s.stMain ? 1 : config.cooldownBars) * TF_MS[s.tf]);
+    // General AVCI: aynı coin/yönde art arda sinyal yok (testteki bekleme süresi)
+    return !(last && s.triggerBarTime - last < (s.src === 'av' ? AV_COOL[s.tf] : s.stMain ? 1 : config.cooldownBars) * TF_MS[s.tf]);
   });
   // Çoklu onay tek başına çok sık oluşuyor (testte günde yüzlerce), bu yüzden normal 75 barajı ve üst trend filtresi uygulanır
   // Güçlü çoklu onay (≥5/6 gösterge birden) trend dönüşünün başında olabilir → ayrı baraj (CONF_MIN_SCORE)
@@ -115,7 +135,7 @@ export async function main() {
     finalize(s, ex);
     // Supertrend ve SSL al-sat'ta işlem skoru barajı yok: her sinyal gider, skor mesajda gerçek değeriyle görünür (kullanıcı 02.12)
     // TrendFlex (ana sinyal, 03.12), SSL ve Supertrend: barajsız (kullanıcı 03.12 akşam 'barajı kaldır': ALGO 09:30 skor 29 → +%27; SSL dönüşü göstergelerden önce yakalıyor)
-    if (s.score >= minOf(s) && (s.src === 'ssl' || s.src === 'tf' || s.src === 'ax' || s.src === 'bx' || s.stMain || scoreOk(s))) finals.push(s);
+    if (s.score >= minOf(s) && (s.src === 'ssl' || s.src === 'tf' || s.src === 'ax' || s.src === 'bx' || s.src === 'av' || s.stMain || scoreOk(s))) finals.push(s);
   });
   // Aynı coinde güçlü çoklu onay varsa ters yöndeki sinyalleri gönderme (ör. 15dk 6/6 LONG varken 1sa Supertrend SHORT)
   for (const s of finals.filter((x) => x.strongConf)) {
@@ -127,6 +147,8 @@ export async function main() {
   const used = {};
   const toSend = finals.filter((s) => { const c = channelFor(s) + (s.src || ''); return !config.maxSignalsPerRun || (used[c] = (used[c] || 0) + 1) <= config.maxSignalsPerRun; });
 
+  // Avcı sinyallerine 30 günlük vadeli veriler (büyük oyuncu L/S, likidasyon, açık pozisyon) ve haber radarı (mesajda bilgi olarak)
+  try { await avciBilgi(toSend.filter((s) => s.src === 'av'), B.get); } catch (e) { console.log(`avcı bilgi hatası: ${e.message}`); }
   let sendErrors = 0;
   for (const s of toSend) {
     const t = tick.get(s.symbol);

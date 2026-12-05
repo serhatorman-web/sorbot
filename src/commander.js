@@ -306,7 +306,7 @@ async function lateSend(m, s, info, tick) {
 // ---------- 2b) KAÇAN SİNYAL KONTROLÜ (kullanıcı 03.12: "komutan kontrol etsin") ----------
 // Her turda: son kontrolden bu yana kapanan 15dk/1sa/4sa mumlarında Supertrend dönüşü ve SSL Hybrid AL/SAT
 // etiketlerini botla aynı formülle yeniden hesaplar, gönderilen sinyallerle karşılaştırır; gelmeyen varsa hemen bildirir.
-const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', ax: 'MYTECI APEX', bx: 'B-XTRENDER' };
+const SYS = { st: 'SUPERTREND', ssl: 'SSL HYBRID', tf: 'TRENDFLEX', ax: 'MYTECI APEX', bx: 'B-XTRENDER', av: 'GENERAL AVCI' };
 const AX_START = '2026-12-04T09:45:00.000Z'; // MyTeci Apex 2. ana sinyal yeniden açılışı (04.12): öncesi kaçan sayılmaz
 const BX_START = '2026-12-04T09:30:00.000Z'; // B-Xtrender ana sinyal açılışı: öncesi kaçan sayılmaz
 async function missedCheck(signals, track) {
@@ -374,7 +374,7 @@ async function hourlyReport(signals, track, health, force) {
   if (!force && (track.lastHourly === key || hourTR === 0)) return; // 00:00'da günlük rapor gider
   const H = 3600e3; const st = (s) => track.signals?.[s.id];
   const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
-  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : s.src === 'ax' ? 'Apex' : s.src === 'bx' ? 'B-Xtrender' : 'Supertrend');
+  const sys = (s) => (s.kind !== 'signal' ? (s.kind === 'pump' ? 'Pump' : 'Dump') : s.src === 'ssl' ? 'SSL' : s.src === 'tf' ? 'TrendFlex' : s.src === 'ax' ? 'Apex' : s.src === 'bx' ? 'B-Xtrender' : s.src === 'av' ? 'Avcı' : 'Supertrend');
   const fresh = signals.filter((s) => now - s.sentAt < H);
   const bySys = {}; for (const s of fresh) { const k = sys(s); (bySys[k] ||= { L: 0, S: 0 })[s.dir === 1 ? 'L' : 'S']++; }
   // Son 1 saatteki sonuçlar
@@ -445,7 +445,7 @@ async function dailyReport(signals, track, health, force) {
   const byTf = {};
   for (const { s, r } of Rs) {
     // 2. sistem (SSL Hybrid) ayrı satırda: iki sistem canlıda karşılaştırılsın
-    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : s.src === 'ax' ? ' · Apex' : s.src === 'bx' ? ' · B-Xtrender' : '');
+    const k = (s.kind === 'signal' ? TFL[s.tf] : s.kind === 'pump' ? 'Pump' : 'Dump') + (s.src === 'ssl' ? ' · SSL' : s.src === 'tf' ? ' · TrendFlex' : s.src === 'ax' ? ' · Apex' : s.src === 'bx' ? ' · B-Xtrender' : s.src === 'av' ? ' · Avcı' : '');
     (byTf[k] ||= { n: 0, win: 0, R: 0 }).n++;
     if (st(s)?.hit >= 1 || (s.exit === 'flip' && r > 0)) byTf[k].win++;
     byTf[k].R += r;

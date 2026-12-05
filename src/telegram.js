@@ -314,6 +314,7 @@ export function formatSignal(sig, meta) {
   lines.push('');
   lines.push(...trendSection(sig));
   lines.push('');
+  if (sig.avci) lines.push(...avciSection(sig, long), ''); // General AVCI: neden seçti + balina/likidasyon/haber (kullanıcı 05.12)
   lines.push(...indicatorSection(sig));
   lines.push('');
   // "Sinyali Ne Tetikledi?" bölümü kullanıcı isteğiyle kaldırıldı (01.12 22:50); triggerSection() duruyor, gerekirse geri eklenir
@@ -350,7 +351,9 @@ export function formatSignal(sig, meta) {
   // Pump/dump özet satırı (işlem planı detayın başına eklendiği için sırayla değil içerikle bulunur)
   if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
-  short.push(sig.src === 'bx'
+  short.push(sig.src === 'av'
+    ? `${long ? '🟢' : '🔴'} <b>GENERAL AVCI ${long ? 'AL' : 'SAT'}</b> · ${avciTier(sig.avci.q)} · ${tfText} mum kapanışı`
+    : sig.src === 'bx'
     ? `${long ? '🟢' : '🔴'} <b>B-XTRENDER ${long ? 'AL · yeşil nokta' : 'SAT · kırmızı nokta'}</b> · ${tfText} mum kapanışı`
     : sig.src === 'ax'
     ? `${long ? '🟢' : '🔴'} <b>MYTECI APEX ${long ? 'AL' : 'SAT'}</b> · ${tfText} mum kapanışı`
@@ -367,6 +370,32 @@ export function formatSignal(sig, meta) {
   short.push(`💰 Giriş <code>${f(sig.entry)}</code>` + (tp1 != null ? ` · 1️⃣ TP1 <code>${f(tp1)}</code> (+${pct(tp1)}%)` : '') +
     ` · 🛑 Stop <code>${f(sig.sl)}</code> (-${sig.stopPct.toFixed(2)}%)`);
   return `${short.join('\n')}\n<blockquote expandable>📋 <b>Detay</b>\n${lines.slice(1).join('\n')}</blockquote>`;
+}
+
+// General AVCI kademesi: modelin tüm setuplar içindeki sırası (en iyi %1 / %1-2 / %2-5)
+const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ' : '✅ SETUP');
+// General AVCI bölümü: modelin gördüğü öne çıkan durumlar + modele henüz giremeyen vadeli veriler ve haberler (bilgi/uyarı)
+function avciSection(sig, long) {
+  const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
+  const out = ['🧠 <b>General AVCI</b>', HR];
+  out.push(`🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
+  const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);
+  if (b.balinaLS != null && b.kalabalikLS != null) {
+    const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';
+    const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
+    out.push(`🐋 Büyük oyuncular L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
+  }
+  if (b.oi24 != null) out.push(`📊 Açık pozisyon 24 saatte ${n(b.oi24, 1)}%`);
+  if (b.likit) {
+    const { ust, alt } = b.likit; const top = ust + alt;
+    if (top > 0) {
+      const yon = ust > alt * 1.3 ? 'yukarı (üstte short likidasyonları)' : alt > ust * 1.3 ? 'aşağı (altta long likidasyonları)' : 'dengeli';
+      const lehte = (ust > alt * 1.3 && long) || (alt > ust * 1.3 && !long);
+      out.push(`💧 Likidasyon mıknatısı (±%8): ${yon}${yon !== 'dengeli' ? (lehte ? ` · ${side} lehine` : ` · ⚠️ ${side} aleyhine`) : ''}`);
+    }
+  }
+  for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc(h.baslik.slice(0, 110))} <i>(${esc(h.kaynak)})</i>`);
+  return out;
 }
 
 const NUMS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];

@@ -1,0 +1,97 @@
+// General AVCI — canlı tarama (kullanıcı 05.12: "2. ana sinyal olarak devreye al, TrendFlex sinyal formatıyla başlasın").
+// Her mum kapanışında 152 coinin her birini iki yönde puanlar (src/avci.js ile testtekiyle aynı özellikler, src/avci-model.json modeli),
+// en iyi %5'lik (4sa'te %2) setupları kademeli olarak verir: %1 ÇOK GÜÇLÜ · %1-2 GÜÇLÜ · %2-5 NORMAL.
+// Modelde: indikatörler, kırılım/sıkışma/hacim, RSI ısı haritası, BTC'ye karşı güç, stop havuzları, spot/vadeli akış ve balina işlemleri,
+// makro radar (Nasdaq vadeli, Nvidia, SOX, DXY) ve ETF (IBIT/ETHA). Sadece 30 günlük geçmişi olan vadeli verileri (büyük oyuncu L/S,
+// açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
+import fs from 'node:fs';
+import { avciFeatures, vector, predict, triggers, ret, liqMap, BARS24, MS } from './avci.js';
+import { haberRadar } from './haber.js';
+
+const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
+export const AV_TIER_MAX = { '15m': 5, '1h': 5, '4h': 1 }; // 4sa'te sadece en iyi %1 (testte %1-2 ve %2-5 dilimleri ekside kaldı)
+export const AV_COOL = { '15m': 16, '1h': 8, '4h': 6 }; // aynı coin/yönde yeni avcı sinyali için beklenecek mum (testteki gibi)
+const ok = Number.isFinite;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const UA = { 'User-Agent': 'Mozilla/5.0' };
+
+// Makro radar: Yahoo Finance 1 saatlik, son 45 gün (ETF 28 günlük ortalaması ve 24s değişimler için yeter)
+const MAKRO_SEMBOL = { nq: 'NQ=F', nvda: 'NVDA', sox: '^SOX', dxy: 'DX-Y.NYB', ibit: 'IBIT', etha: 'ETHA' };
+async function makroCanli() {
+  const M = {}; const now = Math.floor(Date.now() / 1000);
+  for (const [ad, sy] of Object.entries(MAKRO_SEMBOL)) {
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sy)}?interval=1h&period1=${now - 45 * 86400}&period2=${now}&includePrePost=true`, { headers: UA });
+      const j = (await r.json()).chart.result[0]; const q = j.indicators.quote[0]; const x = { t: [], c: [], v: [] };
+      j.timestamp.forEach((t, n) => { if (ok(q.close[n]) && t * 1000 + 3600e3 <= Date.now()) { x.t.push(t * 1000 + 3600e3); x.c.push(q.close[n]); x.v.push(q.volume[n] || 0); } });
+      if (x.t.length) M[ad] = x;
+    } catch (e) { console.log(`avcı makro ${ad}: ${e.message}`); }
+  }
+  return M;
+}
+// Spot mumlar (agresif alıcı hacmi, işlem sayısı): Binance'in herkese açık veri sunucusu
+const spotName = (s) => s.replace(/^1000+(?=[A-Z])/, '').replace(/^1M/, '');
+async function spotCanli(symbol, tf) {
+  try {
+    const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${spotName(symbol)}&interval=${tf}&limit=120`, { headers: UA });
+    if (!r.ok) return null; const a = (await r.json()).filter((x) => x[6] < Date.now()); if (a.length < 70) return null;
+    const x = { t: a.map((r) => r[0]), c: a.map((r) => +r[4]), v: a.map((r) => +r[5]), qv: a.map((r) => +r[7]), n: a.map((r) => +r[8]), tbv: a.map((r) => +r[9]) };
+    x.ix = new Map(x.t.map((t, j) => [t, j])); return x;
+  } catch { return null; }
+}
+
+// Tarama: inds = Map(sembol → {15m,1h,4h,1d hesaplanmış göstergeler}), btc = BTC göstergeleri. Dönüş: [{symbol, tf, i, dir, p, q}]
+export async function avciTara(inds, btc, pool, now = Date.now()) {
+  const out = [];
+  const tfs = Object.keys(MODEL.tf).filter((tf) => { const k = btc[tf]?.k; return k && k.t[k.t.length - 1] + MS[tf] >= now - 5 * 60e3; });
+  if (!tfs.length) return out;
+  const MAKRO = await makroCanli();
+  for (const tf of tfs) {
+    const m = MODEL.tf[tf]; const T = btc[tf].k.t[btc[tf].k.t.length - 1];
+    // Piyasa geneli RSI ısı haritası bu mum için (tüm coinlerin son kapanan mumu)
+    const e = { n: 0, ob: 0, os: 0, rs: 0, rt: 0 };
+    for (const D of inds.values()) { const ind = D[tf]; const i = ind.k.t.length - 1; if (ind.k.t[i] !== T || !ok(ind.rsi[i])) continue; e.n++; e.ob += ind.rsi[i] > 70; e.os += ind.rsi[i] < 30; e.rs += ind.rsi[i]; e.rt += ret(ind.k, i, BARS24[tf]); }
+    const ctx = { BTC: btc, HEAT: { [tf]: new Map([[T, e]]) }, MAKRO, EK: true };
+    const syms = [...inds.keys()].filter((s) => { const k = inds.get(s)[tf].k; return k.t[k.t.length - 1] === T && k.c.length >= 300; });
+    let n = 0;
+    await pool(syms, 3, async (s) => {
+      const D = inds.get(s); const ind = D[tf]; const i = ind.k.t.length - 1;
+      const sp = await spotCanli(s, tf); await sleep(100);
+      const DD = { ...D, _ek: { sp: sp ? { [tf]: sp } : {}, fu: null, liq: null } }; // göstergelere dokunmadan (evaluate tüm anahtarları dolaşır)
+      const trg = triggers(ind); let best = null;
+      for (const dir of [1, -1]) {
+        const p = predict(m, vector(avciFeatures(ctx, tf, DD, i, dir, trg), m.feat));
+        const q = p >= m.th[1] ? 1 : p >= m.th[2] ? 2 : p >= m.th[5] ? 5 : 100;
+        if (q <= AV_TIER_MAX[tf] && (!best || p > best.p)) best = { symbol: s, tf, i, dir, p, q };
+      }
+      n++; if (best) out.push(best);
+    });
+    console.log(`Avcı ${tf}: ${n} coin tarandı · ${out.filter((x) => x.tf === tf).length} setup · ısı haritası ${e.n} coin`);
+  }
+  return out;
+}
+
+// Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir
+export async function avciBilgi(sigs, get) {
+  if (!sigs.length) return;
+  let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
+  const makroHaber = haber.filter((h) => h.tum_piyasa && h.sert).slice(0, 2);
+  for (const s of sigs) {
+    const bilgi = { haber: [...haber.filter((h) => h.coinler.includes(s.symbol)).slice(0, 2), ...makroHaber] };
+    try {
+      const [top, glo, oi] = await Promise.all([
+        get('/futures/data/topLongShortPositionRatio', { symbol: s.symbol, period: '1h', limit: 2 }),
+        get('/futures/data/globalLongShortAccountRatio', { symbol: s.symbol, period: '1h', limit: 2 }),
+        get('/futures/data/openInterestHist', { symbol: s.symbol, period: '1h', limit: 200 }),
+      ]);
+      if (top?.length) bilgi.balinaLS = +top[top.length - 1].longShortRatio;
+      if (glo?.length) bilgi.kalabalikLS = +glo[glo.length - 1].longShortRatio;
+      if (oi?.length > 30) {
+        const o = { t: oi.map((x) => x.timestamp), oi: oi.map((x) => +x.sumOpenInterest), val: oi.map((x) => +x.sumOpenInterestValue) };
+        const L = liqMap(o); const h = o.t.length - 1; bilgi.likit = { ust: L.u8[h], alt: L.d8[h] };
+        bilgi.oi24 = (o.oi[h] / o.oi[Math.max(0, h - 24)] - 1) * 100;
+      }
+    } catch (e) { console.log(`avcı bilgi ${s.symbol}: ${e.message}`); }
+    s.avci.bilgi = bilgi;
+  }
+}

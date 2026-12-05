@@ -5,7 +5,7 @@ export class GeoBlockedError extends Error {}
 let activeBase = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(path, params = {}) {
+export async function get(path, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const bases = activeBase ? [activeBase, ...config.binanceBases.filter((b) => b !== activeBase)] : config.binanceBases;
   let lastErr;
