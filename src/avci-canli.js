@@ -15,8 +15,8 @@ export const AV_TIER_MAX = { '15m': 10, '1h': 10, '4h': 5 };
 // 🧩 İşlem ajanı (kullanıcı 05.12): avcıyla birlikte tüm coinleri tarar, avcının havuzu dışındaki setupları da masaya getirir.
 // Getirdiği tipler testten (masa + teknik ajan, tüm geçmiş): kaliteyi koruyup sinyal sayısını artıranlar
 //  15dk (kullanıcı 05.12: '15dk önemli, onları da al'): dört tip de · dip/tepe +0.16R, kovalama +0.18R, kırılım +0.10R, trend içi +0.07R · 1sa: dip/tepe (+0.13R), trend içi (+0.13R), kovalama (+0.13R)
-//  4sa: ek getirmez (avcının dışındaki kırılımlar testte kazandırmadı)
-export const ISLEM_GETIR = { '15m': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '1h': ['dip', 'geri_cekilme', 'kovalama'], '4h': [] };
+//  1sa ve 4sa (kullanıcı 05.12: 'evet, hepsini al'): dört tip de masaya gelir
+export const ISLEM_GETIR = { '15m': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '1h': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'], '4h': ['dip', 'geri_cekilme', 'kirilim', 'kovalama'] };
 export const AV_COOL = { '15m': 16, '1h': 8, '4h': 6 }; // aynı coin/yönde yeni avcı sinyali için beklenecek mum (testteki gibi)
 const ok = Number.isFinite;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
