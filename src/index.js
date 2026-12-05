@@ -2,7 +2,7 @@ import { config, TF_MS, TREND_TFS, GROUP_BENCHMARK, INVERSE_SYMBOLS, GROUP_LABEL
 import * as B from './binance.js';
 import { compute, evaluate, finalize, scoreOk } from './analyze.js';
 import { formatSignal, send, channelFor, chatTitle, signalButtons } from './telegram.js';
-import { loadSymbols, loadState, saveState, recordSignal, saveJson } from './symbols.js';
+import { loadSymbols, loadState, saveState, recordSignal, saveJson, loadJson } from './symbols.js';
 import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal } from './pending.js';
@@ -26,6 +26,10 @@ async function loadAll(symbol) {
 
 export async function main() {
   const started = Date.now();
+  // Kesinti sonrası yakalama (kullanıcı 05.12, BTC 15dk AL 19:30 mumu kaçtı): iş yeniden başlatılınca ilk tarama 5 dk'yı geçiyor,
+  // arada kapanan mum 'bayat' sayılıp hiç taranmıyordu. Son tamamlanan taramadan (health.lastScan) SONRA kapanan mumlar da
+  // taranır (en fazla maxSignalAgeMin); aynı mum state.sent ile ikinci kez gitmez.
+  const yakala = LIVE ? 0 : Date.parse(loadJson('health.json', {}).lastScan || 0) || 0;
   await ensureChannels(); // yeni kanalları adından bul (state okunmadan önce: sent.json'a yazar)
   const state = loadState();
   state.sent ||= {};
@@ -87,7 +91,7 @@ export async function main() {
         if ((src === 'ssl' || src === 'tf' || src === 'ax' || src === 'bx') && !config.stMainTfs.includes(tf)) continue;
         // "Mum 5 dk'dan önce kapandıysa bayat" kontrolü taramanın BAŞLADIĞI ana göre: 152 coin yüklenirken sıranın
         // sonundakiler 5 dk'yı geçip düşüyordu → komutan "GELMEYEN SİNYAL" diyordu (05.12: ALGO, AKE, EUL, BTC 1sa, AMD 4sa…)
-        const s = evaluate(sym, tf, inds, bench, { ...opts, src, ...(LIVE ? {} : { now: started }) });
+        const s = evaluate(sym, tf, inds, bench, { ...opts, src, ...(LIVE ? {} : { now: started, yakala }) });
         if (s && LIVE) {
           // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
           if (s.triggerBarTime + TF_MS[tf] <= Date.now() || !s.fullConf) continue;

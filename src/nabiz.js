@@ -19,10 +19,16 @@ async function gh(p, opts = {}) {
 
 async function main() {
   if (!repo || !token) return console.log('nabız: GitHub bilgisi yok, atlandı');
-  const hb = loadJson('health.json', {});
-  const last = Date.parse(hb.lastLoop || hb.lastScan || 0);
-  const age = Date.now() - last;
+  const yas = (hb) => Date.now() - Date.parse(hb?.lastLoop || hb?.lastScan || 0);
+  let age = yas(loadJson('health.json', {}));
   if (age < STALE) return console.log(`nabız: ✅ ${Math.round(age / 1000)} sn önce`);
+  // Yerel kopya eski olabilir (komutanın git pull'u başarısız olunca): 05.12 19:44'te sağlam çalışan tarayıcı bu yüzden iptal edildi,
+  // yeniden başlarken 19:45 mumu (BTC 15dk AL) kaçtı. İptalden önce nabız GitHub'daki güncel dosyadan tekrar okunur.
+  try {
+    const c = await gh(`/contents/state/health.json?ref=main&t=${Date.now()}`);
+    age = Math.min(age, yas(JSON.parse(Buffer.from(c.content, 'base64').toString('utf8'))));
+  } catch (e) { if (age < 30 * 60e3) return console.log(`nabız: güncel nabız okunamadı (${e.message}), iptal edilmedi`); }
+  if (age < STALE) return console.log(`nabız: ✅ ${Math.round(age / 1000)} sn önce (GitHub'daki güncel kayıt)`);
   const runs = (await gh('/actions/workflows/sorbot.yml/runs?per_page=10')).workflow_runs || [];
   const active = runs.find((r) => r.status === 'in_progress');
   if (!active) return console.log('nabız: çalışan iş yok (bekçi/komutan başlatır)');

@@ -307,7 +307,8 @@ export function evaluate(symbol, tf, inds, bench, opts = {}) {
     if (ind.k.t[i] + TF_MS[tf] < now - config.maxSignalAgeMin * 60e3) break;
     // Ana sinyal Supertrend: tetik sadece bu mumdaki AL/SAT dönüşü
     // Supertrend/SSL al-sat sadece yeni kapanan mumda gönderilir: mum 5 dk'dan önce kapandıysa bayat sayılır (kullanıcı 02.12: zamanında gelsin)
-    if (stMain && ind.k.t[i] + TF_MS[tf] < now - 5 * 60e3) break;
+    // Kesinti sonrası: son tamamlanan taramadan sonra kapanan mum 5 dk'yı geçse de taranır (opts.yakala, index.js)
+    if (stMain && ind.k.t[i] + TF_MS[tf] < now - 5 * 60e3 && !(opts.yakala && ind.k.t[i] + TF_MS[tf] > opts.yakala)) break;
     // 'av' = General AVCI (kullanıcı 05.12, 2. ana sinyal): tetik src/avci-canli.js taramasından gelir (opts.avci: mum, yön, olasılık, kademe)
     if (stMain && src === 'av') {
       const a = opts.avci;
