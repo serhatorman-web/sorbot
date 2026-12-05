@@ -211,16 +211,18 @@ const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'QQ
 export function indicatorSection(sig) {
   const L = [];
   const icon = (v) => (v === 1 ? '🟢' : v === -1 ? '🔴' : '⚪');
-  const groups = [['mom', '🔁 Momentum ve Güç'], ['trend', '📐 Trend Göstergeleri'], ['flow', '💰 Para ve Hacim Akışı'], ['bench', '🌍 Piyasa Yönü']];
+  // Kullanıcı 05.12: grup başlıkları yok, düz liste; QQE MOD, DynaRange ve Hacim bu bölümde yazılmaz
+  // (hacim "📊 Hacim ve Para Akışı" bölümündeki 🔊 Mum hacmi satırında). Sayılar listedeki satırlardan.
+  const GIZLI = new Set(['QQE MOD', 'DynaRange', 'Hacim']);
+  const SIRA = ['mom', 'trend', 'flow', 'bench'];
+  const gr = (v) => SIRA.indexOf(IND_GROUP[v.name] || 'bench');
+  const liste = sig.votes.filter((v) => !GIZLI.has(v.name)).map((v, i) => [v, i]).sort((a, b) => gr(a[0]) - gr(b[0]) || a[1] - b[1]).map((x) => x[0]);
+  sig = { ...sig, votes: liste, agree: liste.filter((v) => v.vote === sig.dir).length, oppose: liste.filter((v) => v.vote === -sig.dir).length };
   const total = sig.votes.length;
   const neutral = total - sig.agree - sig.oppose;
   L.push(`🔬 <b>İndikatörler (${sig.confTf || TF_LABEL[sig.tf]})</b> ·✅ ${sig.agree} lehte · ❌ ${sig.oppose} aleyhte · ➖ ${neutral} nötr`, HR);
-  for (const [g, title] of groups) {
-    const vs = sig.votes.filter((v) => (IND_GROUP[v.name] || 'bench') === g);
-    if (!vs.length) continue;
-    const ok = vs.filter((v) => v.vote === sig.dir).length;
-    if (L.at(-1) !== HR) L.push(''); // çizginin hemen altına boş satır koyma
-    L.push(`<b>${title}</b> (${ok}/${vs.length} lehte)`);
+  {
+    const vs = sig.votes;
     for (const v of vs) {
       const num = NUMERIC.has(v.name) && v.text !== '-' ? v.text.split(' ').pop() : '';
       const val = num ? ` <code>${esc(num)}</code>` : '';
