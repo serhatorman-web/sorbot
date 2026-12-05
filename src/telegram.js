@@ -576,7 +576,32 @@ export function signalButtons(sig) {
 
 // Mesajı gönderir, Telegram mesaj numarasını döner (komutan takip mesajlarını bu mesajın altına cevap olarak yazar).
 // replyTo: cevap verilecek mesaj numarası (opsiyonel) · buttons: mesajın altındaki bağlantı butonları (opsiyonel)
+// Telegram tek mesajda en fazla 4096 karakter kabul eder. 05.12 16:30'dan sonra yeni bölümlerle sinyal mesajları
+// 4300-4800 karaktere çıktı, Telegram reddetti ve sinyaller gitmedi. Uzun mesaj satır silinmeden bölünür:
+// 1. parça butonlarla gider (komutan takipleri buna cevap yazar), devamı ona cevap olarak gider.
+const TG_MAX = 3900;
+const gorunur = (s) => s.replace(/<[^>]+>/g, '').replace(/&lt;|&gt;|&amp;|&quot;|&#39;/g, '_').length;
+function bol(text) {
+  if (gorunur(text) <= TG_MAX) return [text];
+  const parts = []; let cur = []; let q = false; // q: açılır detay bölümünün içinde miyiz
+  for (const line of text.split('\n')) {
+    if (cur.length && gorunur([...cur, line].join('\n')) > TG_MAX) {
+      parts.push(cur.join('\n') + (q ? '</blockquote>' : ''));
+      cur = [(q ? '<blockquote expandable>' : '') + line];
+    } else cur.push(line);
+    if (line.includes('<blockquote')) q = true;
+    if (line.includes('</blockquote>')) q = false;
+  }
+  parts.push(cur.join('\n'));
+  return parts;
+}
 export async function send(text, chatId = config.telegramChatId, replyTo = null, buttons = null) {
+  const parts = bol(text);
+  const mid = await sendOne(parts[0], chatId, replyTo, buttons);
+  for (const p of parts.slice(1)) try { await sendOne(p, chatId, mid); } catch (e) { console.log(`mesajın devamı gönderilemedi: ${e.message}`); }
+  return mid;
+}
+async function sendOne(text, chatId, replyTo, buttons) {
   if (config.dryRun || !config.telegramToken || !chatId) {
     console.log(`\n----- [DRY RUN] Telegram mesajı → ${chatId}${replyTo ? ` (cevap: ${replyTo})` : ''} -----\n` + text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') + '\n'
       + (buttons ? buttons.map((row) => row.map((b) => `[ ${b.text} ]`).join(' ')).join('\n') + '\n' : ''));
