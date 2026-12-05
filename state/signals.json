@@ -157217,6 +157217,104 @@
    "messageId": 4199,
    "live": false,
    "trade": 97
+  },
+  {
+   "id": "BLESSUSDT|15m|1|ssl|1796512524259",
+   "src": "ssl",
+   "symbol": "BLESSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.01345,
+   "sl": 0.013172,
+   "tps": [
+    0.013782,
+    0.014114000000000002,
+    0.014446000000000002
+   ],
+   "stopPct": 2.0669144981412675,
+   "score": 71,
+   "reversal": false,
+   "sentAt": 1796512524259,
+   "chatId": "-1005683656719",
+   "messageId": 4200,
+   "live": false,
+   "trigT": 1796511600000,
+   "trade": 97
+  },
+  {
+   "id": "BULLAUSDT|15m|-1|ssl|1796512527533",
+   "src": "ssl",
+   "symbol": "BULLAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.00576,
+   "sl": 0.00588,
+   "tps": [
+    0.00548,
+    0.00529,
+    0.0052
+   ],
+   "stopPct": 2.0833333333333237,
+   "score": 52,
+   "reversal": false,
+   "sentAt": 1796512527533,
+   "chatId": "-1005683656719",
+   "messageId": 4201,
+   "live": false,
+   "trigT": 1796511600000,
+   "trade": 50
+  },
+  {
+   "id": "XMRUSDT|15m|1|ssl|1796512530784",
+   "src": "ssl",
+   "symbol": "XMRUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 244.49,
+   "sl": 241.53,
+   "tps": [
+    251.89,
+    257.32,
+    260.65
+   ],
+   "stopPct": 1.2106834635363442,
+   "score": 9,
+   "reversal": true,
+   "sentAt": 1796512530784,
+   "chatId": "-1005683656719",
+   "messageId": 4202,
+   "live": false,
+   "trigT": 1796511600000,
+   "trade": 11
+  },
+  {
+   "id": "AKEUSDT|5m|-1|1796512544030",
+   "symbol": "AKEUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 0.000391,
+   "sl": 0.00042,
+   "tps": [
+    0.000362,
+    0.000333,
+    0.000304
+   ],
+   "stopPct": 7.41687979539642,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796512544030,
+   "chatId": "-1005683656719",
+   "messageId": 4203,
+   "live": false,
+   "trade": 92
   }
  ]
 }
