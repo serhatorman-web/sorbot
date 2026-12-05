@@ -202,6 +202,48 @@ if (process.env.EXPORT === '1') {
   console.log('model yazıldı: src/avci-model.json'); process.exit(0);
 }
 // ---- ilerleyen sınav ----
+// ---- SSLMODEL=1 (kullanıcı 05.12: "SSL'in en iyi buy/sell sinyallerini bulsunlar"): sadece SSL Buy/Sell sinyalleri üzerinde eğitilen SSL avcısı ----
+// Etiket: canlıdaki gerçek plan (destek/direnç stop + TP1-3) ile işlem kârda mı. İlerleyen sınav + EXPORT_SSL=1 ile src/avci-ssl-model.json
+if (process.env.SSLMODEL) {
+  const av = (a, f) => (a.length ? a.reduce((t, x) => t + f(x), 0) / a.length : NaN);
+  const out = { olusturma: new Date().toISOString(), drop: DROP, tf: {} };
+  for (const tf of TFS) {
+    const rows = DATA[tf].filter((d) => d.ssl).sort((a, b) => a.t - b.t);
+    const bySym = new Map(); for (const d of rows) { if (!bySym.has(d.s)) bySym.set(d.s, []); bySym.get(d.s).push(d); }
+    for (const [sy, arr] of bySym) { const D = await load(sy); const ind = D[tf]; const k = ind.k; const ix = new Map(k.t.map((t, j) => [t, j]));
+      for (const d of arr) { const i = ix.get(d.t); if (i == null) continue; const E = k.c[i], a = ind.atr[i]; const pl = srPlan(D, tf, d.t, d.dir, E, a); if (pl.sl == null) continue;
+        const dist = Math.abs(E - pl.sl); const end = Math.min(k.c.length, i + 1 + HOLD[tf]); if (end - i - 1 < HOLD[tf]) continue; let stop = pl.sl, hit = 0, r = 0, done = false;
+        for (let j = i + 1; j < end && !done; j++) {
+          if (d.dir === 1 ? k.l[j] <= stop : k.h[j] >= stop) { r += hit === 0 ? -1 : 0; done = true; break; }
+          while (hit < 3) { const tp = pl.tps[hit]; if (d.dir === 1 ? k.h[j] >= tp : k.l[j] <= tp) { hit++; r += (Math.abs(tp - E) / dist) / 3; stop = E; } else break; }
+          if (hit === 3) done = true;
+        }
+        if (!done) r += ((k.c[end - 1] - E) * d.dir / dist) * (3 - hit) / 3;
+        const sp = (dist / E) * 100; d.sr = { r: r - 0.1 / sp, pct: (r - 0.1 / sp) * sp }; } }
+    const all = rows.filter((d) => d.sr); console.log(`
+=== SSL avcısı ${tf}: ${all.length} SSL sinyali (tüm geçmiş) · kazanan %${(100 * av(all, (d) => +(d.sr.r > 0))).toFixed(0)} · ort R ${av(all, (d) => d.sr.r).toFixed(3)} ===`);
+    const first = all[0].t, last = all[all.length - 1].t; const gap = HOLD[tf] * MS[tf]; const W = WIN[tf] * 864e5;
+    let start = first + (last - first) * 0.4; const tests = []; const wins = []; const Q = [50, 30, 20, 10, 5];
+    while (start < last) {
+      const tr = all.filter((d) => d.t < start - gap); const te = all.filter((d) => d.t >= start && d.t < start + W);
+      if (te.length && tr.length > 3000) {
+        const m = fitGBM(tr.map((d) => d.x), tr.map((d) => (d.sr.r > 0 ? 1 : 0)), { minLeaf: 150 });
+        const ps = tr.map((d) => m.predict(d.x)).sort((a, b) => b - a); const th = Object.fromEntries(Q.map((q) => [q, ps[Math.floor((ps.length * q) / 100)]]));
+        for (const d of te) { d.sp_ = m.predict(d.x); d.sq = Q.slice().reverse().find((q) => d.sp_ >= th[q]) ?? 100; tests.push(d); } wins.push(te);
+      }
+      start += W;
+    }
+    const days = (tests[tests.length - 1].t - tests[0].t) / 864e5;
+    const L = (nm, c) => { const a = tests.filter(c); const per = wins.map((w) => av(w.filter(c), (d) => d.sr.r));
+      console.log(`${nm.padEnd(30)} sinyal ${String(a.length).padStart(6)} (günde ${(a.length / days).toFixed(0).padStart(4)}) · kazanan %${(100 * av(a, (d) => +(d.sr.r > 0))).toFixed(0)} · ort R ${av(a, (d) => d.sr.r).toFixed(3).padStart(6)} · ort % ${av(a, (d) => d.sr.pct).toFixed(2).padStart(6)} · dönem ${per.map((x) => x.toFixed(2)).join(' ')} → kârlı ${per.filter((x) => x > 0).length}/${per.length}`); };
+    console.log(`ilerleyen sınav: ${wins.length} dönem, ${days.toFixed(0)} gün görülmemiş veri`);
+    L('  SSL hepsi', () => true); for (const q of Q) L(`  SSL avcısı en iyi %${q}`, (d) => d.sq <= q);
+    if (process.env.EXPORT_SSL) { const m = fitGBM(all.map((d) => d.x), all.map((d) => (d.sr.r > 0 ? 1 : 0)), { minLeaf: 150 });
+      const ps = all.map((d) => m.predict(d.x)).sort((a, b) => b - a); out.tf[tf] = { feat: FEAT, p0: m.p0, trees: m.trees, th: Object.fromEntries(Q.map((q) => [q, ps[Math.floor((ps.length * q) / 100)]])), ornek: all.length }; }
+  }
+  if (process.env.EXPORT_SSL) { fs.writeFileSync(new URL('../src/avci-ssl-model.json', import.meta.url), JSON.stringify(out, (k, v) => (k === 'gain' ? undefined : typeof v === 'number' ? +v.toPrecision(8) : v))); console.log('SSL avcısı yazıldı: src/avci-ssl-model.json'); }
+  process.exit(0);
+}
 const avg = (a, f) => (a.length ? a.reduce((t, x) => t + f(x), 0) / a.length : NaN);
 function pick(a, cond, tf) { const last = new Map(); const out = []; for (const d of [...a].sort((x, y) => x.t - y.t)) { if (!cond(d)) continue; const key = d.s + d.dir; const p = last.get(key); if (p != null && d.t - p < COOL[tf] * MS[tf]) continue; last.set(key, d.t); out.push(d); } return out; }
 if (SON30) { const lim = Date.now() - 30 * 864e5; for (const tf of TFS) DATA[tf] = DATA[tf].filter((d) => d.t >= lim); console.log(`SON30 modu (vadeli verisi olan son 30 gün) · ek gruplar ${EK ? 'AÇIK' : 'KAPALI'}`); }
