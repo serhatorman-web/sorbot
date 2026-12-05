@@ -418,7 +418,7 @@ function liqSection(sig, long, fp = (x) => String(x)) {
     const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`, h = `hedefte likidasyon var (${hedef} likidasyonları ağır)`;
     out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : '➖'} ${LK.durum === 'ikisi' ? g + ' + ' + h : LK.durum === 'giris' ? g : LK.durum === 'hedef' ? h : 'belirgin likidasyon durumu yok'}`);
   }
-  for (const [ad, L] of [['7 gün (±%8)', b.likit7], ['24 saat (aşağıdaki harita)', H]]) {
+  for (const [ad, L] of [['24 saat', H]]) { // sadece 24 saat (kullanıcı 05.12: 7 günlük kaldırıldı)
     if (!L || L.ustUsd + L.altUsd <= 0) continue;
     const yukari = L.ustUsd > L.altUsd * 1.3, asagi = L.altUsd > L.ustUsd * 1.3;
     out.push(`🧭 ${ad}: ${yukari ? (long ? `✅ <b>${side} haritaya uyumlu</b> · üstte short likidasyonları ağır` : `⚠️ <b>${side} haritaya ters</b> · üstte short likidasyonları ağır`)
