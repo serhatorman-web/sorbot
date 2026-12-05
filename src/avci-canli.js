@@ -170,6 +170,7 @@ export async function avciBilgi(sigs, get) {
         const o = { t: oi.map((x) => x.timestamp), oi: oi.map((x) => +x.sumOpenInterest), val: oi.map((x) => +x.sumOpenInterestValue) };
         const h = o.t.length - 1; bilgi.likit7 = liqSeviye(o, 168); bilgi.likit24 = liqSeviye(o, 24); bilgi.harita = liqSeviye(o, 24, 0.2, 8); // 7 günlük ve 24 saatlik likidasyon haritası (kullanıcı 05.12)
         bilgi.oi24 = (o.oi[h] / o.oi[Math.max(0, h - 24)] - 1) * 100;
+        const px = (j) => o.val[j] / o.oi[j]; bilgi.fiyat24 = (px(h) / px(Math.max(0, h - 24)) - 1) * 100; // açık pozisyon yorumu için 24s fiyat değişimi
       }
     } catch (e) { console.log(`avcı bilgi ${s.symbol}: ${e.message}`); }
     s.avci.bilgi = bilgi;
