@@ -126848,6 +126848,82 @@
    "trigT": 1796447700000,
    "dot": false,
    "trade": 89
+  },
+  {
+   "id": "BULLAUSDT|15m|-1|tf|1796450469436",
+   "src": "tf",
+   "symbol": "BULLAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.01568,
+   "sl": 0.022267227688550734,
+   "tps": [
+    0.009092772311449265,
+    0.00250554462289853,
+    -0.004081683065652205
+   ],
+   "stopPct": 42.01038066677765,
+   "score": 54,
+   "reversal": true,
+   "sentAt": 1796450469436,
+   "chatId": "-1005683656719",
+   "messageId": 2813,
+   "live": false,
+   "trigT": 1796449500000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "EULUSDT|1h|1|tf|1796450470769",
+   "src": "tf",
+   "symbol": "EULUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.7917,
+   "sl": 0.737608612174754,
+   "tps": [
+    0.8745234448699016,
+    0.9042234448699016,
+    0.9610234448699017
+   ],
+   "stopPct": 6.8323086807181905,
+   "score": 39,
+   "reversal": true,
+   "sentAt": 1796450470769,
+   "chatId": "-1005642138940",
+   "messageId": 755,
+   "live": false,
+   "trigT": 1796446800000,
+   "dot": false,
+   "trade": 66
+  },
+  {
+   "id": "PROMUSDT|5m|-1|1796450478449",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "5m",
+   "kind": "dump",
+   "dir": -1,
+   "entry": 3.53,
+   "sl": 3.594839034188566,
+   "tps": [
+    3.4651609658114335,
+    3.400321931622867,
+    3.335482897434301
+   ],
+   "stopPct": 1.8367998353701498,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796450478449,
+   "chatId": "-1005683656719",
+   "messageId": 2814,
+   "live": false,
+   "dot": false,
+   "trade": 75
   }
  ]
 }
