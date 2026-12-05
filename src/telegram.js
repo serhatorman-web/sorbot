@@ -66,10 +66,10 @@ function volumeSection(sig, meta, ex) {
     const long = sig.dir === 1;
     let t;
     if (Math.abs(oiPct) < esik) t = '⚪ Pozisyonlarda belirgin değişiklik yok, piyasa bekliyor';
-    else if (oiPct < 0 && fy < 0) t = `🟡 Long'lar kapanıyor / likide oluyor → düşüş yeni satıştan değil long tasfiyesinden, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı olabilir' : ' · SHORT için düşüşün gücü azalıyor'}`;
-    else if (oiPct < 0) t = `🟡 Short'lar kapanıyor → yükseliş yeni alımdan değil short kapanışından, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı olabilir'}`;
-    else if (fy >= 0) { t = `🟢 Yeni long'lar açılıyor → yükselişe yeni para giriyor, yükseliş güçlü${long ? ' · LONG yönünü destekliyor' : ' · SHORT için ters'}`; bias++; }
-    else { t = `🔴 Yeni short'lar açılıyor → düşüşe yeni para giriyor, düşüş güçlü${long ? ' · LONG için ters' : ' · SHORT yönünü destekliyor'}`; bias--; }
+    else if (oiPct < 0 && fy < 0) t = `🟡 Long'lar kapanıyor/likide oluyor: düşüş long tasfiyesinden, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı' : ' · SHORT için zayıflama'}`;
+    else if (oiPct < 0) t = `🟡 Short'lar kapanıyor: yükseliş short kapanışından, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı'}`;
+    else if (fy >= 0) { t = `🟢 Yeni long'lar açılıyor: yükselişe yeni para giriyor${long ? ' · LONG yönünü destekliyor' : ' · SHORT için ters'}`; bias++; }
+    else { t = `🔴 Yeni short'lar açılıyor: düşüşe yeni para giriyor${long ? ' · LONG için ters' : ' · SHORT yönünü destekliyor'}`; bias--; }
     L.push(`📦 Açık pozisyon: ${has(ex.oiValue) ? `<b>${money(ex.oiValue)}</b> · ` : ''}${sure} ${signed(oiPct)} (fiyat ${signed(fy)}) → ${t}`);
   }
 
@@ -397,7 +397,7 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';
     const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
     const yz = (r) => Math.round((100 * r) / (1 + r)); // L/S oranı → long yüzdesi (1.51 = %60 long / %40 short)
-    out.push(`🐋 Balinalar (büyük hesaplar): <b>%${yz(b.balinaLS)} long / %${100 - yz(b.balinaLS)} short</b> (${bal}) · tüm yatırımcılar: %${yz(b.kalabalikLS)} long / %${100 - yz(b.kalabalikLS)} short (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ' · ikisi aynı tarafta'}`);
+    out.push(`🐋 Balinalar: <b>%${yz(b.balinaLS)} long / %${100 - yz(b.balinaLS)} short</b> · tüm yatırımcılar: %${yz(b.kalabalikLS)} long / %${100 - yz(b.kalabalikLS)} short${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ' · aynı tarafta'}`);
   }
   // Açık pozisyon satırı sadece 📊 Hacim ve Para Akışı bölümünde (kullanıcı 05.12: iki satır birbirini tutmuyordu)
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
@@ -422,18 +422,18 @@ function liqSection(sig, long, fp = (x) => String(x)) {
     const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`;
     // Hedef yönü ağır = geçmiş sinyallerde kötü (TP1 %33 / diğerleri %49, 05.12 testi) → ✅ değil ⚠️ bilgi; dengeli ise nedeni yazılır
     const tersAgir = long ? H.altUsd > H.ustUsd * 1.3 : H.ustUsd > H.altUsd * 1.3;
-    const h2 = `${hedef} likidasyonları ağır (hedef yönünde) · geçmiş sinyallerde bu durumda TP1'e ulaşma düşük (%33, diğerlerinde %49)`;
+    const h2 = `hedef yönünde ${hedef} likidasyonları ağır · geçmişte bu durumda TP1 oranı düşük (%33 / %49)`;
     // İki yönlü haritada en yüksek yığın nerede, işlem için ne anlama geliyor (kullanıcı 05.12: "yüksek nerede varsa onu önersin")
     let oneri = '';
     if (enb && !(H.ustUsd > H.altUsd * 1.3) && !(H.altUsd > H.ustUsd * 1.3)) {
       const ust = H.ustKilit.includes(enb), lehte = ust === long;
       const stopArasi = !lehte && Number.isFinite(sig.sl) && (long ? enb.fiyat >= sig.sl : enb.fiyat <= sig.sl);
-      const yorum = lehte ? `${side} için hedef tarafında: fiyat önce oraya çekilebilir, kâr alma için referans`
-        : stopArasi ? `⚠️ giriş ile stop arasında: fiyat önce oraya gidip likidasyonları alabilir, sonra dönebilir`
-          : 'stopun ötesinde: fiyat oraya giderse stop olur';
-      oneri = `harita iki yönlü · en yüksek yığın ${ust ? 'üstte' : 'altta'} <code>${fp(enb.fiyat)}</code> · ${usd(enb.usd)} ${ust ? 'short' : 'long'} likidasyonu (girişten ${yp(enb)}) → ${yorum}`;
+      const yorum = lehte ? 'hedef tarafında: fiyat oraya çekilebilir'
+        : stopArasi ? '⚠️ giriş-stop arasında: fiyat önce oraya uğrayıp dönebilir'
+          : 'stopun ötesinde: oraya giderse stop olur';
+      oneri = `iki yönlü · 🎯 en büyük yığın ${ust ? 'üstte' : 'altta'} → ${yorum}`;
     }
-    const yok = tersAgir ? `${long ? 'altta long' : 'üstte short'} likidasyonları ağır (işlemin ters yönünde), son 4 saatte süpürme yok` : oneri ? `${oneri} · son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
+    const yok = tersAgir ? `ters yönde ${long ? 'altta long' : 'üstte short'} likidasyonları ağır, son 4 saatte süpürme yok` : oneri ? `${oneri} · son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
     out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : LK.durum === 'hedef' || LK.durum === 'ikisi' ? '⚠️' : '➖'} ${LK.durum === 'ikisi' ? g + ' · ' + h2 : LK.durum === 'giris' ? g + (oneri ? ' · ' + oneri : '') : LK.durum === 'hedef' ? h2 : yok}`);
   }
   for (const [ad, L] of [['24 saat', H]]) { // sadece 24 saat (kullanıcı 05.12: 7 günlük kaldırıldı)
@@ -598,7 +598,7 @@ export function signalButtons(sig) {
 // Telegram tek mesajda en fazla 4096 karakter kabul eder. 05.12 16:30'dan sonra yeni bölümlerle sinyal mesajları
 // 4300-4800 karaktere çıktı, Telegram reddetti ve sinyaller gitmedi. Uzun mesaj satır silinmeden bölünür:
 // 1. parça butonlarla gider (komutan takipleri buna cevap yazar), devamı ona cevap olarak gider.
-const TG_MAX = 3900;
+const TG_MAX = 4000;
 const gorunur = (s) => s.replace(/<[^>]+>/g, '').replace(/&lt;|&gt;|&amp;|&quot;|&#39;/g, '_').length;
 function bol(text) {
   if (gorunur(text) <= TG_MAX) return [text];
