@@ -56,7 +56,7 @@ export const config = {
   minScore: num('MIN_SCORE', 75), // bu puanın altındaki sinyaller gönderilmez
   stMinScore: num('ST_MIN_SCORE', 65), // Supertrend AL/SAT dönüşü sinyalleri için baraj
   coreOnly: bool('CORE_ONLY', true), // sadece çekirdek 4/4 onaylı (WaveTrend + RSI + StochRSI + MACD) sinyaller
-  wtFilter: bool('WT_FILTER', true), // WaveTrend son yuvarlağı yeşilse sadece LONG, kırmızıysa sadece SHORT sinyali
+  wtFilter: bool('WT_FILTER', false), // WaveTrend filtresi kapalı (kullanıcı 05.12: "wave trend artık kullanılmayacak")
   // Zayıf yuvarlak eleme: kesişim mumunda WT1 ile WT2 arası en az bu kadar açılmış olmalı (0 = kapalı).
   // ETH 01.12 16:00 LONG'da açıklık 1 puandı → stop. Testte (tools/yanlis-sinyal-test.mjs, 163 sembol) 15dk/1sa/4sa'in
   // üçünde de elenen sinyaller ortalamada zarardaydı (−0.086R / −0.021R / −0.044R, komisyon sonrası).

@@ -175,7 +175,7 @@ export function votes(ind, i, btcTrend, benchName = 'BTC') {
     ['VWAP', ind.vwap[i], sgn(c - ind.vwap[i]), () => (c > ind.vwap[i] ? 'üstünde' : 'altında')],
     ['Hacim', volRatio, volRatio >= 1.2 ? candle : 0, (x) => x.toFixed(1) + 'x'],
     ['Ichimoku', null, cloudPos(ind, i), () => ['bulut altı', 'bulut içi', 'bulut üstü'][cloudPos(ind, i) + 1]],
-    ['WaveTrend', ind.wt.wt1[i], ok(ind.wt.wt2[i]) ? sgn(ind.wt.wt1[i] - ind.wt.wt2[i]) : 0, (x) => x.toFixed(0)],
+    // WaveTrend kaldırıldı (kullanıcı 05.12: "wave trend artık kullanılmayacak")
     ['QQE MOD', ind.qqe.val[i], ind.qqe.bar[i], (x) => (ind.qqe.bar[i] === 1 ? 'mavi' : ind.qqe.bar[i] === -1 ? 'pembe' : 'gri') + ' ' + x.toFixed(0)],
     ['DynaRange', ind.dyna[i], sgn(ind.dyna[i]), (x) => ((x / c) * 100).toFixed(2) + '%'],
   ];
@@ -276,7 +276,7 @@ export function confirmCount(ind, i, dir) {
     const c = confluenceAt(ind, j, dir, 0);
     if (c && c.names.length > best.length) best = c.names;
   }
-  return best;
+  return best.filter((n) => n !== 'WaveTrend'); // WaveTrend artık sayılmaz (kullanıcı 05.12)
 }
 
 export function triggerAt(ind, i, dir) {

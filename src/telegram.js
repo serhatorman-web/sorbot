@@ -219,8 +219,6 @@ export function indicatorSection(sig) {
   const momVs = sig.votes.filter((v) => IND_GROUP[v.name] === 'mom');
   const momOk = momVs.filter((v) => v.vote === sig.dir).length;
   const momWeak = momVs.length > 0 && momOk * 2 < momVs.length;
-  const d = sig.wtDot;
-  const dotAgainst = d && d.dir === -sig.dir && d.barsAgo <= 20;
   // Özet, üstteki işlem skoruyla aynı ölçekte (kullanıcı 03.12: ETH 1sa 12 lehte/5 aleyhte, skor 68 SAT iken "hafif eğilimli" yazıyordu)
   // puan = (lehte + nötr/2) / toplam: 85+ güçlü şekilde destekliyor · 55+ destekliyor · 50–54 kararsız · altı desteklemiyor
   const pts = Math.round((100 * (sig.agree + neutral / 2)) / total);
@@ -231,7 +229,6 @@ export function indicatorSection(sig) {
         : `⚠️ <b>İndikatörler ${side} yönünü desteklemiyor</b>`; // hepsinde yön yazılır (kullanıcı 02.12)
   const warns = [];
   if (momWeak) warns.push(`⚠️ momentum henüz teyit etmiyor (${momOk}/${momVs.length})`);
-  if (dotAgainst) warns.push(`⚠️ WaveTrend ${d.barsAgo === 0 ? 'bu mumda' : `${d.barsAgo} mum önce`} ters yönde (${d.dir === 1 ? 'yeşil' : 'kırmızı'}) yuvarlak verdi`);
   L.push('');
   L.push(`🧭 Özet: ${sum}`);
   for (const w of warns) L.push(w);
@@ -500,7 +497,7 @@ export function claudePrompt(sig) {
   const tr = (t) => (t === 1 ? 'yükseliş' : t === -1 ? 'düşüş' : 'yatay');
   if (sig.trends) L.push(`Trend: ${TREND_TFS.map((t) => `${TF_LABEL[t]} ${tr(sig.trends[t])}`).join(', ')}${sig.reversal ? ' (trend dönüşü denemesi)' : ''}`);
   const v = (n) => sig.votes?.find((x) => x.name === n);
-  const pick = ['RSI', 'StochRSI', 'WaveTrend', 'QQE MOD', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
+  const pick = ['RSI', 'StochRSI', 'QQE MOD', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200', 'Supertrend', 'Ichimoku'].map((n) => v(n)).filter(Boolean);
   if (pick.length) L.push(`Göstergeler: ${pick.map((x) => `${x.name} ${x.vote === 1 ? 'AL' : x.vote === -1 ? 'SAT' : 'NÖTR'}${/\d/.test(x.text) ? ` (${x.text})` : ''}`).join(', ')}`);
   const ex = sig.extras || {};
   const fx = [`mum hacmi ${(sig.volRatio ?? 0).toFixed(1)}x`, `taker alım %${((sig.takerBuy ?? 0.5) * 100).toFixed(0)}`];
