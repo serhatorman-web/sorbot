@@ -129232,6 +129232,58 @@
    "trigT": 1796461200000,
    "dot": false,
    "trade": 53
+  },
+  {
+   "id": "RAREUSDT|15m|-1|av|1796465754839",
+   "src": "av",
+   "symbol": "RAREUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.00941,
+   "sl": 0.009766511593806619,
+   "tps": [
+    0.008200604637522646,
+    0.008022348840619337,
+    0.007844093043716027
+   ],
+   "stopPct": 3.7886460553306995,
+   "score": 90,
+   "reversal": false,
+   "sentAt": 1796465754839,
+   "chatId": "-1005683656719",
+   "messageId": 2894,
+   "live": false,
+   "trigT": 1796464800000,
+   "dot": false,
+   "trade": 100
+  },
+  {
+   "id": "FIGHTUSDT|15m|1|tf|1796465758048",
+   "src": "tf",
+   "symbol": "FIGHTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.022152,
+   "sl": 0.021089944894204803,
+   "tps": [
+    0.023723777957681918,
+    0.02478777795768192,
+    0.02717977795768192
+   ],
+   "stopPct": 4.794398274626211,
+   "score": 69,
+   "reversal": false,
+   "sentAt": 1796465758048,
+   "chatId": "-1005683656719",
+   "messageId": 2895,
+   "live": false,
+   "trigT": 1796464800000,
+   "dot": false,
+   "trade": 82
   }
  ]
 }
