@@ -194,6 +194,22 @@ function triggerSection(sig) {
   return L;
 }
 
+// 🚨 SON DAKİKA · ÖNEMLİ HABER (kullanıcı 05.12): kuantum/yapay zekâ şifre tehdidi, Nvidia, büyük hack, FED, savaş vb.
+// İkon sinyal yönüne göre: ✅ haber bu yönü destekliyor · ❌ bu yöne ters · ➖ etkisi belirsiz
+function sonDakikaSection(sig, long) {
+  const L = [`🚨 <b>SON DAKİKA · ÖNEMLİ HABER</b> · son 12 saat`, HR];
+  const l = sig.sonDakika || [];
+  if (!l.length) { L.push('➖ Piyasayı etkileyecek önemli haber yok'); return L; }
+  const hh = (t) => new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, timeStyle: 'short' }).format(new Date(t));
+  let ters = 0, lehte = 0;
+  for (const h of l) {
+    const r = h.yon * sig.dir; if (r < 0) ters++; else if (r > 0) lehte++;
+    L.push(`${r > 0 ? '✅' : r < 0 ? '❌' : '➖'}${h.sert ? '⚠️' : ''} ${hh(h.zaman)} · ${esc(h.tr || h.baslik)}`, `   <i>${esc(h.konu)} · ${esc(h.kaynak)}</i>`);
+  }
+  L.push('', ters > lehte ? `📌 Önemli haberler ${long ? 'LONG' : 'SHORT'} yönüne ters, dikkat` : lehte > ters ? `📌 Önemli haberler ${long ? 'LONG' : 'SHORT'} yönünü destekliyor` : '📌 Önemli haberlerin yönü karışık');
+  return L;
+}
+
 const NUMERIC = new Set(['RSI', 'StochRSI', 'CCI', 'CMF', 'EWO', 'Momentum', 'WaveTrend', 'QQE MOD', 'Hacim', 'DynaRange', 'EMA50', 'MA50', 'EMA200', 'MA200']);
 // İndikatörler: kategori başlıkları altında ikon + değer + sade anlam, sonunda özet
 export function indicatorSection(sig) {
@@ -317,6 +333,7 @@ export function formatSignal(sig, meta) {
   lines.push('');
   lines.push(...indicatorSection(sig));
   lines.push('');
+  if (sig.sonDakika) lines.push(...sonDakikaSection(sig, long), ''); // İndikatörler'in altında (kullanıcı 05.12)
   // "Sinyali Ne Tetikledi?" bölümü kullanıcı isteğiyle kaldırıldı (01.12 22:50); triggerSection() duruyor, gerekirse geri eklenir
   const time = new Intl.DateTimeFormat('tr-TR', { timeZone: config.timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date());
   // tr.tradingview.com → Türkçe arayüz; interval → sinyalin zaman dilimi (15 / 60 / 240 dk)

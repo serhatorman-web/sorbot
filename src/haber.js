@@ -120,6 +120,15 @@ export async function sonDakika(dk = 90) {
   return out;
 }
 
+// Sinyal mesajındaki "🚨 SON DAKİKA · ÖNEMLİ HABER" bölümü için (kullanıcı 05.12): son 'saat' saatin kritik haberleri, Türkçe, 10 dk önbellek
+const SD_ON = { t: 0, l: null };
+export async function sonDakikaOzet(saat = 12, adet = 4) {
+  if (SD_ON.l && SD_ON.t > Date.now() - 10 * 60e3) return SD_ON.l;
+  const l = (await sonDakika(saat * 60)).slice(0, adet);
+  for (const h of l) h.tr = await turkce({ ...h, tur: h.yon < 0 ? 'kripto-olumsuz' : h.yon > 0 ? 'kripto-olumlu' : 'makro' });
+  SD_ON.t = Date.now(); SD_ON.l = l; return l;
+}
+
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('src/haber.js')) {
   if (process.argv[2] === 'son') { for (const h of await sonDakika(Number(process.argv[3] || 1440))) console.log(`🚨 ${new Date(h.zaman).toISOString().slice(5, 16)} · ${h.konu} · ${h.yon > 0 ? '🟢' : h.yon < 0 ? '🔴' : '⚪'} · ${h.kaynak} · ${h.baslik}`); process.exit(0); }
   const r = await haberRadar(Number(process.argv[2] || 24));

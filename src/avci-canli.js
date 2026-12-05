@@ -6,7 +6,7 @@
 // açık pozisyon, likidasyon haritası, fonlama) ve haber radarı henüz modele giremedi → sinyal mesajında bilgi/uyarı olarak gösterilir.
 import fs from 'node:fs';
 import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, setupTipi, BARS24, MS } from './avci.js';
-import { haberRadar, haberCoin, duygu, turkce } from './haber.js';
+import { haberRadar, haberCoin, duygu, turkce, sonDakikaOzet } from './haber.js';
 import { get, pool } from './binance.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
@@ -137,6 +137,8 @@ export async function masaBilgi(sigs, inds, btc) {
   if (!sigs.length) return;
   const MAKRO = (MAKRO_ON.t > Date.now() - 10 * 60e3 && MAKRO_ON.m) || (MAKRO_ON.m = await makroCanli()); MAKRO_ON.t = Date.now();
   let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
+  // 🚨 Son dakika önemli haberler: mesajda İndikatörler bölümünün altında (kullanıcı 05.12)
+  try { const sd = await sonDakikaOzet(12, 4); for (const s of sigs) s.sonDakika = sd; } catch (e) { console.log(`son dakika: ${e.message}`); }
   // 3 sinyal aynı anda (çok sinyalli kapanışlarda tarama süre sınırına takılmasın)
   await pool(sigs, 3, async (s) => {
     try {
