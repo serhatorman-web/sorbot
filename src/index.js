@@ -7,7 +7,8 @@ import { closeCheck } from './closecheck.js';
 import { ensureChannels } from './channels.js';
 import { sendSignal } from './pending.js';
 import { avciTara, avciBilgi, avciMasa, masaBilgi, AV_COOL } from './avci-canli.js';
-import { haberRadar, sonDakika, turkce } from './haber.js';
+import { haberRadar } from './haber.js';
+import { sonDakikaGonder, bultenGonder } from './bulten.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -21,29 +22,7 @@ async function loadAll(symbol) {
   return inds;
 }
 
-async function sonDakikaGonder(state, tick) {
-  state.haber ||= {};
-  for (const [k, t] of Object.entries(state.haber)) if (t < Date.now() - 3 * 86400e3) delete state.haber[k];
-  const ilk = !Object.keys(state.haber).length; // ilk çalışmada geçmiş birikimi yağdırma: son 30 dk
-  const liste = (await sonDakika(ilk ? 30 : 90)).filter((h) => !state.haber[h.baslik.toLowerCase()]);
-  // Haberler "SORBOT Haber" kanalına (kullanıcı 05.12 gece); kanal henüz bulunmadıysa eskisi gibi sinyal kanallarına
-  const kanallar = config.channels.HABER ? [config.channels.HABER] : [...new Set(Object.entries(config.channels).filter(([k, v]) => k !== 'HABER' && v).map(([, v]) => v))];
-  if (!kanallar.length && config.telegramChatId) kanallar.push(config.telegramChatId);
-  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const fmt = (p) => (p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 }) : p.toPrecision(4));
-  for (const h of liste.slice(0, 3)) { // bir taramada en fazla 3 haber
-    state.haber[h.baslik.toLowerCase()] = Date.now();
-    const tr = await turkce({ ...h, tur: h.yon < 0 ? 'kripto-olumsuz' : h.yon > 0 ? 'kripto-olumlu' : 'makro' });
-    const etki = h.yon < 0 ? '🔴 Piyasa için olumsuz olabilir (satış baskısı riski)' : h.yon > 0 ? '🟢 Piyasa için olumlu olabilir' : '⚪ Etkisi belirsiz, oynaklık artabilir';
-    const fiy = ['BTCUSDT', 'ETHUSDT'].map((s) => tick.get(s)).map((t, i) => (t ? `${i ? 'ETH' : 'BTC'} ${fmt(t.last)}$ (24s ${t.changePct >= 0 ? '+' : ''}${t.changePct.toFixed(1)}%)` : null)).filter(Boolean).join(' · ');
-    const msg = `🚨 <b>SON DAKİKA · ÖNEMLİ HABER</b>${h.sert ? ' ⚠️' : ''}\n\n` +
-      `📰 <b>${esc(tr)}</b>\n<i>${esc(h.baslik)}</i>\n\n` +
-      `🏷 Konu: ${esc(h.konu)}\n📊 Olası etki: ${etki}\n` + (fiy ? `💰 Şu an: ${fiy}\n` : '') +
-      `🕒 ${new Date(h.zaman).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })} · ${esc(h.kaynak)}` + (h.link ? ` · <a href="${esc(h.link)}">Habere git</a>` : '');
-    for (const ch of kanallar) try { await send(msg, ch); } catch (e) { console.log(`son dakika gönderilemedi (${ch}): ${e.message}`); }
-  }
-  if (liste.length) console.log(`Son dakika haber: ${Math.min(3, liste.length)} gönderildi`);
-}
+// Son dakika haberleri ve saat başı bülten: src/bulten.js (SORBOT Haber kanalı, kullanıcı 05.12 gece)
 
 export async function main() {
   const started = Date.now();
@@ -218,6 +197,7 @@ export async function main() {
   // 🚨 SON DAKİKA · ÖNEMLİ HABER (kullanıcı 05.12): kuantum/yapay zekâ şifre tehdidi, Nvidia çöküşü, büyük hack, FED, savaş vb.
   // Her taramada son 90 dk'ya bakar, aynı haber bir kez gider (state.haber), tüm sinyal kanallarına ayrı mesaj.
   if (!LIVE) try { await sonDakikaGonder(state, tick); } catch (e) { console.log(`son dakika haber: ${e.message}`); }
+  if (!LIVE) try { await bultenGonder(state, tick, groupOf); } catch (e) { console.log(`haber bülteni: ${e.message}`); } // saat başı (SORBOT Haber)
 
   // Erken uyarı olarak giden sinyallerin mumu kapandıysa: onay korundu mu, bozuldu mu → sinyalin altına cevap
   // Kullanıcı (01.12 22:45): kapanış uyarıları gelmesin → varsayılan kapalı, CLOSE_CHECK=true ile açılır

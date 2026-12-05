@@ -10,6 +10,7 @@ import { loadSymbols, loadState, saveState, recordSignal, loadJson, saveJson } f
 import { ensureChannels } from './channels.js';
 import { sendSignal, flushPending } from './pending.js';
 import { srPlan } from './levels.js';
+import { sonDakikaGonder } from './bulten.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -22,6 +23,11 @@ async function main() {
   if (!config.dryRun) { try { saveJson('health.json', { ...loadJson('health.json', {}), lastLoop: new Date(Math.floor(Date.now() / 60e3) * 60e3).toISOString() }); } catch {} }
   // Önce önceki taramalarda Telegram hız sınırına takılıp sıraya giren sinyaller (her dakika denenir)
   try { await flushPending(); } catch (e) { console.log(`sıra hatası: ${e.message}`); }
+  // 🚨 Son dakika · önemli haber her dakika (kullanıcı 05.12 gece: "acil önemli haberler anında gelsin" → SORBOT Haber kanalı).
+  // 15dk kapanış dakikasında normal tarama (index.js) zaten bakıyor.
+  if (new Date().getUTCMinutes() % 15 !== 0) {
+    try { await ensureChannels(); const st = loadState(); if (await sonDakikaGonder(st, B.tickers24h) && !config.dryRun) saveState(st); } catch (e) { console.log(`son dakika: ${e.message}`); }
+  }
   // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onayı mum kapanmadan oluştuğu dakika gönderilir.
   // 15dk kapanış dakikasında normal tarama zaten çalıştığı için o dakika atlanır (Binance istek sınırı).
   if (config.liveSignals && new Date().getUTCMinutes() % 15 !== 0) {

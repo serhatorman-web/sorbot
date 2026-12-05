@@ -23,7 +23,8 @@ const rss = (xml, kaynak) => xml.split('<item>').slice(1).map((it) => {
   const g = (tag) => { const m = it.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`)); return m ? m[1].trim() : ''; };
   return { kaynak, baslik: g('title').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;|’/g, "'"), zaman: Date.parse(g('pubDate')), link: g('link') };
 });
-async function oku(url, json) { try { const r = await fetch(url, { headers: UA }); if (!r.ok) return null; return json ? r.json() : r.text(); } catch { return null; } }
+// takılan kaynak taramayı kilitlemesin (haberler artık her dakika kontrol ediliyor)
+async function oku(url, json) { try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(12000) }); if (!r.ok) return null; return json ? r.json() : r.text(); } catch { return null; } }
 
 // Başlığı Türkçeye çevir (kullanıcı 05.12: "İngilizce olmasın, Türkçe olsun"); çeviri alınamazsa konu etiketiyle Türkçe özet
 const CEVIRI = new Map();
@@ -119,6 +120,22 @@ export async function sonDakika(dk = 90) {
     out.push({ ...h, konu: k.konu, yon: k.yon || duygu(h.baslik), sert: SERT.test(h.baslik) });
   }
   return out;
+}
+
+// Saat başı bülten gündemi (kullanıcı 05.12 gece "SORBOT Haber kanalına saat başı kaliteli bülten"): son 'dk' dakikanın tüm başlıkları,
+// rehber/yorum yazıları hariç; önce kritik olanlar, sonra coin/hisse adı geçen ya da olumlu/olumsuz olanlar, sonra en yeni
+export async function gundem(dk = 60) {
+  const sinir = Date.now() - dk * 60e3; const gor = new Set(); const out = [];
+  const sy = semboller(); const tabanlar = new Set(sy.map((s) => taban(s)));
+  for (const h of (await hamBasliklar()).sort((a, b) => b.zaman - a.zaman)) {
+    const key = h.baslik.toLowerCase();
+    if (!h.zaman || h.zaman < sinir || gor.has(key) || REHBER.test(h.baslik)) continue; gor.add(key);
+    const k = KRITIK.find((r) => r.t(h.baslik));
+    const coin = (h.baslik.match(/\b[A-Z0-9]{2,10}\b/g) || []).some((w) => tabanlar.has(w)) || Object.keys(AD).some((ad) => new RegExp(`\\b${ad}\\b`, 'i').test(h.baslik));
+    const yon = k?.yon || duygu(h.baslik);
+    out.push({ ...h, konu: k?.konu || null, kritik: !!k, yon, sert: SERT.test(h.baslik), puan: (k ? 4 : 0) + (coin ? 2 : 0) + (yon ? 1 : 0) });
+  }
+  return out.sort((a, b) => b.puan - a.puan || b.zaman - a.zaman);
 }
 
 // Sinyal mesajındaki "🚨 SON DAKİKA · ÖNEMLİ HABER" bölümü için (kullanıcı 05.12): son 'saat' saatin kritik haberleri, Türkçe, 10 dk önbellek
