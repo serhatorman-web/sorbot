@@ -125706,6 +125706,84 @@
    "trigT": 1796429700000,
    "dot": false,
    "trade": 50
+  },
+  {
+   "id": "HYPEUSDT|1h|-1|tf|1796432418915",
+   "src": "tf",
+   "symbol": "HYPEUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 59.639,
+   "sl": 61.986046144187725,
+   "tps": [
+    56.52221845767509,
+    53.926218457675084,
+    51.322218457675085
+   ],
+   "stopPct": 3.9354216941728097,
+   "score": 85,
+   "reversal": false,
+   "sentAt": 1796432418915,
+   "chatId": "-1005642138940",
+   "messageId": 744,
+   "live": false,
+   "trigT": 1796428800000,
+   "dot": false,
+   "trade": 90
+  },
+  {
+   "id": "PROMUSDT|1h|-1|tf|1796432422147",
+   "src": "tf",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "1h",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 3.637,
+   "sl": 3.8700025436809318,
+   "tps": [
+    2.9032010174723726,
+    2.590201017472373,
+    2.235201017472373
+   ],
+   "stopPct": 6.406448822681654,
+   "score": 77,
+   "reversal": false,
+   "sentAt": 1796432422147,
+   "chatId": "-1005642138940",
+   "messageId": 745,
+   "live": false,
+   "trigT": 1796428800000,
+   "dot": false,
+   "trade": 83
+  },
+  {
+   "id": "PARTIUSDT|15m|1|tf|1796432422622",
+   "src": "tf",
+   "symbol": "PARTIUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.02845,
+   "sl": 0.026863722776961974,
+   "tps": [
+    0.030467489110784788,
+    0.03225748911078479,
+    0.03382748911078479
+   ],
+   "stopPct": 5.575666864808528,
+   "score": 41,
+   "reversal": true,
+   "sentAt": 1796432422622,
+   "chatId": "-1005683656719",
+   "messageId": 2774,
+   "live": false,
+   "trigT": 1796431500000,
+   "dot": false,
+   "trade": 70
   }
  ]
 }
