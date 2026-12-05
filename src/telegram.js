@@ -423,8 +423,18 @@ function liqSection(sig, long, fp = (x) => String(x)) {
     // Hedef yönü ağır = geçmiş sinyallerde kötü (TP1 %33 / diğerleri %49, 05.12 testi) → ✅ değil ⚠️ bilgi; dengeli ise nedeni yazılır
     const tersAgir = long ? H.altUsd > H.ustUsd * 1.3 : H.ustUsd > H.altUsd * 1.3;
     const h2 = `${hedef} likidasyonları ağır (hedef yönünde) · geçmiş sinyallerde bu durumda TP1'e ulaşma düşük (%33, diğerlerinde %49)`;
-    const yok = tersAgir ? `${long ? 'altta long' : 'üstte short'} likidasyonları ağır (işlemin ters yönünde), son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
-    out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : LK.durum === 'hedef' || LK.durum === 'ikisi' ? '⚠️' : '➖'} ${LK.durum === 'ikisi' ? g + ' · ' + h2 : LK.durum === 'giris' ? g : LK.durum === 'hedef' ? h2 : yok}`);
+    // İki yönlü haritada en yüksek yığın nerede, işlem için ne anlama geliyor (kullanıcı 05.12: "yüksek nerede varsa onu önersin")
+    let oneri = '';
+    if (enb && !(H.ustUsd > H.altUsd * 1.3) && !(H.altUsd > H.ustUsd * 1.3)) {
+      const ust = H.ustKilit.includes(enb), lehte = ust === long;
+      const stopArasi = !lehte && Number.isFinite(sig.sl) && (long ? enb.fiyat >= sig.sl : enb.fiyat <= sig.sl);
+      const yorum = lehte ? `${side} için hedef tarafında: fiyat önce oraya çekilebilir, kâr alma için referans`
+        : stopArasi ? `⚠️ giriş ile stop arasında: fiyat önce oraya gidip likidasyonları alabilir, sonra dönebilir`
+          : 'stopun ötesinde: fiyat oraya giderse stop olur';
+      oneri = `harita iki yönlü · en yüksek yığın ${ust ? 'üstte' : 'altta'} <code>${fp(enb.fiyat)}</code> · ${usd(enb.usd)} ${ust ? 'short' : 'long'} likidasyonu (girişten ${yp(enb)}) → ${yorum}`;
+    }
+    const yok = tersAgir ? `${long ? 'altta long' : 'üstte short'} likidasyonları ağır (işlemin ters yönünde), son 4 saatte süpürme yok` : oneri ? `${oneri} · son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
+    out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : LK.durum === 'hedef' || LK.durum === 'ikisi' ? '⚠️' : '➖'} ${LK.durum === 'ikisi' ? g + ' · ' + h2 : LK.durum === 'giris' ? g + (oneri ? ' · ' + oneri : '') : LK.durum === 'hedef' ? h2 : yok}`);
   }
   for (const [ad, L] of [['24 saat', H]]) { // sadece 24 saat (kullanıcı 05.12: 7 günlük kaldırıldı)
     if (!L || L.ustUsd + L.altUsd <= 0) continue;
