@@ -37,7 +37,7 @@ function volumeSection(sig, meta, ex) {
   const up = sig.candleDir >= 0;
   let vTxt;
   if (vr >= 2) { vTxt = up ? '🔥 Hacim patlaması, güçlü alım girişi' : '🔥 Hacim patlaması, güçlü satış'; bias += up ? 2 : -2; }
-  else if (vr >= 1.3) { vTxt = up ? '📢 Yüksek hacimli alım girişi' : '📢 Yüksek hacimli satış'; bias += up ? 1 : -1; }
+  else if (vr >= 1.2) { vTxt = up ? '📢 Yüksek hacimli alım girişi' : '📢 Yüksek hacimli satış'; bias += up ? 1 : -1; }
   else if (vr >= 0.7) vTxt = '⚪ Normal hacim';
   else vTxt = '🔈 Düşük hacim, ilgi zayıf';
   L.push(`🔊 Mum hacmi: <b>${vr.toFixed(1)}x</b> ortalama → ${vTxt}`);
@@ -285,7 +285,7 @@ export function formatSignal(sig, meta) {
   }
   if (sig.reversal) {
     const ag = sig.uppers.filter((u) => u.trend === -sig.dir).map((u) => TF_LABEL[u.tf]).join(', ');
-    lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}; kaldıraç yarıya indirildi`);
+    lines.push(`🔄 <b>Trend dönüşü denemesi:</b> ${ag} trendi hâlâ ${long ? 'düşüşte' : 'yükselişte'}, risk yüksek`);
   }
   if (sig.supertrend && !sig.stMain) lines.push(`${long ? '🟢' : '🔴'} <b>SUPERTREND ${long ? 'AL' : 'SAT'}</b> · ${TF_LABEL[sig.tf]} mum kapanışı`);
   if (false && sig.wtDot && sig.wtDot.dir) { // WaveTrend yuvarlak satırı kaldırıldı (kullanıcı 02.12)
@@ -309,7 +309,7 @@ export function formatSignal(sig, meta) {
   // İşlem planı (kullanıcı 02.12): skor varsa detayda "İşlem skoru" satırının hemen altında, yoksa burada
   const plan = ign ? ignitionPlan(sig, f, pct, long) : standardPlan(sig, f, pct, long);
   if (!sig.trade) lines.push(...plan, '');
-  if (sig.avci) lines.push(...avciSection(sig, long, f), ''); // AVCI bölümü: Hacim ve Para Akışı'nın üstünde (kullanıcı 05.12)
+  if (sig.avci) lines.push(...avciSection(sig, long, f, meta), ''); // AVCI bölümü: Hacim ve Para Akışı'nın üstünde (kullanıcı 05.12)
   if (sig.avci?.bilgi?.harita) { const lh = liqSection(sig, long, f); if (lh.length) lines.push(...lh, ''); }
   lines.push(...volumeSection(sig, meta, ex));
   lines.push('');
@@ -375,7 +375,7 @@ export function formatSignal(sig, meta) {
 // General AVCI kademesi: modelin tüm setuplar içindeki sırası (en iyi %1 / %1-2 / %2-5)
 const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ' : '✅ SETUP');
 // General AVCI bölümü: modelin gördüğü öne çıkan durumlar + modele henüz giremeyen vadeli veriler ve haberler (bilgi/uyarı)
-function avciSection(sig, long, fp = (x) => String(x)) {
+function avciSection(sig, long, fp = (x) => String(x), meta = null) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
   const out = [a.kaynak === 'masa' ? '🤝 <b>AJANLAR MASASI</b>' : '🧠 <b>AVCI</b>', HR];
   if (a.kaynak !== 'masa') out.push(a.kaynak === 'ssl' ? `📍 <b>SSL Hybrid ${long ? 'BUY' : 'SELL'}</b> sinyali · avcı en iyilerden seçti: olasılık <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b>` : a.kaynak === 'islem' ? `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · 🧩 <b>İşlem ajanı buldu</b> (avcının havuzu dışında)` : `🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
@@ -398,7 +398,7 @@ function avciSection(sig, long, fp = (x) => String(x)) {
   }
   if (b.oi24 != null) {
     // Açık pozisyon yorumu (kullanıcı 05.12: "açıklamasını sonuç yaz"): açık pozisyon + fiyat değişimi birlikte
-    const oi = b.oi24, fy = b.fiyat24 ?? 0; let yorum;
+    const oi = b.oi24, fy = Number.isFinite(meta?.changePct) ? meta.changePct : b.fiyat24 ?? 0; let yorum; // fiyat: mesajdaki 24s değişimle aynı
     if (Math.abs(oi) < 2) yorum = 'pozisyonlarda belirgin değişiklik yok, piyasa bekliyor';
     else if (oi < 0 && fy < 0) yorum = `long pozisyonlar kapanıyor / likide oluyor (fiyat ${n(fy, 1)}%) → düşüş yeni short'la değil long tasfiyesiyle, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı olabilir' : ' · SHORT için düşüşün gücü azalıyor'}`;
     else if (oi < 0) yorum = `short pozisyonlar kapanıyor (fiyat ${n(fy, 1)}%) → yükseliş yeni parayla değil short kapanışıyla, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı olabilir'}`;

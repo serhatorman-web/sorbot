@@ -115,7 +115,7 @@ export function describe(ind, i, btcTrend, benchName) {
     EWO: ind.ewo[i] > 0 ? 'Yükseliş dalgasında' : 'Düşüş dalgasında',
     Momentum: ind.mom[i] > 0 ? 'Fiyat 10 mum öncesinin üstünde' : 'Fiyat 10 mum öncesinin altında',
     VWAP: c > ind.vwap[i] ? 'Günlük ortalamanın üstünde, alıcılar kontrolde' : 'Günlük ortalamanın altında, satıcılar kontrolde',
-    Hacim: vr >= 1.2 ? (k.c[i] >= k.o[i] ? 'Yüksek hacimli yeşil mum' : 'Yüksek hacimli kırmızı mum') : 'Hacim normal, onay yok',
+    Hacim: vr >= 1.2 ? (k.c[i] >= k.o[i] ? 'Yüksek hacimli yeşil mum' : 'Yüksek hacimli kırmızı mum') : vr < 0.7 ? 'Hacim düşük, onay yok' : 'Hacim normal, onay yok',
     Ichimoku: ['Bulutun altında, düşüş bölgesi', 'Bulutun içinde, kararsız bölge', 'Bulutun üstünde, yükseliş bölgesi'][cloudPos(ind, i) + 1],
     // Grafikteki gibi: yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT
     WaveTrend: (() => {
