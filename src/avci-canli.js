@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { avciFeatures, vector, predict, triggers, ret, liqMap, liqSeviye, ajanMasasi, setupTipi, BARS24, MS } from './avci.js';
 import { haberRadar, turkce } from './haber.js';
-import { get } from './binance.js';
+import { get, pool } from './binance.js';
 
 const MODEL = JSON.parse(fs.readFileSync(new URL('./avci-model.json', import.meta.url), 'utf8'));
 // Avcı geniş havuz bulur, ajanlar masası eler (kullanıcı 05.12: "avcı daha çok setup bulsun, masanın önüne koysun")
@@ -135,10 +135,12 @@ export function avciMasa(a, stopPct, haber = []) {
 // SSL sinyalleri elenmez; her sinyale trend, makro, balina, likidasyon, hacim, işlem, teknik ajanlarının görüşü ve risk/haber uyarısı eklenir
 export async function masaBilgi(sigs, inds, btc) {
   if (!sigs.length) return;
-  const MAKRO = await makroCanli(); let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
-  for (const s of sigs) {
+  const MAKRO = (MAKRO_ON.t > Date.now() - 10 * 60e3 && MAKRO_ON.m) || (MAKRO_ON.m = await makroCanli()); MAKRO_ON.t = Date.now();
+  let haber = []; try { haber = await haberRadar(24); } catch (e) { console.log(`haber radarı: ${e.message}`); }
+  // 3 sinyal aynı anda (çok sinyalli kapanışlarda tarama süre sınırına takılmasın)
+  await pool(sigs, 3, async (s) => {
     try {
-      const D = inds.get(s.symbol); const ind = D?.[s.tf]; if (!ind) continue; const i = ind.k.t.indexOf(s.triggerBarTime); if (i < 0) continue;
+      const D = inds.get(s.symbol); const ind = D?.[s.tf]; if (!ind) return; const i = ind.k.t.indexOf(s.triggerBarTime); if (i < 0) return;
       const sp = await spotCanli(s.symbol, s.tf); const v = await vadeliCanli(s.symbol);
       const DD = { ...D, _ek: { sp: sp ? { [s.tf]: sp } : {}, fu: v?.fu || null, liq: v?.liq || null } };
       const f = avciFeatures({ BTC: btc, HEAT: {}, MAKRO, EK: true }, s.tf, DD, i, s.dir, triggers(ind));
@@ -147,8 +149,9 @@ export async function masaBilgi(sigs, inds, btc) {
       s.avci = { kaynak: 'masa', tf: s.tf, dir: s.dir, masa: { o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: m.setup.tip, kovalama: !!m.setup.kovalama, nedenler: m.setup.nedenler }, likidasyon: m.likidasyon, teknik: m.teknik } };
       await sleep(200);
     } catch (e) { console.log(`masa bilgi ${s.symbol}: ${e.message}`); }
-  }
+  });
 }
+const MAKRO_ON = { t: 0, m: null };
 
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir
 export async function avciBilgi(sigs, get) {

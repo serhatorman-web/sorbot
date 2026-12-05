@@ -16,6 +16,7 @@ import { apex } from './apex.js';
 import { bxtrender } from './bxtrender.js';
 import { loadSymbols } from './symbols.js';
 import { ensureChannels } from './channels.js';
+import { masaBilgi, avciBilgi } from './avci-canli.js';
 
 const TF5 = { ...TF_MS, '5m': 5 * 60e3 };
 const TFL = { ...TF_LABEL, '5m': '5dk' };
@@ -289,6 +290,11 @@ async function signalAt(m, groupOf) {
   const s = evaluate(m.sym, m.tf, inds, bench, { group, benchName: b ? b.name : null, inverse: INVERSE_SYMBOLS.has(m.sym), isBench: !!b && b.symbol === m.sym, src: m.src, now: closeT + 60e3 });
   if (!s || s.dir !== m.dir || s.triggerBarTime !== m.t) return null;
   finalize(s, await B.futuresExtras(m.sym, m.tf).catch(() => null));
+  // Gecikmeli sinyalde de ajanlar masası + likidasyon haritası bölümleri (kullanıcı 05.12: "bunlarda niye yok")
+  if (s.src === 'ssl' || s.src === 'tf') try {
+    const btc = m.sym === 'BTCUSDT' ? inds : await (benchCache[`BTCUSDT|${closeT}`] ||= load('BTCUSDT'));
+    await masaBilgi([s], new Map([[m.sym, inds]]), btc); if (s.avci) await avciBilgi([s], B.get);
+  } catch (e) { console.log('gecikmeli masa bilgi', m.sym, e.message); }
   return s;
 }
 
