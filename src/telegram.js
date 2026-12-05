@@ -394,8 +394,16 @@ function avciSection(sig, long, fp = (x) => String(x)) {
     const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
     out.push(`🐋 Büyük oyuncular L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
   }
-  // Açık pozisyon yorumu Hacim ve Para Akışı bölümünde (📦 Açık pozisyon), burada tekrar edilmez (kullanıcı 05.12)
-
+  if (b.oi24 != null) {
+    // Açık pozisyon yorumu (kullanıcı 05.12: "açıklamasını sonuç yaz"): açık pozisyon + fiyat değişimi birlikte
+    const oi = b.oi24, fy = b.fiyat24 ?? 0; let yorum;
+    if (Math.abs(oi) < 2) yorum = 'pozisyonlarda belirgin değişiklik yok, piyasa bekliyor';
+    else if (oi < 0 && fy < 0) yorum = `long pozisyonlar kapanıyor / likide oluyor (fiyat ${n(fy, 1)}%) → düşüş yeni short'la değil long tasfiyesiyle, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı olabilir' : ' · SHORT için düşüşün gücü azalıyor'}`;
+    else if (oi < 0) yorum = `short pozisyonlar kapanıyor (fiyat ${n(fy, 1)}%) → yükseliş yeni parayla değil short kapanışıyla, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı olabilir'}`;
+    else if (fy >= 0) yorum = `yeni long pozisyonlar açılıyor (fiyat ${n(fy, 1)}%) → yükselişe yeni para giriyor, yükseliş güçlü${long ? ' · LONG yönünü destekliyor' : ' · SHORT için ters'}`;
+    else yorum = `yeni short pozisyonlar açılıyor (fiyat ${n(fy, 1)}%) → düşüşe yeni para giriyor, düşüş güçlü${long ? ' · LONG için ters' : ' · SHORT yönünü destekliyor'}`;
+    out.push(`📊 Açık pozisyon 24 saatte ${n(oi, 1)}% → ${yorum}`);
+  }
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
   for (const h of b.haber || []) out.push(`${h.sert ? '⚠️' : '📰'} ${esc((h.baslik_tr || h.baslik).slice(0, 140))} <i>(${esc(h.kaynak)})</i>`);
   return out;
