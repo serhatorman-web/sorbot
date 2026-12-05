@@ -12,9 +12,10 @@ const TP_MIN_R = [1, 2, 3]; // TP1/TP2/TP3 en az bu kadar R uzakta (kullanıcı 
 const W = [1, 2, 3]; // güç: sinyal tf 1, 1. üst tf 2, 2. üst tf 3
 
 // Pivotlar bir kez hesaplanır, ind üzerinde saklanır. ok: pivotun onaylandığı an (sağdaki L mum kapanınca)
-function pivotsOf(ind, tf) {
-  if (ind._piv) return ind._piv;
-  const { t, h, l } = ind.k; const L = PIV[tf]; const out = [];
+function pivotsOf(ind, tf, kucuk = false) {
+  const key = kucuk ? '_piv2' : '_piv';
+  if (ind[key]) return ind[key];
+  const { t, h, l } = ind.k; const L = kucuk ? 2 : PIV[tf]; const out = [];
   for (let j = L; j < t.length - L; j++) {
     let hi = true, lo = true;
     for (let q = j - L; q <= j + L && (hi || lo); q++) {
@@ -26,7 +27,7 @@ function pivotsOf(ind, tf) {
     if (hi) out.push({ p: h[j], tf, ok, t: t[j] });
     if (lo) out.push({ p: l[j], tf, ok, t: t[j] });
   }
-  return (ind._piv = out);
+  return (ind[key] = out);
 }
 
 // Seviye bölgeleri: [{ p, lo, hi, str, n, tfs, day }] fiyata göre sıralı
@@ -36,6 +37,11 @@ export function srZones(inds, tf, endT, atr, look = LOOK) {
   tfs.forEach((x, n) => {
     for (const p of pivotsOf(inds[x], x)) if (p.ok <= endT && p.t >= endT - look * MS[x]) pts.push({ ...p, w: W[n] ?? 3 });
   });
+  // Yakın tepe/dipler (kullanıcı 05.12, BTC 1sa LONG 43312: 14:00 tepesi 43912 ve 08:00 tepesi 45400 görülmüyordu, TP1 %17 uzağa
+  // atladı): sinyal zaman diliminde sağında/solunda 2 mum daha düşük/yüksek olan salınımlar da seviye (güç 1). Büyük pivotla aynı
+  // mum zaten varsa tekrar eklenmez.
+  const buyuk = new Set(pts.filter((p) => p.tf === tf).map((p) => p.t + ':' + p.p));
+  if (inds[tf]?.k) for (const p of pivotsOf(inds[tf], tf, true)) if (p.ok <= endT && p.t >= endT - look * MS[tf] && !buyuk.has(p.t + ':' + p.p)) pts.push({ ...p, w: 1 });
   // Önceki günün tepe/dibi
   const D = inds['1d']?.k;
   if (D) {
@@ -104,19 +110,23 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
   const R = Math.abs(E - sl);
   const edge2 = (z) => (dir === 1 ? z.lo : z.hi); // öndeki bölgenin yakın kenarı
   // TP'ler (kullanıcı 02.12: "TP'ler çok kısa"): TP1 en az 1R, TP2 en az 2R, TP3 en az 3R uzakta;
-  // o mesafeden sonraki İLK gerçek seviye seçilir (önce güçlü, yoksa zayıf, yoksa tüm geçmiş). Ötede seviye yoksa tam o R hedefi.
+  // o mesafeden sonraki İLK gerçek seviye seçilir (güçlü/zayıf ayrımı yok: kullanıcı 05.12 BTC 1sa'da "güçlü" aranınca 45400 tepesi
+  // atlanıp TP1 %17 uzağa gitti; yakındaki gerçek tepe/dip önce gelir). Yoksa tüm geçmiş; o da yoksa tam o R hedefi.
   const farAhead = far.filter((z) => (edge2(z) - E) * dir > 0).sort((x, y) => (x.p - y.p) * dir);
   const tps = [], tpLabels = [];
   let prev = E;
   for (const m of TP_MIN_R) {
     const minP = E + dir * Math.max(m * R, Math.abs(prev - E) + 0.5 * R);
     const past = (z) => (edge2(z) - dir * 0.1 * a - minP) * dir >= 0;
-    const z = ahead.find((x) => x.str >= minStr && past(x)) || ahead.find(past) || farAhead.find(past);
+    // Seviye bu hedefin 1R ötesinden de uzaksa (çöküş/fırlama sonrası boşluk) seviye beklenmez, R hedefi kullanılır
+    // (BTC 1sa 05.12: TP2 %15, TP3 %20 uzaktaydı; geçmiş 2244 sinyalde TP ulaşma arttı, ortalama getiri aynı)
+    const cap = minP + dir * R; const yakin = (z) => past(z) && (edge2(z) - dir * 0.1 * a - cap) * dir <= 0;
+    const z = ahead.find(yakin) || farAhead.find(yakin);
     if (z) { tps.push(edge2(z) - dir * 0.1 * a); tpLabels.push(zoneLabel(z, dir === 1 ? 'direnç' : 'destek')); }
     // SHORT'ta R katı hedef fiyatı sıfırın altına düşebiliyordu (kullanıcı 05.12 "TP'lerde sorun var": EVAA/BULLA çöküşte stop %90-300,
     // TP3 eksi fiyat). Hedef bir önceki TP'nin (TP1'de girişin) yarısının altına düşüyorsa yarısına konur: hiçbir zaman ≤ 0 olmaz,
     // sıra bozulmaz, normal sinyallerde değişiklik yok.
-    else { tps.push(dir === 1 ? minP : Math.max(minP, prev * 0.5)); tpLabels.push(`riskin ${m} katı hedef (${dir === 1 ? 'üstünde' : 'altında'} seviye yok)`); }
+    else { tps.push(dir === 1 ? minP : Math.max(minP, prev * 0.5)); tpLabels.push(`riskin ${m} katı hedef (yakında seviye yok)`); }
     prev = tps[tps.length - 1];
   }
   // Geri çekilme girişi: girişin arkasında, stoptan önce, 0.2–1.5 ATR uzaklıktaki güçlü bölgenin kenarı
