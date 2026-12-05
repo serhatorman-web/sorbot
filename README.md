@@ -11,14 +11,14 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 - **Trend tablosu**: 15dk · 1sa · 4sa · 1gün (Yükseliş / Düşüş / Yatay)
 - İşlemin **trend yönünde** olup olmadığı ve **üst trend** uyumu (15dk → 1sa+4sa, 1sa → 4sa+1gün)
 - **İndikatör AL/SAT tablosu**: RSI, StochRSI, MACD, EMA50/200, MA50/200, Supertrend, OBV, CCI,
-  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, WaveTrend [WT], QQE MOD, DynaRange,
+  CMF, EWO (Elliott Wave Osc.), Momentum, VWAP, Hacim, Ichimoku bulutu, QQE MOD, DynaRange,
   Fiyat/MA (fiyatın MA50, EMA50, EMA200, MA200 üstünde mi), BTC trendi
 - Sinyali tetikleyen olay ve TradingView grafik linki
 
 ## Sinyal nasıl üretilir?
 1. Her 15 dk'da tüm semboller için 15dk/1sa/4sa/1gün mumları çekilir, indikatörler hesaplanır.
 2. Son kapanmış mumda **taze bir tetik** aranır: Supertrend dönüşü, MACD kesişimi, EMA9/21 kesişimi,
-   StochRSI dip/tepe dönüşü hacimli VWAP kırılımı, Ichimoku bulut kırılımı, WaveTrend dip/tepe kesişimi
+   StochRSI dip/tepe dönüşü hacimli VWAP kırılımı, Ichimoku bulut kırılımı
    veya QQE MOD renk dönüşü (mavi/pembe). Tetik yoksa sinyal yok.
 3. Yön, 17 indikatörün çoğunluğuna göre belirlenir. Üst trendlerden biri ters ise sinyal elenir.
 4. Puan: indikatör uyumu 35 · giriş TF trendi 10 · üst trendler 30 · hacim 5 · BTC 5 · taker akışı 5 ·
@@ -32,28 +32,21 @@ TradingView'daki **SORBOT** listenizdeki Binance USDⓈ-M vadeli sembolleri 7/24
 8. Ani hareketler: ortalamanın 2 katı hacimle 20 mumun zirvesi/dibi kırılırsa "Hacimli kırılım" tetiği.
 9. **Supertrend AL/SAT** (15dk/1sa): dönüş öncelikli tetiktir, yön dönüş yönüdür, baraj `ST_MIN_SCORE` (65).
    Mesajda "🔔 SUPERTREND AL/SAT" başlığı çıkar. Üst trend tersse yine elenir (`STRICT_TREND`).
-10. **Çoklu onay** (15dk/1sa/4sa): RSI (kendi ortalamasını kesme), StochRSI, MACD, DynaRange, QQE MOD ve WaveTrend'den
+10. **Çoklu onay** (15dk/1sa/4sa): RSI (kendi ortalamasını kesme), StochRSI, MACD, DynaRange ve QQE MOD'dan
     en az 4'ü son 3 mumda aynı yöne döner, son mumda hepsi o yöne bakar, mum hacimli ve yön yönündedir. Supertrend
     şartı yoktur (Supertrend al-sat'ı geç verir). Öncelikli tetiktir; normalde 75 barajı ve üst trend filtresi
-    uygulanır. **Güçlü onayda** (≥5/6) trend dönüşünün başını yakalamak için baraj `CONF_MIN_SCORE` (55) ve üst
+    uygulanır. **Güçlü onayda** (5/5) trend dönüşünün başını yakalamak için baraj `CONF_MIN_SCORE` (55) ve üst
     trendlerden biri ters olsa da sinyal gider (ör. ETH 01.12 05:00); mesajda "🔄 Trend dönüşü denemesi" uyarısı çıkar ve
-    kaldıraç yarıya iner. **Sinyal onay 4/4da** (WaveTrend yuvarlağı + RSI + StochRSI + MACD birlikte; QQE MOD ve DynaRange
+    kaldıraç yarıya iner. **Çekirdek onayda** (RSI + StochRSI + MACD birlikte; QQE MOD ve DynaRange
     genelde sonradan gelir, beklenmez, mesajda "arkadan gelen onaylar" olarak gösterilir)
     trend ve puan filtresi yoktur (ör. ETH 30.11 23:30, tüm trendler düşüşteyken). Aynı coinde ters yönlü diğer sinyaller
     o taramada gönderilmez. Mesajda "🎯 ÇOKLU ONAY AL/SAT" başlığı çıkar. Test: `node tools/onay-test.mjs 15m`.
     DynaRange = EMA10(ohlc4) − EMA18(ohlc4) (kullanıcının TradingView göstergesi).
 
-## WaveTrend yuvarlak kuralı
-WaveTrend (LazyBear WT_CROSS_LB, 10/21) **yeşil yuvarlak = LONG, kırmızı yuvarlak = SHORT**. Tüm sinyallerde son yuvarlak
-sinyal yönünde olmalı (yeşil yuvarlaktan sonra SHORT, kırmızıdan sonra LONG gönderilmez). Pump/dump sinyallerinde 5dk
-yuvarlağa bakılır. Her mesajda "🟢 WaveTrend yeşil yuvarlak (LONG) · 2 mum önce" satırı çıkar. Kapatmak için `WT_FILTER=false`.
-Yuvarlak tek başına da tetiktir (aşırı bölgede "dip/tepe dönüşü" olarak yazılır). Çoklu onayda WaveTrend, yuvarlak son
-6 mum içinde çıktıysa onay sayılır: önce yuvarlak, ardından diğer 5 göstergenin onayı (ETH 01.12 05:00, GRAM 11:30).
-
 ## Zamanında sinyal: 5dk sinyal onay, hacim/mum şartı yok, 1dk hacim patlaması
-- **Mum içi erken uyarı**: 15dk/1sa/4sa sinyal onay 4/4 mum KAPANMADAN oluştuğu dakika "⚡ ERKEN UYARI" olarak gider
+- **Mum içi erken uyarı**: 15dk/1sa/4sa çekirdek onay mum KAPANMADAN oluştuğu dakika "⚡ ERKEN UYARI" olarak gider
   (her dakika kontrol; `LIVE_SIGNALS=false` ile kapanır). Aynı mum kapanınca tekrar gönderilmez.
-- **5dk sinyal onay 4/4** (varsayılan KAPALI, gürültülü; `FIVE_MIN_SIGNALS=true` ile açılır): her 5dk mum kapanışında (fast.js) WaveTrend yuvarlak + RSI + StochRSI + MACD birlikte dönerse sinyal
+- **5dk çekirdek onay** (varsayılan KAPALI, gürültülü; `FIVE_MIN_SIGNALS=true` ile açılır): her 5dk mum kapanışında (fast.js) RSI + StochRSI + MACD birlikte dönerse sinyal
   gider (ör. DUSK 15:50, PEPE 16:05 — pump/dump başlamadan önce). Kapatmak için `FIVE_MIN_SIGNALS=false`.
 - Sinyal onayında **hacim ve mum rengi şartı yok** (BTC 15dk 14:45 onayı 0.6x hacimle elenmişti). Geri açmak için
   `CONFLUENCE_VOL=1.2`, `CONFLUENCE_CANDLE=true`.
@@ -88,8 +81,7 @@ kapanışından 4 sn sonra tam sinyal taraması (1sa/4sa kapanışları da buna 
 yalnızca işi yeniden başlatır; çalışan iş bitince sıradaki hemen devralır.
 
 ## Sadece çekirdek onaylı sinyaller (CORE_ONLY)
-Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece sinyal onay 4/4** olduğunda gider: WaveTrend yeşil/kırmızı yuvarlak
-+ RSI + StochRSI + MACD son 3 mumda birlikte AL/SAT vermiş, mum yön yönünde ve hacimli. Tek başına MACD kesişimi,
+Varsayılan olarak 15dk/1sa/4sa sinyalleri **sadece çekirdek onay** olduğunda gider: RSI + StochRSI + MACD son 3 mumda birlikte AL/SAT vermiş, mum yön yönünde ve hacimli. Tek başına MACD kesişimi,
 EMA9/21, VWAP, Supertrend vb. tetikler sinyal üretmez (ör. ZEC 01.12 14:00 geç MACD kesişimi artık gelmez).
 Aynı coin/zaman dilimi/yön için 4 mum tekrar gelmez (`COOLDOWN_BARS`). Eski davranış için `CORE_ONLY=false`.
 
