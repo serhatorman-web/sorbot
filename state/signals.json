@@ -126642,6 +126642,58 @@
    "trigT": 1796428800000,
    "dot": false,
    "trade": 97
+  },
+  {
+   "id": "YBUSDT|15m|1|tf|1796444179923",
+   "src": "tf",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.06678,
+   "sl": 0.06509247184564122,
+   "tps": [
+    0.06979898873825649,
+    0.0714989887382565,
+    0.0733589887382565
+   ],
+   "stopPct": 2.526996337763976,
+   "score": 61,
+   "reversal": false,
+   "sentAt": 1796444179923,
+   "chatId": "-1005683656719",
+   "messageId": 2805,
+   "live": false,
+   "trigT": 1796443200000,
+   "dot": false,
+   "trade": 74
+  },
+  {
+   "id": "MARSCOINUSDT|15m|1|tf|1796444183085",
+   "src": "tf",
+   "symbol": "MARSCOINUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.02958,
+   "sl": 0.027801460430134064,
+   "tps": [
+    0.03189858417205362,
+    0.033558584172053624,
+    0.035348584172053624
+   ],
+   "stopPct": 6.012642224022768,
+   "score": 26,
+   "reversal": true,
+   "sentAt": 1796444183085,
+   "chatId": "-1005683656719",
+   "messageId": 2806,
+   "live": false,
+   "trigT": 1796443200000,
+   "dot": false,
+   "trade": 50
   }
  ]
 }
