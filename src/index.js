@@ -105,7 +105,9 @@ export async function main() {
       for (const tf of config.entryTimeframes) for (const src of config.signalSystems) {
         if (src === 'av') continue; // avcı tetikleri aşağıda tüm coinler yüklendikten sonra
         if ((src === 'ssl' || src === 'tf' || src === 'ax' || src === 'bx') && !config.stMainTfs.includes(tf)) continue;
-        const s = evaluate(sym, tf, inds, bench, { ...opts, src });
+        // "Mum 5 dk'dan önce kapandıysa bayat" kontrolü taramanın BAŞLADIĞI ana göre: 152 coin yüklenirken sıranın
+        // sonundakiler 5 dk'yı geçip düşüyordu → komutan "GELMEYEN SİNYAL" diyordu (05.12: ALGO, AKE, EUL, BTC 1sa, AMD 4sa…)
+        const s = evaluate(sym, tf, inds, bench, { ...opts, src, ...(LIVE ? {} : { now: started }) });
         if (s && LIVE) {
           // Canlı modda sadece AÇIK mumda oluşan sinyal onayı (kapanmış mumlar normal taramada gönderildi)
           if (s.triggerBarTime + TF_MS[tf] <= Date.now() || !s.fullConf) continue;
