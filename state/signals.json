@@ -157338,6 +157338,106 @@
    "messageId": 4204,
    "live": false,
    "trade": 89
+  },
+  {
+   "id": "YBUSDT|15m|-1|ssl|1796513424323",
+   "src": "ssl",
+   "symbol": "YBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.05639,
+   "sl": 0.05905,
+   "tps": [
+    0.05360728065077383,
+    0.04979728065077383,
+    0.04772728065077383
+   ],
+   "stopPct": 4.717148430572789,
+   "score": 72,
+   "reversal": false,
+   "sentAt": 1796513424323,
+   "chatId": "-1005683656719",
+   "messageId": 4205,
+   "live": false,
+   "trigT": 1796512500000,
+   "trade": 97
+  },
+  {
+   "id": "SAMSUNGUSDT|15m|-1|tf|1796513427569",
+   "src": "tf",
+   "symbol": "SAMSUNGUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 143.34,
+   "sl": 144.86,
+   "tps": [
+    142.9,
+    142.46,
+    142.02
+   ],
+   "stopPct": 1.060415794614211,
+   "score": 70,
+   "reversal": false,
+   "sentAt": 1796513427569,
+   "chatId": "-1005683656719",
+   "messageId": 4206,
+   "live": false,
+   "trigT": 1796512500000,
+   "trade": 97
+  },
+  {
+   "id": "KITEUSDT|15m|-1|ssl|1796513430808",
+   "src": "ssl",
+   "symbol": "KITEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.09836,
+   "sl": 0.09895,
+   "tps": [
+    0.09672,
+    0.09516,
+    0.09351999999999999
+   ],
+   "stopPct": 0.5998373322488749,
+   "score": 43,
+   "reversal": false,
+   "sentAt": 1796513430808,
+   "chatId": "-1005683656719",
+   "messageId": 4207,
+   "live": false,
+   "trigT": 1796512500000,
+   "trade": 24
+  },
+  {
+   "id": "FIGHTUSDT|15m|1|ssl|1796513434044",
+   "src": "ssl",
+   "symbol": "FIGHTUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.021083,
+   "sl": 0.020819,
+   "tps": [
+    0.024832,
+    0.025989,
+    0.027305
+   ],
+   "stopPct": 1.2521937105725007,
+   "score": 31,
+   "reversal": false,
+   "sentAt": 1796513434044,
+   "chatId": "-1005683656719",
+   "messageId": 4208,
+   "live": false,
+   "trigT": 1796512500000,
+   "trade": 21
   }
  ]
 }
