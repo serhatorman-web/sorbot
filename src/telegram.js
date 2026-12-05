@@ -53,17 +53,24 @@ function volumeSection(sig, meta, ex) {
   L.push(`🧲 Alıcı/Satıcı: ${bar(tb)} %${(tb * 100).toFixed(0)} / %${(100 - tb * 100).toFixed(0)} → ${side}`);
 
   // Açık pozisyon + fiyat
-  if (has(ex.oiChangePct)) {
-    const oiUp = ex.oiChangePct > 0.3;
-    const oiDn = ex.oiChangePct < -0.3;
-    const pUp = (sig.priceChg4 ?? 0) >= 0;
-    let t = '⚪ Yeni para girişi yok, pozisyonlar sabit';
-    if (oiUp && pUp) { t = '🟢 Yeni para giriyor, yükseliş güçlü'; bias++; }
-    else if (oiUp && !pUp) { t = '🔴 Yeni short açılıyor, düşüş güçlü'; bias--; }
-    else if (oiDn && pUp) t = '🟡 Short\'lar kapanıyor (sıkışma), yükseliş zayıf olabilir';
-    else if (oiDn && !pUp) t = '🟡 Long\'lar kapanıyor, düşüş yavaşlayabilir';
-    const sure = { '15m': 'son 1 saat', '1h': 'son 4 saat', '4h': 'son 16 saat' }[sig.tf] || 'son 4 mum';
-    L.push(`📦 Açık pozisyon: <b>${money(ex.oiValue)}</b> (${sure} ${signed(ex.oiChangePct)}) → ${t}`);
+  // Tek açık pozisyon satırı (kullanıcı 05.12: ajan bölümündeki kaldırıldı, "anlamlı anlaşılır olsun"):
+  // 24 saatlik değişim + aynı satırda 24s fiyat değişimi; ±%2 altı "değişiklik yok". 24s verisi yoksa
+  // kısa dönem değişim ±%1 eşikle (eskiden ±%0.3'te -0.35% için bile kesin yorum yazıyordu).
+  const oi24 = sig.avci?.bilgi?.oi24;
+  const oiPct = Number.isFinite(oi24) ? oi24 : ex.oiChangePct;
+  if (has(oiPct)) {
+    const uzun = Number.isFinite(oi24);
+    const esik = uzun ? 2 : 1;
+    const fy = uzun ? (Number.isFinite(meta?.changePct) ? meta.changePct : sig.avci.bilgi.fiyat24 ?? 0) : sig.priceChg4 ?? 0;
+    const sure = uzun ? '24 saatte' : { '15m': 'son 1 saatte', '1h': 'son 4 saatte', '4h': 'son 16 saatte' }[sig.tf] || 'son 4 mumda';
+    const long = sig.dir === 1;
+    let t;
+    if (Math.abs(oiPct) < esik) t = '⚪ Pozisyonlarda belirgin değişiklik yok, piyasa bekliyor';
+    else if (oiPct < 0 && fy < 0) t = `🟡 Long'lar kapanıyor / likide oluyor → düşüş yeni satıştan değil long tasfiyesinden, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı olabilir' : ' · SHORT için düşüşün gücü azalıyor'}`;
+    else if (oiPct < 0) t = `🟡 Short'lar kapanıyor → yükseliş yeni alımdan değil short kapanışından, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı olabilir'}`;
+    else if (fy >= 0) { t = `🟢 Yeni long'lar açılıyor → yükselişe yeni para giriyor, yükseliş güçlü${long ? ' · LONG yönünü destekliyor' : ' · SHORT için ters'}`; bias++; }
+    else { t = `🔴 Yeni short'lar açılıyor → düşüşe yeni para giriyor, düşüş güçlü${long ? ' · LONG için ters' : ' · SHORT yönünü destekliyor'}`; bias--; }
+    L.push(`📦 Açık pozisyon: ${has(ex.oiValue) ? `<b>${money(ex.oiValue)}</b> · ` : ''}${sure} ${signed(oiPct)} (fiyat ${signed(fy)}) → ${t}`);
   }
 
   // Fonlama oranı (funding): vadelide long ve short açanlar arasında 8 saatte bir yapılan ödeme.
@@ -374,22 +381,12 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     // işlem ajanı masadan kaldırıldı (kullanıcı 05.12)
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
   }
-  const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);
   if (b.balinaLS != null && b.kalabalikLS != null) {
     const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';
     const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
     out.push(`🐋 Balinalar L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
   }
-  if (b.oi24 != null) {
-    // Açık pozisyon yorumu (kullanıcı 05.12: "açıklamasını sonuç yaz"): açık pozisyon + fiyat değişimi birlikte
-    const oi = b.oi24, fy = Number.isFinite(meta?.changePct) ? meta.changePct : b.fiyat24 ?? 0; let yorum; // fiyat: mesajdaki 24s değişimle aynı
-    if (Math.abs(oi) < 2) yorum = 'pozisyonlarda belirgin değişiklik yok, piyasa bekliyor';
-    else if (oi < 0 && fy < 0) yorum = `long pozisyonlar kapanıyor / likide oluyor (fiyat ${n(fy, 1)}%) → düşüş yeni short'la değil long tasfiyesiyle, satış baskısı azalabilir${long ? ' · LONG için dönüş fırsatı olabilir' : ' · SHORT için düşüşün gücü azalıyor'}`;
-    else if (oi < 0) yorum = `short pozisyonlar kapanıyor (fiyat ${n(fy, 1)}%) → yükseliş yeni parayla değil short kapanışıyla, kalıcılığı zayıf olabilir${long ? ' · LONG için dikkat' : ' · SHORT için dönüş fırsatı olabilir'}`;
-    else if (fy >= 0) yorum = `yeni long pozisyonlar açılıyor (fiyat ${n(fy, 1)}%) → yükselişe yeni para giriyor, yükseliş güçlü${long ? ' · LONG yönünü destekliyor' : ' · SHORT için ters'}`;
-    else yorum = `yeni short pozisyonlar açılıyor (fiyat ${n(fy, 1)}%) → düşüşe yeni para giriyor, düşüş güçlü${long ? ' · LONG için ters' : ' · SHORT yönünü destekliyor'}`;
-    out.push(`📊 Açık pozisyon 24 saatte ${n(oi, 1)}% → ${yorum}`);
-  }
+  // Açık pozisyon satırı sadece 📊 Hacim ve Para Akışı bölümünde (kullanıcı 05.12: iki satır birbirini tutmuyordu)
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
   // 📰 Haber ajanı satırı ve haber başlıkları masada yazılmaz (kullanıcı 05.12: "bu bölümde böyle gelsin");
   // haber ajanının oyu 📰 Haber ✅/❌ olarak özet satırında, önemli haberler 🚨 SON DAKİKA bölümünde
