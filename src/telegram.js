@@ -1,5 +1,5 @@
 import { config, TF_LABEL, TF_MS, TREND_TFS, GROUP_LABEL, SYMBOL_NAMES } from './config.js';
-import { IND_GROUP, CORE } from './analyze.js';
+import { IND_GROUP, CORE, voteScore } from './analyze.js';
 
 // Bölüm başlıklarının altındaki yatay çizgi (Telegram HTML'de <hr> yok, karakterle çizilir)
 const HR = '━━━━━━━━━━━━━━━━━━';
@@ -92,7 +92,9 @@ function volumeSection(sig, meta, ex) {
     let t = '⚪ Dengeli';
     if (lp >= 65) t = '🟡 Herkes long, aşağı silkeleme riski';
     else if (lp <= 40) t = '🟡 Herkes short, yukarı sıkışma riski';
-    L.push(`⚖️ Long/Short: <b>%${lp.toFixed(0)} / %${(100 - lp).toFixed(0)}</b> → ${t}`);
+    else if (lp >= 55) t = '⚪ Long ağırlıklı, aşırı değil';
+    else if (lp <= 45) t = '⚪ Short ağırlıklı, aşırı değil';
+    L.push(`⚖️ Tüm yatırımcılar Long/Short: <b>%${lp.toFixed(0)} / %${(100 - lp).toFixed(0)}</b> → ${t}`);
   }
 
   const verdict = bias >= 2 ? '🚀 <b>Hacim yükselişi destekliyor, yükseliş gelebilir</b>'
@@ -220,7 +222,7 @@ export function indicatorSection(sig) {
   const icon = (v) => (v === 1 ? '🟢' : v === -1 ? '🔴' : '⚪');
   // Kullanıcı 05.12: grup başlıkları yok, düz liste; QQE MOD, DynaRange ve Hacim bu bölümde yazılmaz
   // (hacim "📊 Hacim ve Para Akışı" bölümündeki 🔊 Mum hacmi satırında). Sayılar listedeki satırlardan.
-  const GIZLI = new Set(['QQE MOD', 'DynaRange', 'Hacim']);
+  const GIZLI = GIZLI_IND;
   const SIRA = ['mom', 'trend', 'flow', 'bench'];
   const gr = (v) => SIRA.indexOf(IND_GROUP[v.name] || 'bench');
   const liste = sig.votes.filter((v) => !GIZLI.has(v.name)).map((v, i) => [v, i]).sort((a, b) => gr(a[0]) - gr(b[0]) || a[1] - b[1]).map((x) => x[0]);
@@ -270,7 +272,17 @@ export function lateText(lt, long) {
   return { q: one('QQE MOD', lt.qqe, lt.qqeBar, QQE_COLOR), dy: one('DynaRange', lt.dyna, lt.dynaSide, DYNA_COLOR) };
 }
 
+// Mesajda gösterilmeyen göstergeler (kullanıcı 05.12: İndikatörler listesi). İşlem skoru ve lehte/aleyhte sayıları
+// mesajdaki listeyle aynı göstergelerden hesaplanır (önceden Teknik ajan "19 lehte", İndikatörler "16 lehte" diyordu).
+const GIZLI_IND = new Set(['QQE MOD', 'DynaRange', 'Hacim']);
+function gorunenOylar(sig) {
+  if (!sig.votes?.length) return sig;
+  const v = sig.votes.filter((x) => !GIZLI_IND.has(x.name));
+  if (!v.length) return sig;
+  return { ...sig, votes: v, agree: v.filter((x) => x.vote === sig.dir).length, oppose: v.filter((x) => x.vote === -sig.dir).length, ...(sig.trade ? { trade: voteScore(v, sig.dir) } : {}) };
+}
 export function formatSignal(sig, meta) {
+  sig = gorunenOylar(sig);
   const d = decimals(meta.tickSize, sig.entry);
   const f = (x) => x.toFixed(d);
   const pct = (x) => (((x - sig.entry) / sig.entry) * 100 * sig.dir).toFixed(2);
@@ -376,7 +388,7 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
     out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${M.onay} onay / ${M.red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
     out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
-      out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (${t >= 0 ? '+' : ''}${t.toFixed(2)})${sig.trade ? ` · işlem skoru <b>${sig.trade.total}/100</b> (${sig.agree} lehte / ${sig.oppose} aleyhte)` : ''}`); } // skor teknik ajanda (kullanıcı 05.12)
+      out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'} (derece ${(long ? t : -t) >= 0 ? '+' : ''}${(long ? t : -t).toFixed(2)}; -1 güçlü sat … +1 güçlü al)${sig.trade ? ` · işlem skoru <b>${sig.trade.total}/100</b> (${sig.agree} lehte / ${sig.oppose} aleyhte)` : ''}`); } // skor teknik ajanda (kullanıcı 05.12)
     // likidasyon ajanı satırı 💧 LİKİDASYON HARİTASI bölümünde (kullanıcı 05.12)
     // işlem ajanı masadan kaldırıldı (kullanıcı 05.12)
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
@@ -384,7 +396,8 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
   if (b.balinaLS != null && b.kalabalikLS != null) {
     const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';
     const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
-    out.push(`🐋 Balinalar L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
+    const yz = (r) => Math.round((100 * r) / (1 + r)); // L/S oranı → long yüzdesi (1.51 = %60 long / %40 short)
+    out.push(`🐋 Balinalar (büyük hesaplar): <b>%${yz(b.balinaLS)} long / %${100 - yz(b.balinaLS)} short</b> (${bal}) · tüm yatırımcılar: %${yz(b.kalabalikLS)} long / %${100 - yz(b.kalabalikLS)} short (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ' · ikisi aynı tarafta'}`);
   }
   // Açık pozisyon satırı sadece 📊 Hacim ve Para Akışı bölümünde (kullanıcı 05.12: iki satır birbirini tutmuyordu)
   // Likidasyon haritası ayrı bölümde (kullanıcı 05.12 akşam: "likidasyon haritası diye bir bölüm aç") → liqSection
@@ -418,7 +431,7 @@ function liqSection(sig, long, fp = (x) => String(x)) {
   }
   // Seviye seviye liste (🟥/🟩 satırları) kaldırıldı, sadece özet (kullanıcı 05.12: mesaj tek parça sığsın, "böyle olsun")
   out.push(`📊 Toplam <b>${usd(tum)}</b> · 🟢 Long (altta) ${usd(H.altUsd)} %${Math.round((100 * H.altUsd) / tum)} · 🔴 Short (üstte) ${usd(H.ustUsd)} %${Math.round((100 * H.ustUsd) / tum)}`);
-  if (enb) out.push(`🎯 En büyük tek seviye: <code>${fp(enb.fiyat)}</code> ${usd(enb.usd)} (${yp(enb)})`);
+  if (enb) out.push(`🎯 En büyük tek seviye: <code>${fp(enb.fiyat)}</code> · ${usd(enb.usd)} ${H.ustKilit.includes(enb) ? 'short' : 'long'} likidasyonu (girişten ${yp(enb)})`);
   return out;
 }
 
@@ -436,7 +449,7 @@ function ignitionPlan(sig, f, pct, long) {
   const notes = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
   sig.tps.forEach((tp, i) => L.push(`${NUMS[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${lv ? ` · ${esc(lv.tpLabels[i])}` : notes[i] ? ` · ${notes[i]}` : ''}`));
   // Stop TP'lerden sonra; Risk/Ödül ve kaldıraç satırı kaldırıldı (kullanıcı 02.12)
-  L.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} ${long ? 'altı' : 'üstü'}` : `kırılan seviyenin ${long ? 'altı' : 'üstü'}`}; fiyat geri dönerse hareket başarısız`);
+  L.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} · stop bu seviyenin ${long ? 'altında' : 'üstünde'}` : `kırılan seviyenin ${long ? 'altı' : 'üstü'}`}; fiyat geri dönerse hareket başarısız`);
   L.push('⏱️ Sinyal ~15 dk geçerli. Ani hareketlerde fitil sık olur; stopu mutlaka koy.');
   return L;
 }
@@ -463,7 +476,7 @@ function standardPlan(sig, f, pct, long) {
   const tpNote = ['ilk kâr al, stopu girişe çek', 'kârın bir kısmını daha al', 'ana hedef'];
   const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
   sig.tps.forEach((tp, i) => lines.push(`${nums[i] || '✅'} TP${i + 1}: <code>${f(tp)}</code> <b>(+${pct(tp)}%)</b>${lv ? ` · ${esc(lv.tpLabels[i])}` : tpNote[i] && sig.tps.length === 3 ? ` · ${tpNote[i]}` : ''}`));
-  lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} ${long ? 'altı' : 'üstü'}` : `son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`}`);
+  lines.push(`🛑 Stop: <code>${f(sig.sl)}</code> <b>(-${sig.stopPct.toFixed(2)}%)</b> · ${lv ? `${esc(lv.slLabel)} · stop bu seviyenin ${long ? 'altında' : 'üstünde'}` : `son 10 mumun ${long ? 'dibinin altı' : 'tepesinin üstü'}`}`);
   // Risk/Ödül ve kaldıraç satırları kullanıcı isteğiyle kaldırıldı (02.12)
   return lines;
 }

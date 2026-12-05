@@ -60,7 +60,7 @@ export function srZones(inds, tf, endT, atr, look = LOOK) {
 export function zoneLabel(z, role) {
   const parts = [];
   if (z.tfs.length) parts.push(`${z.tfs.map((x) => TFL[x]).join('+')} ${role}`);
-  if (z.n >= 2) parts.push(`${z.n} test`);
+  if (z.n >= 2) parts.push(`${z.n} kez test edilmiş`); // kullanıcı 05.12: sayılar anlamlı olsun
   if (z.day) parts.push(z.day);
   return parts.join(' · ') || role;
 }
@@ -106,7 +106,7 @@ export function srPlan(inds, tf, endT, dir, E, a, minStr = 2) {
     const past = (z) => (edge2(z) - dir * 0.1 * a - minP) * dir >= 0;
     const z = ahead.find((x) => x.str >= minStr && past(x)) || ahead.find(past) || farAhead.find(past);
     if (z) { tps.push(edge2(z) - dir * 0.1 * a); tpLabels.push(zoneLabel(z, dir === 1 ? 'direnç' : 'destek')); }
-    else { tps.push(minP); tpLabels.push(`${m}R hedefi (${dir === 1 ? 'üstünde' : 'altında'} seviye yok)`); }
+    else { tps.push(minP); tpLabels.push(`riskin ${m} katı hedef (${dir === 1 ? 'üstünde' : 'altında'} seviye yok)`); }
     prev = tps[tps.length - 1];
   }
   // Geri çekilme girişi: girişin arkasında, stoptan önce, 0.2–1.5 ATR uzaklıktaki güçlü bölgenin kenarı
