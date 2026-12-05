@@ -79,7 +79,49 @@ export async function haberRadar(saat = 24) {
   return sonuc;
 }
 
+// SON DAKİKA · ÖNEMLİ HABER (kullanıcı 05.12: "Nvidia haberi gibi, yapay zekâ şifreleme, kuantum bilgisayarların şifreleri kırması gibi
+// çok önemli haberler son dakika olsun"; BTC ve Nvidia hisseleri bu tür haberlerden sonra çöktü).
+// Piyasayı topluca etkileyebilecek olay türleri. yon: olası etki (-1 olumsuz, +1 olumlu, 0 → başlığın duygusundan)
+const PARA = /\$\s?\d[\d.,]*\s?(m|mn|million|b|bn|billion)\b/i;
+const REHBER = /^(what is|what are|how to|how does|why |explained|guide|morning minute|opinion|podcast|weekly|this week)/i;
+const KRITIK = [
+  { konu: 'Kuantum bilgisayar · şifreleme tehdidi', yon: -1, t: (b) => /\bquantum\b/i.test(b) && /(bitcoin|btc|crypto|encrypt|cryptograph|wallet|private keys?|rsa|ecdsa|sha-?256|break|crack|threat|q-day|satoshi)/i.test(b) },
+  { konu: 'Yapay zekâ · şifre/güvenlik tehdidi', yon: -1, t: (b) => /\b(ai|a\.i\.|artificial intelligence|llm|gpt|claude|gemini)\b/i.test(b) && /(encrypt|cryptograph|private keys?|seed phrases?|crack\w*|password|zero-day|vulnerabilit\w+|exploit\w*)/i.test(b) },
+  { konu: 'Nvidia / yapay zekâ hisseleri', yon: 0, t: (b) => /\bnvidia\b/i.test(b) && /(plung\w*|crash\w*|tumbl\w*|sink\w*|sank|slump\w*|sell-?off|soar\w*|surg\w*|record|earnings|guidance|miss(es|ed)?|beats?|export (ban|curbs?|controls?|restrictions?)|china|ai bubble|wipe[sd]? out)/i.test(b) },
+  { konu: 'Büyük hack / fon çalınması', yon: -1, t: (b) => /(hack\w*|exploit\w*|drain\w*|stolen|breach\w*)/i.test(b) && (PARA.test(b) || /(binance|coinbase|bybit|okx|kraken|bridge|exchange)/i.test(b)) },
+  { konu: 'Borsa / kripto sert hareket', yon: 0, t: (b) => /\b(bitcoin|btc|crypto|ether|stocks?|nasdaq|wall street|s&p|dow)\b/i.test(b) && /(crash\w*|plung\w*|tumbl\w*|bloodbath|sell-?off|capitulat\w*|wipe[sd]? out|liquidations? (top|hit|surge|exceed)\w*|all-time high|record high|soar\w*)/i.test(b) },
+  { konu: 'FED / faiz kararı', yon: 0, t: (b) => /\b(fed|fomc|powell|federal reserve)\b/i.test(b) && /\b(cuts?|hikes?|holds?|raises?|emergency|decision|surprise)\b/i.test(b) },
+  { konu: 'ETF kararı', yon: 0, t: (b) => /\betfs?\b/i.test(b) && /(approv\w+|reject\w*|den(y|ies|ied)|record (inflows?|outflows?))/i.test(b) },
+  { konu: 'Regülasyon / dava', yon: -1, t: (b) => /\b(sec|cftc|doj|white house|congress)\b/i.test(b) && /\b(sues?|charges?|lawsuit|bans?|banned|crackdown|arrest\w*|indict\w*)\b/i.test(b) },
+  { konu: 'Borsa / stablecoin krizi', yon: -1, t: (b) => /(halt\w* withdrawals?|suspend\w* withdrawals?|insolven\w*|bankrupt\w*|depeg\w*|loses? (its )?peg)/i.test(b) },
+  { konu: 'Savaş / jeopolitik', yon: -1, t: (b) => /\b(war(?! mode)|missiles?|invasion|invades?|nuclear (strike|attack)|airstrikes?|martial law)\b/i.test(b) },
+  { konu: 'Gümrük vergisi / ticaret savaşı', yon: -1, t: (b) => /\btariffs?\b/i.test(b) && /(trump|china|impose\w*|hike\w*|retaliat\w*)/i.test(b) },
+  { konu: 'Devlet Bitcoin rezervi', yon: 1, t: (b) => /(strategic bitcoin reserve|bitcoin reserve)/i.test(b) },
+];
+// Ham başlıklar (sınıflamasız): radarın kaynakları + CoinDesk + S&P 500
+async function hamBasliklar() {
+  const out = [];
+  const bn = await oku('https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20', true);
+  for (const c of bn?.data?.catalogs || []) if ([48, 49, 161].includes(c.catalogId)) for (const a of c.articles || []) out.push({ kaynak: `Binance · ${c.catalogName}`, baslik: a.title, zaman: a.releaseDate, link: `https://www.binance.com/en/support/announcement/${a.code}` });
+  const akis = [['https://cointelegraph.com/rss', 'Cointelegraph'], ['https://decrypt.co/feed', 'Decrypt'], ['https://www.coindesk.com/arc/outboundfeeds/rss/', 'CoinDesk'], ['https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,QQQ,BTC-USD,%5EGSPC&region=US&lang=en-US', 'Yahoo Finance']];
+  for (const x of await Promise.all(akis.map(([u]) => oku(u)))) { const k = akis.shift()[1]; if (x) out.push(...rss(x, k)); }
+  return out;
+}
+// Son 'dk' dakikadaki kritik başlıklar (en yeni önce)
+export async function sonDakika(dk = 90) {
+  const sinir = Date.now() - dk * 60e3; const gor = new Set(); const out = [];
+  for (const h of (await hamBasliklar()).sort((a, b) => b.zaman - a.zaman)) {
+    const key = h.baslik.toLowerCase();
+    if (!h.zaman || h.zaman < sinir || gor.has(key)) continue; gor.add(key);
+    if (REHBER.test(h.baslik)) continue; // açıklama/rehber yazısı son dakika değil
+    const k = KRITIK.find((r) => r.t(h.baslik)); if (!k) continue;
+    out.push({ ...h, konu: k.konu, yon: k.yon || duygu(h.baslik), sert: SERT.test(h.baslik) });
+  }
+  return out;
+}
+
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('src/haber.js')) {
+  if (process.argv[2] === 'son') { for (const h of await sonDakika(Number(process.argv[3] || 1440))) console.log(`🚨 ${new Date(h.zaman).toISOString().slice(5, 16)} · ${h.konu} · ${h.yon > 0 ? '🟢' : h.yon < 0 ? '🔴' : '⚪'} · ${h.kaynak} · ${h.baslik}`); process.exit(0); }
   const r = await haberRadar(Number(process.argv[2] || 24));
   const ik = { 'kripto-olumsuz': '🔴', 'kripto-olumlu': '🟢', makro: '🌐' };
   console.log(`Haber radarı · son ${process.argv[2] || 24} saat · ${r.length} önemli başlık`);
