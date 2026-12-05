@@ -419,14 +419,19 @@ function liqSection(sig, long, fp = (x) => String(x)) {
   const LK = sig.avci.masa?.likidasyon;
   if (LK) {
     const ters = long ? 'alttaki long' : 'üstteki short', hedef = long ? 'üstte short' : 'altta long';
-    const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`, h = `hedefte likidasyon var (${hedef} likidasyonları ağır)`;
-    out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : '➖'} ${LK.durum === 'ikisi' ? g + ' + ' + h : LK.durum === 'giris' ? g : LK.durum === 'hedef' ? h : 'belirgin likidasyon durumu yok'}`);
+    const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`;
+    // Hedef yönü ağır = geçmiş sinyallerde kötü (TP1 %33 / diğerleri %49, 05.12 testi) → ✅ değil ⚠️ bilgi; dengeli ise nedeni yazılır
+    const tersAgir = long ? H.altUsd > H.ustUsd * 1.3 : H.ustUsd > H.altUsd * 1.3;
+    const h2 = `${hedef} likidasyonları ağır (hedef yönünde) · geçmiş sinyallerde bu durumda TP1'e ulaşma düşük (%33, diğerlerinde %49)`;
+    const yok = tersAgir ? `${long ? 'altta long' : 'üstte short'} likidasyonları ağır (işlemin ters yönünde), son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
+    out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : LK.durum === 'hedef' || LK.durum === 'ikisi' ? '⚠️' : '➖'} ${LK.durum === 'ikisi' ? g + ' · ' + h2 : LK.durum === 'giris' ? g : LK.durum === 'hedef' ? h2 : yok}`);
   }
   for (const [ad, L] of [['24 saat', H]]) { // sadece 24 saat (kullanıcı 05.12: 7 günlük kaldırıldı)
     if (!L || L.ustUsd + L.altUsd <= 0) continue;
     const yukari = L.ustUsd > L.altUsd * 1.3, asagi = L.altUsd > L.ustUsd * 1.3;
-    out.push(`🧭 ${ad}: ${yukari ? (long ? `✅ <b>${side} haritaya uyumlu</b> · üstte short likidasyonları ağır` : `⚠️ <b>${side} haritaya ters</b> · üstte short likidasyonları ağır`)
-      : asagi ? (!long ? `✅ <b>${side} haritaya uyumlu</b> · altta long likidasyonları ağır` : `⚠️ <b>${side} haritaya ters</b> · altta long likidasyonları ağır`)
+    // ✅ uyumlu / ⚠️ ters yorumu kaldırıldı: veri tersini gösterdi (05.12 testi), satır sadece haritanın ne gösterdiğini yazar
+    out.push(`🧭 ${ad}: ${yukari ? `⬆️ <b>Üstte short likidasyonları ağır</b> · ${side} için ${long ? 'hedef' : 'ters'} yönde`
+      : asagi ? `⬇️ <b>Altta long likidasyonları ağır</b> · ${side} için ${long ? 'ters' : 'hedef'} yönde`
         : '↕️ <b>İki yönlü</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir'}`);
   }
   // Seviye seviye liste (🟥/🟩 satırları) kaldırıldı, sadece özet (kullanıcı 05.12: mesaj tek parça sığsın, "böyle olsun")

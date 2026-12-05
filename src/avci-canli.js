@@ -196,7 +196,9 @@ export async function avciBilgi(sigs, get) {
       const lehte = s.dir === 1 ? H.ustUsd > H.altUsd * 1.3 : H.altUsd > H.ustUsd * 1.3;
       const giris = M.likidasyon.durum === 'giris' || M.likidasyon.durum === 'ikisi';
       const durum = giris && lehte ? 'ikisi' : giris ? 'giris' : lehte ? 'hedef' : null;
-      M.likidasyon = { ...M.likidasyon, durum, oy: durum === 'ikisi' || durum === 'hedef' || (durum === 'giris' && s.tf === '4h') ? 1 : 0 };
+      // 'hedef' artık onay DEĞİL (kullanıcı 05.12 'doğrusu neyse'): 1931 SSL/TrendFlex sinyalinde (02-05.12) hedef yönü ağırken
+      // TP1 %33, diğerlerinde %49 (15dk %35/%48, 1sa %24/%52). Red de vermez (kullanıcı: likidasyon ajanı red/veto yok). Test: tools/likidasyon-test.mjs
+      M.likidasyon = { ...M.likidasyon, durum, oy: giris && s.tf === '4h' ? 1 : 0 };
       M.o.likidasyon = M.likidasyon.oy; M.onay = Object.values(M.o).filter((x) => x === 1).length; M.red = Object.values(M.o).filter((x) => x === -1).length;
     }
   }
