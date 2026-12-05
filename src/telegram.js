@@ -352,7 +352,7 @@ export function formatSignal(sig, meta) {
   if (ign) { const il = lines.find((x) => x.startsWith('⚡ Son')); if (il) short.push(il); }
   const core = sig.mstat ? `onay ${sig.mstat.core.length}/4` : '';
   short.push(sig.src === 'av'
-    ? `${long ? '🟢' : '🔴'} <b>GENERAL AVCI ${long ? 'AL' : 'SAT'}</b> · ${avciTier(sig.avci.q)} · ${tfText} mum kapanışı`
+    ? `${long ? '🟢' : '🔴'} <b>AVCI ${long ? 'AL' : 'SAT'}</b> · ${avciTier(sig.avci.q)} · ${tfText} mum kapanışı`
     : sig.src === 'bx'
     ? `${long ? '🟢' : '🔴'} <b>B-XTRENDER ${long ? 'AL · yeşil nokta' : 'SAT · kırmızı nokta'}</b> · ${tfText} mum kapanışı`
     : sig.src === 'ax'
@@ -377,7 +377,7 @@ const avciTier = (q) => (q <= 1 ? '💎 ÇOK GÜÇLÜ' : q <= 2 ? '💪 GÜÇLÜ
 // General AVCI bölümü: modelin gördüğü öne çıkan durumlar + modele henüz giremeyen vadeli veriler ve haberler (bilgi/uyarı)
 function avciSection(sig, long) {
   const a = sig.avci; const b = a.bilgi || {}; const side = long ? 'LONG' : 'SHORT';
-  const out = ['🧠 <b>General AVCI</b>', HR];
+  const out = ['🧠 <b>AVCI</b>', HR];
   out.push(`🎯 Setup olasılığı <b>%${(a.p * 100).toFixed(0)}</b> · tüm coinler arasında en iyi <b>%${a.q}</b> · ${avciTier(a.q)}`);
   const n = (x, d = 2) => (x >= 0 ? '+' : '') + x.toFixed(d);
   if (b.balinaLS != null && b.kalabalikLS != null) {
