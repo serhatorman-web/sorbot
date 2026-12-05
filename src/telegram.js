@@ -387,8 +387,11 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
   if (a.masa) {
     const M = a.masa; const isr = (x) => (x === 1 ? '✅' : x === -1 ? '❌' : '➖');
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı', kovalama: 'geç kalınmış kovalama (güçlü momentum)' };
-    out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${M.onay} onay / ${M.red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
-    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
+    // 💧 Likidasyon özet satırından kaldırıldı (kullanıcı 05.12 gece: "kafa karıştırıyor"); onay/red sayıları gösterilen ajanlardan
+    const goster = Object.entries(M.o).filter(([k]) => k !== 'likidasyon').map(([, v]) => v);
+    const onay = goster.filter((x) => x === 1).length, red = goster.filter((x) => x === -1).length;
+    out.push(a.kaynak === 'masa' ? `🤝 Ajanlar: <b>${onay} onay / ${red} red</b> <i>(bilgi, sinyali elemez)</i>` : `🤝 <b>Ajanlar masası onayladı</b> · ${onay} onay / ${red} red · <i>${esc(M.kural)}</i>`);
+    out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 🔊 Hacim ${isr(M.o.hacim)} · 📰 Haber ${isr(M.o.haber)} · 📊 Teknik ${isr(M.o.teknik)}`);
     if (M.teknik != null) { const t = M.teknik; const ad = t > 0.5 ? 'GÜÇLÜ AL' : t > 0.2 ? 'AL' : t < -0.5 ? 'GÜÇLÜ SAT' : t < -0.2 ? 'SAT' : 'NÖTR';
       out.push(`📊 Teknik ajan (tüm göstergeler, TradingView derecelendirmesi gibi): <b>${long ? ad : ad.replace('AL', 'X').replace('SAT', 'AL').replace('X', 'SAT')}</b> · ${side} yönüne ${t > 0.2 ? 'uygun' : t < -0.2 ? 'ters' : 'nötr'}${sig.trade ? ` · işlem skoru <b>${sig.trade.total}/100</b> (${sig.agree} lehte / ${sig.oppose} aleyhte)` : ''}`); } // skor teknik ajanda (kullanıcı 05.12)
     // likidasyon ajanı satırı 💧 LİKİDASYON HARİTASI bölümünde (kullanıcı 05.12)
@@ -411,40 +414,18 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
 // 💧 LİKİDASYON HARİTASI bölümü (kullanıcı 05.12, Coinglass ısı haritası gibi): kilit seviyeler yukarı (short) / aşağı (long), toplamlar, uyum
 // Kaynak: Binance açık pozisyon geçmişinden tahmini harita (10x/25x/50x/100x kaldıraçla açılan pozisyonların likidasyon fiyatları)
 function liqSection(sig, long, fp = (x) => String(x)) {
-  const b = sig.avci.bilgi; const H = b.harita; const side = long ? 'LONG' : 'SHORT'; const out = [];
+  const b = sig.avci.bilgi; const H = b.harita; const out = [];
   if (!H || H.ustUsd + H.altUsd <= 0) return out;
   const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + 'B$' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M$' : (x / 1e3).toFixed(0) + 'K$');
   const E = sig.entry || H.fiyat; const yp = (x) => { const p = (x.fiyat / E - 1) * 100; return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`; }; // yüzdeler giriş fiyatına göre
   const tum = H.ustUsd + H.altUsd; const enb = [...H.ustKilit, ...H.altKilit].sort((x, y) => y.usd - x.usd)[0];
   out.push('💧 <b>LİKİDASYON HARİTASI</b> · 24 saat', HR);
-  // Likidasyon ajanı bu bölümde (kullanıcı 05.12: "ajanı buraya ata")
-  const LK = sig.avci.masa?.likidasyon;
-  if (LK) {
-    const ters = long ? 'alttaki long' : 'üstteki short', hedef = long ? 'üstte short' : 'altta long';
-    const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`;
-    // Hedef yönü ağır = geçmiş sinyallerde kötü (TP1 %33 / diğerleri %49, 05.12 testi) → ✅ değil ⚠️ bilgi; dengeli ise nedeni yazılır
-    const tersAgir = long ? H.altUsd > H.ustUsd * 1.3 : H.ustUsd > H.altUsd * 1.3;
-    const h2 = `hedef yönünde ${hedef} likidasyonları ağır · geçmişte bu durumda TP1 oranı düşük (%33 / %49)`;
-    // İki yönlü haritada en yüksek yığın nerede, işlem için ne anlama geliyor (kullanıcı 05.12: "yüksek nerede varsa onu önersin")
-    let oneri = '';
-    if (enb && !(H.ustUsd > H.altUsd * 1.3) && !(H.altUsd > H.ustUsd * 1.3)) {
-      const ust = H.ustKilit.includes(enb), lehte = ust === long;
-      const stopArasi = !lehte && Number.isFinite(sig.sl) && (long ? enb.fiyat >= sig.sl : enb.fiyat <= sig.sl);
-      const yorum = lehte ? 'hedef tarafında: fiyat oraya çekilebilir'
-        : stopArasi ? '⚠️ giriş-stop arasında: fiyat önce oraya uğrayıp dönebilir'
-          : 'stopun ötesinde: oraya giderse stop olur';
-      oneri = `iki yönlü · 🎯 en büyük yığın ${ust ? 'üstte' : 'altta'} → ${yorum}`;
-    }
-    const yok = tersAgir ? `ters yönde ${long ? 'altta long' : 'üstte short'} likidasyonları ağır, son 4 saatte süpürme yok` : oneri ? `${oneri} · son 4 saatte süpürme yok` : 'harita dengeli, son 4 saatte süpürme yok';
-    out.push(`🤖 Likidasyon ajanı: ${LK.oy === 1 ? '✅' : LK.durum === 'hedef' || LK.durum === 'ikisi' ? '⚠️' : '➖'} ${LK.durum === 'ikisi' ? g + ' · ' + h2 : LK.durum === 'giris' ? g + (oneri ? ' · ' + oneri : '') : LK.durum === 'hedef' ? h2 : yok}`);
-  }
+  // 🤖 Likidasyon ajanı satırı kaldırıldı (kullanıcı 05.12 gece: "ajan yorum yapmasın, kafa karıştırıyor"); bölüm sadece veriyi yazar
   for (const [ad, L] of [['24 saat', H]]) { // sadece 24 saat (kullanıcı 05.12: 7 günlük kaldırıldı)
     if (!L || L.ustUsd + L.altUsd <= 0) continue;
     const yukari = L.ustUsd > L.altUsd * 1.3, asagi = L.altUsd > L.ustUsd * 1.3;
     // ✅ uyumlu / ⚠️ ters yorumu kaldırıldı: veri tersini gösterdi (05.12 testi), satır sadece haritanın ne gösterdiğini yazar
-    out.push(`🧭 ${ad}: ${yukari ? `⬆️ <b>Üstte short likidasyonları ağır</b> · ${side} için ${long ? 'hedef' : 'ters'} yönde`
-      : asagi ? `⬇️ <b>Altta long likidasyonları ağır</b> · ${side} için ${long ? 'ters' : 'hedef'} yönde`
-        : '↕️ <b>İki yönlü</b> · üstte ve altta benzer yığın, fiyat önce yakın olanı alabilir'}`);
+    out.push(`🧭 ${ad}: ${yukari ? '⬆️ <b>Üstte short likidasyonları ağır</b>' : asagi ? '⬇️ <b>Altta long likidasyonları ağır</b>' : '↕️ <b>İki yönlü</b> · üstte ve altta benzer yığın'}`);
   }
   // Seviye seviye liste (🟥/🟩 satırları) kaldırıldı, sadece özet (kullanıcı 05.12: mesaj tek parça sığsın, "böyle olsun")
   out.push(`📊 Toplam <b>${usd(tum)}</b> · 🟢 Long (altta) ${usd(H.altUsd)} %${Math.round((100 * H.altUsd) / tum)} · 🔴 Short (üstte) ${usd(H.ustUsd)} %${Math.round((100 * H.ustUsd) / tum)}`);
