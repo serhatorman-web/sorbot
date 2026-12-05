@@ -151623,6 +151623,106 @@
    "live": false,
    "trigT": 1796500800000,
    "trade": 29
+  },
+  {
+   "id": "PIEVERSEUSDT|15m|1|ssl|1796503530247",
+   "src": "ssl",
+   "symbol": "PIEVERSEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 2.974,
+   "sl": 2.8657058315897186,
+   "tps": [
+    3.1252058315897187,
+    3.286505831589719,
+    3.3588058315897187
+   ],
+   "stopPct": 3.64136410256495,
+   "score": 64,
+   "reversal": false,
+   "sentAt": 1796503530247,
+   "chatId": "-1005683656719",
+   "messageId": 3925,
+   "live": false,
+   "trigT": 1796502600000,
+   "trade": 95
+  },
+  {
+   "id": "LITUSDT|15m|-1|ssl|1796503533520",
+   "src": "ssl",
+   "symbol": "LITUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 2.0841,
+   "sl": 2.132762383047488,
+   "tps": [
+    2.029562383047488,
+    1.9747623830474876,
+    1.9381128508575354
+   ],
+   "stopPct": 2.334935130151536,
+   "score": 41,
+   "reversal": false,
+   "sentAt": 1796503533520,
+   "chatId": "-1005683656719",
+   "messageId": 3926,
+   "live": false,
+   "trigT": 1796502600000,
+   "trade": 47
+  },
+  {
+   "id": "MSFTUSDT|15m|1|ssl|1796503536756",
+   "src": "ssl",
+   "symbol": "MSFTUSDT",
+   "group": "NASDAQ",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 447.01,
+   "sl": 446.4893440128543,
+   "tps": [
+    447.7893440128543,
+    448.4293440128543,
+    448.68967200642714
+   ],
+   "stopPct": 0.11647524376315686,
+   "score": 19,
+   "reversal": true,
+   "sentAt": 1796503536756,
+   "chatId": "-1005683656719",
+   "messageId": 3927,
+   "live": false,
+   "trigT": 1796502600000,
+   "trade": 55
+  },
+  {
+   "id": "1000LUNCUSDT|15m|1|ssl|1796503540021",
+   "src": "ssl",
+   "symbol": "1000LUNCUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0356,
+   "sl": 0.035286323030074895,
+   "tps": [
+    0.035966323030074895,
+    0.0362663230300749,
+    0.0366363230300749
+   ],
+   "stopPct": 0.881115084059282,
+   "score": 12,
+   "reversal": true,
+   "sentAt": 1796503540021,
+   "chatId": "-1005683656719",
+   "messageId": 3928,
+   "live": false,
+   "trigT": 1796502600000,
+   "trade": 24
   }
  ]
 }
