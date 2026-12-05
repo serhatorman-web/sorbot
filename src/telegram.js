@@ -378,7 +378,7 @@ function avciSection(sig, long, fp = (x) => String(x), meta = null) {
   if (b.balinaLS != null && b.kalabalikLS != null) {
     const bal = b.balinaLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı', kal = b.kalabalikLS > 1 ? 'long ağırlıklı' : 'short ağırlıklı';
     const ters = (b.balinaLS > 1) !== (b.kalabalikLS > 1);
-    out.push(`🐋 Büyük oyuncular L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
+    out.push(`🐋 Balinalar L/S <b>${b.balinaLS.toFixed(2)}</b> (${bal}) · kalabalık ${b.kalabalikLS.toFixed(2)} (${kal})${ters ? ' · ⚠️ balinalar kalabalığın tersinde' : ''}`);
   }
   if (b.oi24 != null) {
     // Açık pozisyon yorumu (kullanıcı 05.12: "açıklamasını sonuç yaz"): açık pozisyon + fiyat değişimi birlikte
