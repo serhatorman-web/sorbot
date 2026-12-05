@@ -93,8 +93,8 @@ let SON_LQ = null; // likidasyon haritası: [hedef3, risk3, hedef8, risk8] (vade
 let SON_AJAN = null; // son features çağrısının ajan oyları (DROP'tan önce, tüm özelliklerle)
 function features(tf, D, i, dir, trg, stopPct = 0) {
   const f = avciFeatures(CTX, tf, D, i, dir, trg);
-  SON_LQ = Number.isFinite(f.likit_hedef8) ? [f.likit_hedef3, f.likit_risk3, f.likit_hedef8, f.likit_risk8, f.likit_hedef3_24, f.likit_risk3_24, f.likit_hedef8_24, f.likit_risk8_24] : null;
-  { const m = ajanMasasi(f, stopPct); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
+  SON_LQ = Number.isFinite(f.likit_hedef8) ? [f.likit_hedef3, f.likit_risk3, f.likit_hedef8, f.likit_risk8, f.likit_hedef3_24, f.likit_risk3_24, f.likit_hedef8_24, f.likit_risk8_24, f.likit_supurme4 ?? 0, f.likit_supurme_mik4 ?? 0, f.likit_supurme8 ?? 0, f.likit_supurme_mik8 ?? 0] : null;
+  { const m = ajanMasasi(f, stopPct, null, tf); SON_AJAN = Int8Array.from([...AJANLAR.map((k) => m.o[k]), m.veto.length ? 1 : 0, m.setup.tip ? SETUP_KOD[m.setup.tip] : m.setup.kovalama ? -1 : 0]); }
   for (const p of DROP) for (const key of Object.keys(f)) if (key.startsWith(p)) delete f[key]; // DROP=önek1,önek2 → bu özellikleri çıkar
   if (!FEAT) FEAT = Object.keys(f);
   return vector(f, FEAT);
@@ -259,6 +259,17 @@ for (const tf of TFS) {
     console.log(`-- Likidasyon ajanı (avcının en iyi %${HVL}'u, likidasyon verisi olan son ~30 gün; 7G = son 7 günün pozisyonları, 24S = son 24 saatin) --`);
     line('  avcı tek başına', H(() => true)); line('  masa (şimdiki kural)', H(KURAL));
     for (const [ad, oy] of V) { line(`  ${ad} ONAY`, H((d) => oy(d) === 1)); line(`  ${ad} RED`, H((d) => oy(d) === -1)); line(`  ${ad} masa+likidasyon vetosu`, H((d) => KURAL(d) && oy(d) !== -1)); line(`  ${ad} masa+likidasyon onayı şart`, H((d) => KURAL(d) && oy(d) === 1)); }
+    // Üç durumlu ajan (kullanıcı 05.12): giriş likidasyon bölgesinde (ters taraftaki yığın süpürüldü) / hedefte likidasyon (mıknatıs) / ikisi; yoksa ve mıknatıs tersse red
+    for (const [sk, sf, sm] of [[4, 0.3, 0.002], [4, 0.5, 0.002], [8, 0.3, 0.002], [8, 0.5, 0.002], [8, 0.5, 0.005], [4, 0.3, 0]]) {
+      const giris = (d) => d.lq[sk === 4 ? 8 : 10] >= sf && d.lq[sk === 4 ? 9 : 11] > sm;
+      for (const me of [0.2, 0.4]) {
+        const hedef = (d) => m8(d) > me;
+        const oy = (d) => (giris(d) || hedef(d) ? 1 : m8(d) < -me ? -1 : 0);
+        const ad = `3D süpürme ${sk}s ≥%${sf * 100} (>${sm}) · mıknatıs ${me}`;
+        line(`  ${ad} SADECE GİRİŞ`, H((d) => giris(d) && !hedef(d))); line(`  ${ad} SADECE HEDEF`, H((d) => hedef(d) && !giris(d))); line(`  ${ad} İKİSİ`, H((d) => giris(d) && hedef(d)));
+        line(`  ${ad} ONAY`, H((d) => oy(d) === 1)); line(`  ${ad} RED`, H((d) => oy(d) === -1)); line(`  ${ad} masa+onay şart`, H((d) => KURAL(d) && oy(d) === 1));
+      }
+    }
   }
   // kademeli sinyal: %1 ÇOK GÜÇLÜ, %1-2 GÜÇLÜ, %2-5 NORMAL (aynı coin/yönde bekleme süresi tüm kademelerde ortak)
   { const a = pick(tests, (d) => d.q <= 5, tf); for (const [ad, lo, hi] of [['ÇOK GÜÇLÜ (%1)', 0, 1], ['GÜÇLÜ (%1-2)', 1, 2], ['NORMAL (%2-5)', 2, 5]]) line(`  ${ad}`, a.filter((d) => d.q > lo && d.q <= hi)); }

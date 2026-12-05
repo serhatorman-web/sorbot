@@ -381,6 +381,12 @@ function avciSection(sig, long, fp = (x) => String(x)) {
     const SETUP_AD = { dip: long ? 'dipten dönüş' : 'tepeden dönüş', geri_cekilme: 'trend içi geri çekilme', kirilim: long ? 'yükseliş kırılımı' : 'düşüş kırılımı' };
     out.push(`🤝 <b>Ajanlar masası onayladı</b> · ${M.onay} onay / ${M.red} red · <i>${esc(M.kural)}</i>`);
     out.push(`📈 Trend ${isr(M.o.trend)} · 🌍 Makro ${isr(M.o.makro)} · 🐋 Balina ${isr(M.o.balina)} · 💧 Likidasyon ${isr(M.o.likidasyon)} · 🔊 Hacim ${isr(M.o.hacim)} · 🧩 Setup ${isr(M.o.setup)}`);
+    const LK = M.likidasyon;
+    if (LK?.durum) {
+      const ters = long ? 'alttaki long' : 'üstteki short', hedef = long ? 'üstte short' : 'altta long';
+      const g = `giriş likidasyon bölgesinde (${ters} likidasyonlarının %${Math.round(LK.supurme * 100)}'i son 4 saatte süpürüldü)`, h = `hedefte likidasyon var (${hedef} likidasyonları ağır)`;
+      out.push(`💧 Likidasyon ajanı: ${M.o.likidasyon === 1 ? '✅' : '➖'} ${LK.durum === 'ikisi' ? g + ' + ' + h : LK.durum === 'giris' ? g : h}`);
+    }
     if (M.setup.tip) out.push(`🧩 Setup: <b>${SETUP_AD[M.setup.tip]}</b> · ${esc(M.setup.nedenler.join(', '))}`);
     if (M.veto.length) out.push(`⚠️ ${esc(M.veto.join(' · '))}`);
   }

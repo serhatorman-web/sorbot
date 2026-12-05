@@ -104,13 +104,13 @@ const ESKI = ['trend', 'makro', 'balina', 'likidasyon', 'hacim'];
 export const MASA_KURAL = { '15m': 'setup + (dip ya da trend onayı) + vetosuz', '1h': '5 ajandan ≥3 onay, vetosuz', '4h': 'kırılım setupı' };
 export function avciMasa(a, stopPct, haber = []) {
   const h = haber.find((x) => x.coinler.includes(a.symbol) && x.yon && x.yon !== a.dir);
-  const m = ajanMasasi(a.f, stopPct, h ? { ters: h.baslik_tr || h.baslik } : null);
+  const m = ajanMasasi(a.f, stopPct, h ? { ters: h.baslik_tr || h.baslik } : null, a.tf);
   const st = m.setup; const veto = m.veto.length > 0;
   const on = ESKI.filter((k) => m.o[k] === 1).length, red = ESKI.filter((k) => m.o[k] === -1).length;
   const gecti = a.tf === '15m' ? !!st.tip && (st.tip === 'dip' || m.o.trend === 1) && !veto
     : a.tf === '1h' ? !veto && on >= 3 && on > red
     : a.tf === '4h' ? st.tip === 'kirilim' : false;
-  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler } };
+  return { gecti, kural: MASA_KURAL[a.tf], o: m.o, onay: m.onay, red: m.red, veto: m.veto, setup: { tip: st.tip, kovalama: !!st.kovalama, nedenler: st.nedenler }, likidasyon: m.likidasyon };
 }
 
 // Sinyal verilen coin için ek bilgi (modele henüz giremeyen 30 günlük vadeli veriler + haber): mesajda gösterilir

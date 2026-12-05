@@ -104,6 +104,9 @@ export function ekFeatures(f, tf, D, i, dir, ct, a) {
   const Q = E.liq; if (Q) { const up = dir === 1; f.likit_hedef3 = (up ? Q.u3 : Q.d3)[oj]; f.likit_risk3 = (up ? Q.d3 : Q.u3)[oj]; f.likit_hedef8 = (up ? Q.u8 : Q.d8)[oj]; f.likit_risk8 = (up ? Q.d8 : Q.u8)[oj];
     f.likit_miknatis = (f.likit_hedef8 - f.likit_risk8) / (f.likit_hedef8 + f.likit_risk8 + 1e-9);
     // 24 saatlik likidasyon haritası (kullanıcı 05.12: "setup işlemlerde 24 saatlik likidasyon haritasına bakılsın")
+    // Süpürme (kullanıcı 05.12: "likidasyona yakın açılabilir"): işlemin ters tarafındaki yığın (LONG'da alttaki long likidasyonları)
+    // son 4/8 saatte ne kadar eridi → fiyat o yığına inip likidasyonları aldı, şimdi işlem yönüne dönüyor
+    { const R = up ? Q.d8 : Q.u8; for (const k of [4, 8]) if (oj - k >= 0) { const once = R[oj - k], simdi = R[oj]; f['likit_supurme' + k] = once > 0 ? Math.max(0, (once - simdi) / once) : 0; f['likit_supurme_mik' + k] = Math.max(0, once - simdi); } }
     f.likit_hedef3_24 = (up ? Q.u3_24 : Q.d3_24)[oj]; f.likit_risk3_24 = (up ? Q.d3_24 : Q.u3_24)[oj]; f.likit_hedef8_24 = (up ? Q.u8_24 : Q.d8_24)[oj]; f.likit_risk8_24 = (up ? Q.d8_24 : Q.u8_24)[oj]; }
 }
 export function avciFeatures(ctx, tf, D, i, dir, trg) {
@@ -199,7 +202,18 @@ export function setupTipi(f) {
   if (v('ema50_uzak') > 4 && v('rsi') > 0.4) return { tip: null, kovalama: true, nedenler: ['fiyat ortalamadan çok uzak, aşırı alım/satımda'] };
   return { tip: null, nedenler: [] };
 }
-export function ajanMasasi(f, stopPct, haber = null) {
+// 💧 Likidasyon ajanı (kullanıcı 05.12): işlemde hangi likidasyon durumu var, kendisi seçer; red vermez (fiyat likidasyona gitmeyebilir)
+//  giris: işlemin ters tarafındaki yığın son 4 saatte en az %30 eridi (fiyat oraya inip likidasyonları aldı, şimdi dönüyor)
+//  hedef: işlem yönündeki yığın ağır (±%8 mıknatıs > 0.2) · ikisi: ikisi birden
+//  Onay (son 30 gün testi): 15dk/1sa'te hedef ya da ikisi (sadece giriş orada kazandırmadı), 4sa'te üçü de
+export function likidasyonDurum(f, tf) {
+  if (f.likit_miknatis == null) return { oy: 0, durum: null };
+  const giris = (f.likit_supurme4 ?? 0) >= 0.3 && (f.likit_supurme_mik4 ?? 0) > 0, hedef = f.likit_miknatis > 0.2;
+  const durum = giris && hedef ? 'ikisi' : giris ? 'giris' : hedef ? 'hedef' : null;
+  const onay = durum === 'ikisi' || durum === 'hedef' || (durum === 'giris' && tf === '4h');
+  return { oy: onay ? 1 : 0, durum, supurme: f.likit_supurme4 ?? 0 };
+}
+export function ajanMasasi(f, stopPct, haber = null, tf = null) {
   const v = (k) => (Number.isFinite(f[k]) ? f[k] : 0);
   const o = {};
   // 📈 Trend: kendi + iki üst zaman dilimi trendi
@@ -209,7 +223,7 @@ export function ajanMasasi(f, stopPct, haber = null) {
   // 🐋 Balina: spot agresif akış, büyük işlem yönü, büyük oyuncu–kalabalık farkı (varsa)
   o.balina = oy(sg(v('spot_akis20'), 0.05) + sg(v('balina_yon'), 0.02) + (f.balina_vs_kalabalik != null ? sg(v('balina_vs_kalabalik'), 0.2) : 0));
   // 💧 Likidasyon mıknatısı (vadeli verisi yoksa çekimser)
-  o.likidasyon = f.likit_miknatis != null ? sg(v('likit_miknatis'), 0.2) : 0;
+  const lk = likidasyonDurum(f, tf); o.likidasyon = lk.oy;
   // 🔊 Hacim: hacim patlaması + alıcı baskısı, OBV eğimi, CMF
   o.hacim = oy((v('hacim_patlama') > 0.3 ? sg(v('alici3'), 0.03) : 0) + sg(v('obv_egim'), 0.05) + sg(v('cmf_deger'), 0.05));
   const st = setupTipi(f); o.setup = st.tip ? 1 : st.kovalama ? -1 : 0;
@@ -221,5 +235,5 @@ export function ajanMasasi(f, stopPct, haber = null) {
   // 📰 Haber: coine özel sert olumsuz/olumlu haber sinyalin tersindeyse
   if (haber && haber.ters) veto.push('haber: ' + haber.ters);
   const onay = AJANLAR.filter((k) => o[k] === 1).length, red = AJANLAR.filter((k) => o[k] === -1).length;
-  return { o, onay, red, veto, setup: st };
+  return { o, onay, red, veto, setup: st, likidasyon: lk };
 }
