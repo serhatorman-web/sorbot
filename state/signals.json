@@ -127052,6 +127052,84 @@
    "trigT": 1796453100000,
    "dot": false,
    "trade": 24
+  },
+  {
+   "id": "ALGOUSDT|15m|1|av|1796456760873",
+   "src": "av",
+   "symbol": "ALGOUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.10766,
+   "sl": 0.10512368142439965,
+   "tps": [
+    0.11032747256975986,
+    0.11639747256975985,
+    0.12169747256975987
+   ],
+   "stopPct": 2.3558597209737644,
+   "score": 85,
+   "reversal": false,
+   "sentAt": 1796456760873,
+   "chatId": "-1005683656719",
+   "messageId": 2821,
+   "live": false,
+   "trigT": 1796455800000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "MEMEUSDT|15m|1|tf|1796456764084",
+   "src": "tf",
+   "symbol": "MEMEUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.0004091,
+   "sl": 0.00039146598675046033,
+   "tps": [
+    0.00043522639470018414,
+    0.00044952639470018416,
+    0.00047052639470018413
+   ],
+   "stopPct": 4.310440784536712,
+   "score": 59,
+   "reversal": false,
+   "sentAt": 1796456764084,
+   "chatId": "-1005683656719",
+   "messageId": 2822,
+   "live": false,
+   "trigT": 1796455800000,
+   "dot": false,
+   "trade": 95
+  },
+  {
+   "id": "PROMUSDT|15m|1|tf|1796456767306",
+   "src": "tf",
+   "symbol": "PROMUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 3.828,
+   "sl": 3.564941142613903,
+   "tps": [
+    4.236776457045561,
+    4.382776457045561,
+    4.692776457045562
+   ],
+   "stopPct": 6.871965971423637,
+   "score": 59,
+   "reversal": true,
+   "sentAt": 1796456767306,
+   "chatId": "-1005683656719",
+   "messageId": 2823,
+   "live": false,
+   "trigT": 1796455800000,
+   "dot": false,
+   "trade": 84
   }
  ]
 }
