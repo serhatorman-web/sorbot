@@ -170397,6 +170397,106 @@
    "messageId": 4672,
    "live": false,
    "trade": 97
+  },
+  {
+   "id": "SWARMSUSDT|15m|-1|ssl|1796528721718",
+   "src": "ssl",
+   "symbol": "SWARMSUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.005261,
+   "sl": 0.005416,
+   "tps": [
+    0.005119,
+    0.0049770000000000005,
+    0.004835000000000001
+   ],
+   "stopPct": 2.946207945257551,
+   "score": 34,
+   "reversal": false,
+   "sentAt": 1796528721718,
+   "chatId": "-1005683656719",
+   "messageId": 4673,
+   "live": false,
+   "trigT": 1796527800000,
+   "trade": 26
+  },
+  {
+   "id": "STRKUSDT|15m|-1|ssl|1796528724973",
+   "src": "ssl",
+   "symbol": "STRKUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.06048,
+   "sl": 0.06673,
+   "tps": [
+    0.05871,
+    0.05694,
+    0.05517
+   ],
+   "stopPct": 10.333994708994707,
+   "score": 26,
+   "reversal": true,
+   "sentAt": 1796528724973,
+   "chatId": "-1005683656719",
+   "messageId": 4674,
+   "live": false,
+   "trigT": 1796527800000,
+   "trade": 39
+  },
+  {
+   "id": "EVAAUSDT|15m|1|ssl|1796528728216",
+   "src": "ssl",
+   "symbol": "EVAAUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": 1,
+   "entry": 0.432,
+   "sl": 0.3892,
+   "tps": [
+    0.563,
+    0.5849,
+    0.6312
+   ],
+   "stopPct": 9.907407407407408,
+   "score": 16,
+   "reversal": true,
+   "sentAt": 1796528728216,
+   "chatId": "-1005683656719",
+   "messageId": 4675,
+   "live": false,
+   "trigT": 1796527800000,
+   "trade": 13
+  },
+  {
+   "id": "CKBUSDT|15m|-1|ssl|1796528731458",
+   "src": "ssl",
+   "symbol": "CKBUSDT",
+   "group": "KRIPTO",
+   "tf": "15m",
+   "kind": "signal",
+   "dir": -1,
+   "entry": 0.0017593,
+   "sl": 0.0018744,
+   "tps": [
+    0.001668,
+    0.0016305,
+    0.0015392
+   ],
+   "stopPct": 6.542374808162332,
+   "score": 7,
+   "reversal": true,
+   "sentAt": 1796528731458,
+   "chatId": "-1005683656719",
+   "messageId": 4676,
+   "live": false,
+   "trigT": 1796527800000,
+   "trade": 45
   }
  ]
 }
