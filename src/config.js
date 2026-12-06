@@ -26,8 +26,8 @@ export const config = {
   // www.binance.com aynı /fapi ve /futures/data uçlarını oradan da sunuyor.
   binanceBases: list('BINANCE_FAPI_BASES', 'https://www.binance.com,https://fapi.binance.com'),
 
-  // Emtia sinyalleri kapalı (02.12, kullanıcı emtia kanalını kaldırdı). Geri açmak için SYMBOL_GROUPS=KRIPTO,NASDAQ,EMTIA
-  symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ').map((s) => s.toUpperCase()),
+  // Emtia sinyalleri tekrar açık (06.12, kullanıcı: "daha önce listede olan emtiaları sinyale ekle"); kanallar zaman dilimine göre (15dk/1sa/4sa)
+  symbolGroups: list('SYMBOL_GROUPS', 'KRIPTO,NASDAQ,EMTIA').map((s) => s.toUpperCase()),
   entryTimeframes: list('ENTRY_TIMEFRAMES', '15m,1h,4h'),
 
   // Erken pump/dump (5dk mumlar, her dakika kontrol): hareket BAŞLARKEN giriş sinyali.
