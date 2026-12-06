@@ -23,7 +23,10 @@ async function endeks(kod) {
     const m = (await r.json()).chart.result[0]; const c = m.indicators.quote[0].close.filter((x) => x != null);
     const fiyat = m.meta.regularMarketPrice ?? c.at(-1); const once = c.length >= 2 ? c.at(-2) : null;
     const deg = m.meta.regularMarketChangePercent ?? (once ? (fiyat / once - 1) * 100 : null);
-    return Number.isFinite(fiyat) && Number.isFinite(deg) ? { fiyat, deg } : null;
+    // Borsa açık mı (kullanıcı 06.12: "açık/kapalı yazsın"): şu an normal seans saatleri içinde mi
+    const rs = m.meta.currentTradingPeriod?.regular; const sn = Date.now() / 1000;
+    const acik = rs ? sn >= rs.start && sn < rs.end : null;
+    return Number.isFinite(fiyat) && Number.isFinite(deg) ? { fiyat, deg, acik } : null;
   } catch { return null; }
 }
 
@@ -75,12 +78,14 @@ export async function bultenGonder(state, tick, groupOf, now = Date.now()) {
   }
   // Endeksler fiyatıyla (kullanıcı 06.12: "nasdaq da fiyat olsun, dow jones ve sp500 de eklensin, hepsinde fiyat olsun").
   // Binance'te Dow Jones yok → gerçek endeks değerleri Yahoo Finance'ten; alınamazsa Binance QQQ/SPY
+  const durum = (a) => (a == null ? '' : a ? ' · 🔓 <b>Açık</b>' : ' · 🔒 <b>Kapalı</b> <i>(son seans)</i>');
+  let abd = null; // ABD borsası açık mı (Nvidia satırı için)
   for (const [kod, ad, yedek] of [['^NDX', 'Nasdaq 100', 'QQQUSDT'], ['^DJI', 'Dow Jones', null], ['^GSPC', 'S&P 500', 'SPYUSDT']]) {
-    const e = await endeks(kod); const t = !e && yedek ? tick.get(yedek) : null;
-    if (e) L.push(`🏛 ${ad}: <b>${fiyat(e.fiyat)}</b> ${ok(e.deg)} ${yuzde(e.deg)} <i>(son seans)</i>`);
+    const e = await endeks(kod); if (e && abd == null) abd = e.acik; const t = !e && yedek ? tick.get(yedek) : null;
+    if (e) L.push(`🏛 ${ad}: <b>${fiyat(e.fiyat)}</b> ${ok(e.deg)} ${yuzde(e.deg)}${durum(e.acik)}`);
     else if (t) L.push(`🏛 ${ad} (${yedek.replace(/USDT$/, '')}): <b>${fiyat(t.last)}$</b> ${ok(t.changePct)} ${yuzde(t.changePct)}`);
   }
-  const nv = tick.get('NVDAUSDT'); if (nv) L.push(`🟩 Nvidia: <b>${fiyat(nv.last)}$</b> ${ok(nv.changePct)} ${yuzde(nv.changePct)}`);
+  const nv = tick.get('NVDAUSDT'); if (nv) L.push(`🟩 Nvidia: <b>${fiyat(nv.last)}$</b> ${ok(nv.changePct)} ${yuzde(nv.changePct)}${abd == null ? '' : abd ? ' · 🔓 <b>Açık</b>' : ' · 🔒 <b>Kapalı</b>'}`);
 
   // 🌡 Piyasa havası: takip edilen kripto coinler
   const kripto = [...groupOf.entries()].filter(([, g]) => g === 'KRIPTO').map(([s]) => [s, tick.get(s)]).filter(([, t]) => t);
