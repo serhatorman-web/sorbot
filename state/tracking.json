@@ -1,6 +1,5 @@
 {
  "alerts": {
-  "Tarama işi #93 takılmıştı (son tam tarama 5.12.2026 16:30) → komutan iptal edip yeniden başlattı": 1796478720927,
   "Tarama işi #95 takılmıştı (son tam tarama 5.12.2026 19:30) → komutan iptal edip yeniden başlattı": 1796489521240,
   "Tarama işi #99 takılmıştı (son tam tarama 5.12.2026 21:15) → komutan iptal edip yeniden başlattı": 1796495821123,
   "Tarama işi #102 takılmıştı (son tam tarama 5.12.2026 23:00) → komutan iptal edip yeniden başlattı": 1796502121066,
@@ -67831,7 +67830,7 @@
      "at": 1796382420319
     }
    ],
-   "lastPrice": 0.4978,
+   "lastPrice": 0.4914,
    "reported": [
     "tp1",
     "tp2"
@@ -76071,7 +76070,7 @@
      "at": 1796429220822
     }
    ],
-   "lastPrice": 153.36,
+   "lastPrice": 153.63,
    "reported": [
     "tp1",
     "tp2"
@@ -76782,7 +76781,7 @@
      "at": 1796429220822
     }
    ],
-   "lastPrice": 153.36,
+   "lastPrice": 153.63,
    "reported": [
     "tp1",
     "tp2"
@@ -77073,7 +77072,7 @@
      "at": 1796425654761
     }
    ],
-   "lastPrice": 0.001716,
+   "lastPrice": 0.00171,
    "reported": [
     "tp1",
     "tp2"
@@ -81931,7 +81930,7 @@
      "at": 1796474220733
     }
    ],
-   "lastPrice": 448.53,
+   "lastPrice": 448.46,
    "reported": [
     "tp1"
    ],
@@ -82018,7 +82017,7 @@
      "at": 1796425620803
     }
    ],
-   "lastPrice": 0.08186,
+   "lastPrice": 0.08153,
    "reported": [
     "tp1",
     "tp2"
@@ -84440,7 +84439,7 @@
   },
   "RIVERUSDT|1h|-1|tf|1796306423620": {
    "hit": 2,
-   "closed": false,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
@@ -84451,14 +84450,22 @@
      "type": "tp2",
      "t": 1796425200000,
      "at": 1796429220822
+    },
+    {
+     "type": "sure",
+     "t": 1796566021243,
+     "at": 1796566021243
     }
    ],
-   "lastPrice": 0.5013,
+   "lastPrice": 0.5028,
    "reported": [
     "tp1",
-    "tp2"
+    "tp2",
+    "sure"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000,
+   "result": "sure",
+   "lastPct": 40.644552000944394
   },
   "KITEUSDT|1h|1|tf|1796306426880": {
    "hit": 0,
@@ -87872,9 +87879,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.020335,
+   "lastPrice": 0.020017,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XPLUSDT|1h|-1|wt|1796324516291": {
    "hit": 3,
@@ -89551,7 +89558,7 @@
      "at": 1796425654761
     }
    ],
-   "lastPrice": 0.003541,
+   "lastPrice": 0.003545,
    "reported": [
     "tp1",
     "tp2"
@@ -93517,11 +93524,11 @@
      "at": 1796436420641
     }
    ],
-   "lastPrice": 151.1,
+   "lastPrice": 151.31,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AMDUSDT|1h|-1|tf|1796360448507": {
    "hit": 1,
@@ -93550,9 +93557,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 734.73,
+   "lastPrice": 736.95,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "JUPUSDT|5m|-1|1796360471570": {
    "hit": 0,
@@ -94191,9 +94198,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 352.04,
+   "lastPrice": 352.75,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NBISUSDT|1h|-1|tf|1796364076171": {
    "hit": 0,
@@ -95140,11 +95147,11 @@
      "at": 1796406720311
     }
    ],
-   "lastPrice": 0.4977,
+   "lastPrice": 0.4914,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "YBUSDT|15m|1|bx|1796375716771": {
    "hit": 1,
@@ -96110,7 +96117,7 @@
      "at": 1796425620803
     }
    ],
-   "lastPrice": 2.212,
+   "lastPrice": 2.206,
    "reported": [
     "tp1",
     "tp2"
@@ -98601,12 +98608,12 @@
      "at": 1796429220822
     }
    ],
-   "lastPrice": 4.513,
+   "lastPrice": 4.533,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SYRUPUSDT|4h|-1|tf|1796400022608": {
    "hit": 1,
@@ -98618,7 +98625,7 @@
      "at": 1796429220822
     }
    ],
-   "lastPrice": 0.06278,
+   "lastPrice": 0.06322,
    "reported": [
     "tp1"
    ],
@@ -98680,7 +98687,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 133.29,
+   "lastPrice": 133.24,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -98885,7 +98892,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 57.61,
+   "lastPrice": 57.72,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -98951,7 +98958,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 449,
+   "lastPrice": 449.51,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -99045,12 +99052,12 @@
      "at": 1796429220822
     }
    ],
-   "lastPrice": 0.0008187,
+   "lastPrice": 0.0008201,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RIVERUSDT|4h|-1|tf|1796400054999": {
    "hit": 1,
@@ -99062,7 +99069,7 @@
      "at": 1796425620803
     }
    ],
-   "lastPrice": 0.5014,
+   "lastPrice": 0.5028,
    "reported": [
     "tp1"
    ],
@@ -99511,11 +99518,11 @@
      "at": 1796424720418
     }
    ],
-   "lastPrice": 0.00986,
+   "lastPrice": 0.0098,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RKLBUSDT|15m|1|tf|1796403627587": {
    "hit": 0,
@@ -100785,12 +100792,12 @@
      "at": 1796425620803
     }
    ],
-   "lastPrice": 0.4069,
+   "lastPrice": 0.4089,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CYBERUSDT|1h|-1|tf|1796410830899": {
    "hit": 3,
@@ -101181,7 +101188,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 410.86,
+   "lastPrice": 411.05,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -101542,11 +101549,11 @@
      "at": 1796425620803
     }
    ],
-   "lastPrice": 0.0993,
+   "lastPrice": 0.1003,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "KITEUSDT|1h|-1|tf|1796421634102": {
    "hit": 1,
@@ -104007,9 +104014,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 162.59,
+   "lastPrice": 162.81,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SWARMSUSDT|15m|-1|tf|1796425250782": {
    "hit": 3,
@@ -104262,7 +104269,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001154,
+   "lastPrice": 0.001168,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104293,7 +104300,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02595,
+   "lastPrice": 0.02613,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104301,7 +104308,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 654.64,
+   "lastPrice": 655,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104309,7 +104316,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005609,
+   "lastPrice": 0.005793,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104317,7 +104324,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 100.23,
+   "lastPrice": 100.42,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104348,7 +104355,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.411,
+   "lastPrice": 5.376,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104356,7 +104363,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05655,
+   "lastPrice": 0.05642,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104387,7 +104394,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 352.04,
+   "lastPrice": 352.75,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -104395,7 +104402,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 55.72,
+   "lastPrice": 55.8,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -105205,7 +105212,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.924,
+   "lastPrice": 2.93,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -105633,7 +105640,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00546,
+   "lastPrice": 0.00548,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -105647,7 +105654,7 @@
      "at": 1796498520487
     }
    ],
-   "lastPrice": 0.0047,
+   "lastPrice": 0.004736,
    "reported": [
     "tp1"
    ],
@@ -107069,11 +107076,11 @@
      "at": 1796508421242
     }
    ],
-   "lastPrice": 3.1313,
+   "lastPrice": 3.1124,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "GRAMUSDT|15m|-1|av|1796464896974": {
    "hit": 0,
@@ -107223,17 +107230,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 734.73,
+   "lastPrice": 736.95,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MRVLUSDT|1h|-1|av|1796464911396": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 151.1,
+   "lastPrice": 151.31,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RAREUSDT|15m|-1|av|1796465754839": {
    "hit": 0,
@@ -107997,9 +108004,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 135.48,
+   "lastPrice": 135.8,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "HYPEUSDT|1h|-1|tf|1796468506173": {
    "hit": 0,
@@ -108039,9 +108046,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004094,
+   "lastPrice": 0.004088,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ARBUSDT|15m|-1|av|1796468509897": {
    "hit": 2,
@@ -108515,9 +108522,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00002063,
+   "lastPrice": 0.00002061,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|1h|-1|ssl|1796472081307": {
    "hit": 0,
@@ -108540,9 +108547,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02595,
+   "lastPrice": 0.02613,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ETHUSDT|1h|-1|ssl|1796472085165": {
    "hit": 1,
@@ -108594,9 +108601,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1985,
+   "lastPrice": 0.1991,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PENGUUSDT|1h|-1|ssl|1796472098796": {
    "hit": 0,
@@ -108653,33 +108660,33 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7084,
+   "lastPrice": 0.7074,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FARTCOINUSDT|1h|-1|ssl|1796472112094": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0585,
+   "lastPrice": 0.0582,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TAOUSDT|1h|-1|ssl|1796472139436": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 153.44,
+   "lastPrice": 153.63,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XRPUSDT|1h|-1|ssl|1796472142755": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7687,
+   "lastPrice": 0.7684,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XLMUSDT|1h|-1|ssl|1796472146064": {
    "hit": 0,
@@ -108702,9 +108709,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2032,
+   "lastPrice": 0.2029,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "UNIUSDT|1h|-1|ssl|1796472156144": {
    "hit": 1,
@@ -108830,7 +108837,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.000496,
+   "lastPrice": 0.000499,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -108838,7 +108845,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04489,
+   "lastPrice": 0.04506,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -108846,7 +108853,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004204,
+   "lastPrice": 0.004247,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -108860,7 +108867,7 @@
      "at": 1796501220809
     }
    ],
-   "lastPrice": 0.006062,
+   "lastPrice": 0.006097,
    "reported": [
     "tp1"
    ],
@@ -108870,7 +108877,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003541,
+   "lastPrice": 0.003545,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -109913,9 +109920,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.869,
+   "lastPrice": 0.873,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BILLUSDT|1h|-1|ssl|1796475655028": {
    "hit": 0,
@@ -109957,7 +109964,7 @@
    "events": [],
    "lastPrice": 0.0704,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "KITEUSDT|15m|-1|tf|1796475658780": {
    "hit": 0,
@@ -110099,9 +110106,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4977,
+   "lastPrice": 0.4914,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BULLAUSDT|15m|1|ssl|1796475706614": {
    "hit": 0,
@@ -110289,9 +110296,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02596,
+   "lastPrice": 0.02613,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "JTOUSDT|15m|-1|ssl|1796482886636": {
    "hit": 0,
@@ -110774,9 +110781,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.014,
+   "lastPrice": 1.018,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "EGLDUSDT|15m|-1|ssl|1796483052514": {
    "hit": 0,
@@ -110856,9 +110863,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4977,
+   "lastPrice": 0.4914,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FOGOUSDT|15m|-1|ssl|1796483065809": {
    "hit": 0,
@@ -111052,9 +111059,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 734.73,
+   "lastPrice": 736.95,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DELLUSDT|1h|1|ssl|1796483094256": {
    "hit": 0,
@@ -111082,27 +111089,27 @@
      "at": 1796491320517
     }
    ],
-   "lastPrice": 0.006068,
+   "lastPrice": 0.006098,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SAMSUNGUSDT|1h|1|ssl|1796483100853": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 145.8,
+   "lastPrice": 146.22,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CYSUSDT|1h|1|ssl|1796483104140": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03313,
+   "lastPrice": 0.03332,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ALGOUSDT|1h|1|ssl|1796483225271": {
    "hit": 2,
@@ -111119,12 +111126,12 @@
      "at": 1796494020926
     }
    ],
-   "lastPrice": 0.12211,
+   "lastPrice": 0.12194,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|5m|-1|1796483597793": {
    "hit": 0,
@@ -111858,7 +111865,7 @@
    "events": [],
    "lastPrice": 0.00754,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LINKUSDT|15m|-1|ssl|1796484005450": {
    "hit": 0,
@@ -112761,9 +112768,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0704,
+   "lastPrice": 0.07008,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TRXUSDT|15m|1|ssl|1796485536958": {
    "hit": 1,
@@ -112775,11 +112782,11 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.26185,
+   "lastPrice": 0.26173,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MMTUSDT|15m|1|ssl|1796485540288": {
    "hit": 1,
@@ -112791,11 +112798,11 @@
      "at": 1796547120643
     }
    ],
-   "lastPrice": 0.0994,
+   "lastPrice": 0.1004,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AKEUSDT|1h|-1|ssl|1796486435260": {
    "hit": 1,
@@ -112824,9 +112831,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.09337,
+   "lastPrice": 0.09351,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TSLAUSDT|4h|-1|tf|1796486436031": {
    "hit": 0,
@@ -112883,9 +112890,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0004146,
+   "lastPrice": 0.0004109,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XLMUSDT|4h|1|ssl|1796486442625": {
    "hit": 1,
@@ -112897,7 +112904,7 @@
      "at": 1796515620508
     }
    ],
-   "lastPrice": 0.11804,
+   "lastPrice": 0.11885,
    "reported": [
     "tp1"
    ],
@@ -112907,7 +112914,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.805,
+   "lastPrice": 0.809,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -112921,7 +112928,7 @@
      "at": 1796508421242
     }
    ],
-   "lastPrice": 0.05034,
+   "lastPrice": 0.05027,
    "reported": [
     "tp1"
    ],
@@ -113073,12 +113080,12 @@
      "at": 1796554320491
     }
    ],
-   "lastPrice": 0.00755,
+   "lastPrice": 0.00764,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VETUSDT|15m|1|ssl|1796488260938": {
    "hit": 1,
@@ -113090,11 +113097,11 @@
      "at": 1796506621028
     }
    ],
-   "lastPrice": 0.004141,
+   "lastPrice": 0.004157,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PARTIUSDT|15m|1|ssl|1796488267587": {
    "hit": 3,
@@ -113249,8 +113256,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.805,
+   "lastT": 1796564700000,
+   "lastPrice": 0.809,
    "reported": [
     "tp1"
    ]
@@ -113265,8 +113272,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.805,
+   "lastT": 1796564700000,
+   "lastPrice": 0.809,
    "reported": [
     "tp1"
    ]
@@ -113275,9 +113282,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.006068,
+   "lastPrice": 0.006098,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XLMUSDT|15m|1|ssl|1796490118728": {
    "hit": 2,
@@ -113294,8 +113301,8 @@
      "at": 1796515620508
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.11802,
+   "lastT": 1796564700000,
+   "lastPrice": 0.11884,
    "reported": [
     "tp1",
     "tp2"
@@ -113368,8 +113375,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 809.64,
+   "lastT": 1796564700000,
+   "lastPrice": 824.13,
    "reported": []
   },
   "DELLUSDT|15m|1|ssl|1796490135567": {
@@ -113382,8 +113389,8 @@
      "at": 1796552521028
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 352.04,
+   "lastT": 1796564700000,
+   "lastPrice": 352.75,
    "reported": [
     "tp1"
    ]
@@ -113415,9 +113422,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 809.62,
+   "lastPrice": 824.25,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "QQQUSDT|15m|1|ssl|1796490142240": {
    "hit": 1,
@@ -113521,8 +113528,8 @@
      "at": 1796551620641
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 135.49,
+   "lastT": 1796564700000,
+   "lastPrice": 135.81,
    "reported": [
     "tp1"
    ]
@@ -113560,11 +113567,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 2.925,
+   "lastPrice": 2.93,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PUMPUSDT|15m|1|ssl|1796490176741": {
    "hit": 2,
@@ -113581,8 +113588,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.002317,
+   "lastT": 1796564700000,
+   "lastPrice": 0.002323,
    "reported": [
     "tp1",
     "tp2"
@@ -113592,9 +113599,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 162.59,
+   "lastPrice": 162.81,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "KITEUSDT|15m|1|ssl|1796490179968": {
    "hit": 0,
@@ -113623,8 +113630,8 @@
      "at": 1796523720993
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 153.47,
+   "lastT": 1796564700000,
+   "lastPrice": 153.66,
    "reported": [
     "tp1"
    ]
@@ -113633,17 +113640,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04894,
+   "lastPrice": 0.04919,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BCHUSDT|1h|1|ssl|1796490186859": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 174.02,
+   "lastPrice": 173.99,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ENAUSDT|1h|1|ssl|1796490190227": {
    "hit": 1,
@@ -113655,11 +113662,11 @@
      "at": 1796494020926
     }
    ],
-   "lastPrice": 0.093,
+   "lastPrice": 0.09286,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "HYPEUSDT|1h|1|ssl|1796490193517": {
    "hit": 1,
@@ -113671,11 +113678,11 @@
      "at": 1796530020916
     }
    ],
-   "lastPrice": 62.104,
+   "lastPrice": 61.892,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "INJUSDT|1h|1|ssl|1796490196882": {
    "hit": 3,
@@ -113745,8 +113752,8 @@
      "at": 1796552521028
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.003711,
+   "lastT": 1796564700000,
+   "lastPrice": 0.003702,
    "reported": [
     "tp1"
    ]
@@ -113761,8 +113768,8 @@
      "at": 1796509320309
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.000819,
+   "lastT": 1796564700000,
+   "lastPrice": 0.0008202,
    "reported": [
     "tp1"
    ]
@@ -113811,12 +113818,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 290.21,
+   "lastPrice": 295.29,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZENUSDT|1h|1|ssl|1796490210686": {
    "hit": 1,
@@ -113828,27 +113835,27 @@
      "at": 1796510220649
     }
    ],
-   "lastPrice": 3.324,
+   "lastPrice": 3.337,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZILUSDT|1h|1|ssl|1796490213894": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0007,
+   "lastPrice": 0.000699,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MSFTUSDT|1h|1|ssl|1796490217127": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 448.53,
+   "lastPrice": 448.46,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FOGOUSDT|15m|1|ssl|1796490217623": {
    "hit": 1,
@@ -113860,8 +113867,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.001155,
+   "lastT": 1796564700000,
+   "lastPrice": 0.001168,
    "reported": [
     "tp1"
    ]
@@ -113870,9 +113877,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.805,
+   "lastPrice": 0.809,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FIGHTUSDT|1h|-1|ssl|1796490238920": {
    "hit": 0,
@@ -113918,17 +113925,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 448.53,
+   "lastT": 1796564700000,
+   "lastPrice": 448.46,
    "reported": []
   },
   "BTCUSDT|1h|1|ssl|1796490243021": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 45902.4,
+   "lastPrice": 45964.1,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ARBUSDT|1h|1|ssl|1796490243284": {
    "hit": 3,
@@ -113998,8 +114005,8 @@
      "at": 1796507520945
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.003541,
+   "lastT": 1796564700000,
+   "lastPrice": 0.003545,
    "reported": [
     "tp1"
    ]
@@ -114008,16 +114015,16 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4069,
+   "lastPrice": 0.4089,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FARTCOINUSDT|15m|1|ssl|1796490252380": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.0586,
+   "lastT": 1796564700000,
+   "lastPrice": 0.0582,
    "reported": []
   },
   "HBARUSDT|1h|1|ssl|1796490252818": {
@@ -114099,9 +114106,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02281,
+   "lastPrice": 0.02284,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RAREUSDT|1h|1|ssl|1796490262582": {
    "hit": 0,
@@ -114124,17 +114131,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 116.79,
+   "lastPrice": 117.07,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VETUSDT|1h|1|ssl|1796490269056": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004142,
+   "lastPrice": 0.004157,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000RATSUSDT|15m|1|ssl|1796490269453": {
    "hit": 1,
@@ -114192,9 +114199,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1263,
+   "lastPrice": 0.1265,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AEROUSDT|1h|1|ssl|1796490276163": {
    "hit": 2,
@@ -114211,20 +114218,20 @@
      "at": 1796528221122
     }
    ],
-   "lastPrice": 0.3257,
+   "lastPrice": 0.3261,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000BONKUSDT|1h|1|ssl|1796490279439": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001851,
+   "lastPrice": 0.001855,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ETHUSDT|15m|1|ssl|1796490279940": {
    "hit": 1,
@@ -114236,8 +114243,8 @@
      "at": 1796552521028
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 1414.59,
+   "lastT": 1796564700000,
+   "lastPrice": 1421.35,
    "reported": [
     "tp1"
    ]
@@ -114246,17 +114253,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.014,
+   "lastPrice": 1.018,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DOTUSDT|1h|1|ssl|1796490286025": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.528,
+   "lastPrice": 0.5272,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DASHUSDT|1h|1|ssl|1796490299555": {
    "hit": 1,
@@ -114268,11 +114275,11 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 29.13,
+   "lastPrice": 29.17,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ETHFIUSDT|15m|1|ssl|1796490299977": {
    "hit": 1,
@@ -114284,8 +114291,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.3795,
+   "lastT": 1796564700000,
+   "lastPrice": 0.3783,
    "reported": [
     "tp1"
    ]
@@ -114300,11 +114307,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.379,
+   "lastPrice": 0.3784,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ENAUSDT|15m|1|ssl|1796490303228": {
    "hit": 2,
@@ -114321,8 +114328,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.093,
+   "lastT": 1796564700000,
+   "lastPrice": 0.09286,
    "reported": [
     "tp1",
     "tp2"
@@ -114332,33 +114339,33 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LDOUSDT|1h|1|ssl|1796490309282": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1985,
+   "lastPrice": 0.1991,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "KAITOUSDT|1h|1|ssl|1796490312541": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1122,
+   "lastPrice": 0.112,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MOVEUSDT|1h|1|ssl|1796490315763": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003711,
+   "lastPrice": 0.003703,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "OPUSDT|1h|1|ssl|1796490318987": {
    "hit": 2,
@@ -114375,12 +114382,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.06572,
+   "lastPrice": 0.06596,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PENGUUSDT|1h|1|ssl|1796490322259": {
    "hit": 0,
@@ -114388,7 +114395,7 @@
    "events": [],
    "lastPrice": 0.003515,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PNUTUSDT|15m|1|ssl|1796490322734": {
    "hit": 1,
@@ -114400,8 +114407,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.02281,
+   "lastT": 1796564700000,
+   "lastPrice": 0.02284,
    "reported": [
     "tp1"
    ]
@@ -114412,7 +114419,7 @@
    "events": [],
    "lastPrice": 1.054,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SEIUSDT|1h|1|ssl|1796490328702": {
    "hit": 2,
@@ -114429,12 +114436,12 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.03174,
+   "lastPrice": 0.03172,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SWARMSUSDT|15m|1|ssl|1796490329107": {
    "hit": 0,
@@ -114463,27 +114470,27 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.5913,
+   "lastPrice": 0.5926,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "THETAUSDT|1h|1|ssl|1796490335248": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1165,
+   "lastPrice": 0.1162,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TIAUSDT|1h|1|ssl|1796490338506": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2531,
+   "lastPrice": 0.2541,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VELVETUSDT|1h|1|ssl|1796490361104": {
    "hit": 2,
@@ -114500,20 +114507,20 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0704,
+   "lastPrice": 0.07011,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VIRTUALUSDT|1h|1|ssl|1796490364436": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2706,
+   "lastPrice": 0.27,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "WLDUSDT|1h|1|ssl|1796490367758": {
    "hit": 1,
@@ -114525,11 +114532,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.2032,
+   "lastPrice": 0.2029,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XLMUSDT|1h|1|ssl|1796490371024": {
    "hit": 1,
@@ -114541,11 +114548,11 @@
      "at": 1796515620508
     }
    ],
-   "lastPrice": 0.11804,
+   "lastPrice": 0.11885,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "WIFUSDT|1h|1|ssl|1796490374331": {
    "hit": 2,
@@ -114562,28 +114569,28 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.1238,
+   "lastPrice": 0.1233,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "INTCUSDT|1h|1|ssl|1796490377673": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 57.61,
+   "lastPrice": 57.72,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ANIMEUSDT|1h|1|ssl|1796490380963": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00193,
+   "lastPrice": 0.001935,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "APTUSDT|1h|1|ssl|1796490384288": {
    "hit": 3,
@@ -114629,8 +114636,8 @@
      "at": 1796554320491
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.08193,
+   "lastT": 1796564700000,
+   "lastPrice": 0.08157,
    "reported": [
     "tp1",
     "tp2"
@@ -114698,9 +114705,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 4.513,
+   "lastPrice": 4.533,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CAKEUSDT|1h|1|ssl|1796490397380": {
    "hit": 3,
@@ -114741,27 +114748,27 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.0973,
+   "lastPrice": 0.0972,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MMTUSDT|1h|1|ssl|1796490422297": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0993,
+   "lastPrice": 0.1003,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NEOUSDT|1h|1|ssl|1796490425505": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.293,
+   "lastPrice": 1.294,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PYTHUSDT|1h|1|ssl|1796490428858": {
    "hit": 1,
@@ -114773,11 +114780,11 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.04219,
+   "lastPrice": 0.04233,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "GOOGLUSDT|1h|1|ssl|1796490432161": {
    "hit": 1,
@@ -114823,9 +114830,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002748,
+   "lastPrice": 0.002763,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SPACEUSDT|15m|-1|ssl|1796490928168": {
    "hit": 0,
@@ -114969,33 +114976,33 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 449.13,
+   "lastPrice": 449.49,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "RKLBUSDT|15m|1|tf|1796491864383": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 55.73,
+   "lastPrice": 55.8,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TSLAUSDT|15m|1|tf|1796491867616": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 410.87,
+   "lastPrice": 411.05,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ATOMUSDT|15m|1|tf|1796491870842": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.014,
+   "lastPrice": 1.018,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ICPUSDT|15m|1|tf|1796491874076": {
    "hit": 1,
@@ -115007,35 +115014,41 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "JASMYUSDT|15m|1|tf|1796491877334": {
-   "hit": 1,
+   "hit": 2,
    "closed": false,
    "events": [
     {
      "type": "tp1",
      "t": 1796550300000,
      "at": 1796551620641
+    },
+    {
+     "type": "tp2",
+     "t": 1796564700000,
+     "at": 1796566021243
     }
    ],
-   "lastPrice": 0.002748,
+   "lastPrice": 0.002763,
    "reported": [
-    "tp1"
+    "tp1",
+    "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MOVEUSDT|15m|1|tf|1796491880580": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003711,
+   "lastPrice": 0.003702,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PYTHUSDT|15m|1|tf|1796491883876": {
    "hit": 1,
@@ -115047,27 +115060,27 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.04219,
+   "lastPrice": 0.04233,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "WLDUSDT|15m|1|tf|1796491887180": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2032,
+   "lastPrice": 0.203,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QQQUSDT|15m|1|tf|1796491890413": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 654.64,
+   "lastPrice": 655,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AVNTUSDT|15m|1|tf|1796491893646": {
    "hit": 1,
@@ -115079,19 +115092,19 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.04894,
+   "lastPrice": 0.04919,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ENAUSDT|15m|1|tf|1796491896922": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.093,
+   "lastPrice": 0.09286,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XLMUSDT|15m|1|tf|1796491921777": {
    "hit": 2,
@@ -115108,12 +115121,12 @@
      "at": 1796517420511
     }
    ],
-   "lastPrice": 0.11802,
+   "lastPrice": 0.11884,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "WIFUSDT|15m|1|tf|1796491925032": {
    "hit": 1,
@@ -115125,19 +115138,19 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.1237,
+   "lastPrice": 0.1233,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QCOMUSDT|15m|1|tf|1796491928368": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 162.59,
+   "lastPrice": 162.8,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VETUSDT|15m|1|tf|1796491931618": {
    "hit": 2,
@@ -115154,12 +115167,12 @@
      "at": 1796559721086
     }
    ],
-   "lastPrice": 0.004141,
+   "lastPrice": 0.004157,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "THETAUSDT|15m|1|tf|1796491934933": {
    "hit": 0,
@@ -115222,28 +115235,28 @@
      "at": 1796557920755
     }
    ],
-   "lastPrice": 0.11555,
+   "lastPrice": 0.11542,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PARTIUSDT|15m|1|tf|1796491944749": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03003,
+   "lastPrice": 0.03007,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TRUMPUSDT|15m|1|tf|1796491948009": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.762,
+   "lastPrice": 0.755,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZENUSDT|15m|1|tf|1796491951240": {
    "hit": 1,
@@ -115255,11 +115268,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 3.326,
+   "lastPrice": 3.337,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AAVEUSDT|15m|1|tf|1796491954478": {
    "hit": 2,
@@ -115276,20 +115289,20 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 82.49,
+   "lastPrice": 82.41,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AEROUSDT|15m|1|tf|1796491957714": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3257,
+   "lastPrice": 0.3261,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NBISUSDT|5m|1|1796491987290": {
    "hit": 0,
@@ -115312,9 +115325,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1286,
+   "lastPrice": 0.1292,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "JUPUSDT|15m|1|tf|1796492048016": {
    "hit": 2,
@@ -115331,20 +115344,20 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.2092,
+   "lastPrice": 0.2087,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LITUSDT|15m|1|tf|1796492051241": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.1863,
+   "lastPrice": 2.195,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BOMEUSDT|15m|1|tf|1796492054470": {
    "hit": 1,
@@ -115356,11 +115369,11 @@
      "at": 1796508421242
     }
    ],
-   "lastPrice": 0.0003927,
+   "lastPrice": 0.0003935,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DASHUSDT|15m|1|tf|1796492057720": {
    "hit": 0,
@@ -115368,7 +115381,7 @@
    "events": [],
    "lastPrice": 29.16,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZILUSDT|15m|1|tf|1796492060953": {
    "hit": 1,
@@ -115380,11 +115393,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0007,
+   "lastPrice": 0.000699,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "KAITOUSDT|15m|1|tf|1796492064282": {
    "hit": 0,
@@ -115413,27 +115426,27 @@
      "at": 1796557020933
     }
    ],
-   "lastPrice": 0.06572,
+   "lastPrice": 0.06599,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MSFTUSDT|15m|1|tf|1796492070747": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 448.53,
+   "lastPrice": 448.46,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "INTCUSDT|15m|1|tf|1796492074003": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 57.61,
+   "lastPrice": 57.72,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SAMSUNGUSDT|5m|1|1796492077259": {
    "hit": 0,
@@ -115458,7 +115471,7 @@
    "events": [],
    "lastPrice": 0.1264,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ETHFIUSDT|15m|1|tf|1796492757633": {
    "hit": 0,
@@ -115515,9 +115528,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 62.104,
+   "lastPrice": 61.892,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SEIUSDT|15m|1|tf|1796492770661": {
    "hit": 0,
@@ -115546,11 +115559,11 @@
      "at": 1796557020933
     }
    ],
-   "lastPrice": 0.2533,
+   "lastPrice": 0.2545,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DOTUSDT|15m|1|tf|1796492777159": {
    "hit": 1,
@@ -115562,11 +115575,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.528,
+   "lastPrice": 0.5271,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DOGSUSDT|15m|1|tf|1796492780400": {
    "hit": 0,
@@ -115623,9 +115636,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001155,
+   "lastPrice": 0.001168,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NEARUSDT|15m|1|tf|1796492815922": {
    "hit": 1,
@@ -115637,11 +115650,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 2.925,
+   "lastPrice": 2.93,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PENGUUSDT|15m|1|tf|1796492819130": {
    "hit": 0,
@@ -115670,11 +115683,11 @@
      "at": 1796554320491
     }
    ],
-   "lastPrice": 0.0935,
+   "lastPrice": 0.0939,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QNTUSDT|15m|1|tf|1796492825615": {
    "hit": 0,
@@ -115720,11 +115733,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.5912,
+   "lastPrice": 0.5926,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NBISUSDT|15m|1|tf|1796492835314": {
    "hit": 0,
@@ -115747,9 +115760,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 284.24,
+   "lastPrice": 284.26,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000SHIBUSDT|15m|1|tf|1796492841832": {
    "hit": 2,
@@ -115771,7 +115784,7 @@
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000BONKUSDT|15m|1|tf|1796492845049": {
    "hit": 0,
@@ -115821,7 +115834,7 @@
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LDOUSDT|15m|1|tf|1796492854759": {
    "hit": 0,
@@ -115844,9 +115857,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1623,
+   "lastPrice": 0.1622,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SAHARAUSDT|15m|1|tf|1796492880678": {
    "hit": 0,
@@ -115875,19 +115888,19 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0478,
+   "lastPrice": 0.04782,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LINKUSDT|15m|1|tf|1796492887202": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 7.462,
+   "lastPrice": 7.506,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VIRTUALUSDT|15m|1|tf|1796492890438": {
    "hit": 0,
@@ -115950,11 +115963,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9747,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ARIAUSDT|15m|-1|ssl|1796492903782": {
    "hit": 1,
@@ -116040,17 +116053,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 23.895,
+   "lastPrice": 23.741,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VVVUSDT|1h|1|ssl|1796493689120": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 23.895,
+   "lastPrice": 23.741,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AGTUSDT|15m|-1|ssl|1796493689621": {
    "hit": 0,
@@ -116096,11 +116109,11 @@
      "at": 1796505720639
     }
    ],
-   "lastPrice": 3.1313,
+   "lastPrice": 3.1124,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZKUSDT|15m|-1|ssl|1796493696180": {
    "hit": 0,
@@ -116123,17 +116136,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 410.87,
+   "lastPrice": 411.05,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ASTERUSDT|1h|1|ssl|1796493699849": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3938,
+   "lastPrice": 0.3921,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EULUSDT|1h|1|ssl|1796493703066": {
    "hit": 0,
@@ -116156,33 +116169,33 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 47.42,
+   "lastPrice": 47.14,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RKLBUSDT|1h|1|ssl|1796493709556": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 55.72,
+   "lastPrice": 55.8,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MRVLUSDT|1h|1|ssl|1796493712776": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 151.1,
+   "lastPrice": 151.31,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LITUSDT|1h|1|ssl|1796493716040": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.1872,
+   "lastPrice": 2.1928,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SPACEUSDT|1h|1|ssl|1796493719329": {
    "hit": 0,
@@ -116204,17 +116217,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 654.64,
+   "lastPrice": 654.99,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CRVUSDT|1h|1|ssl|1796493747250": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1286,
+   "lastPrice": 0.1292,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EIGENUSDT|1h|1|ssl|1796493750521": {
    "hit": 1,
@@ -116230,47 +116243,47 @@
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ONDOUSDT|1h|1|ssl|1796493753794": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2312,
+   "lastPrice": 0.2319,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PUMPUSDT|1h|1|ssl|1796493757046": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002316,
+   "lastPrice": 0.002323,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TRUMPUSDT|1h|1|ssl|1796493760284": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.762,
+   "lastPrice": 0.755,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MSTRUSDT|1h|1|ssl|1796493763524": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 61.98,
+   "lastPrice": 62.43,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NBISUSDT|1h|1|ssl|1796493766817": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 100.23,
+   "lastPrice": 100.44,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000LUNCUSDT|1h|1|ssl|1796493770047": {
    "hit": 1,
@@ -116282,11 +116295,11 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.0385,
+   "lastPrice": 0.03855,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AAVEUSDT|1h|1|ssl|1796493773264": {
    "hit": 1,
@@ -116298,27 +116311,27 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 82.53,
+   "lastPrice": 82.43,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BOMEUSDT|1h|1|ssl|1796493776491": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0003927,
+   "lastPrice": 0.0003938,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CYBERUSDT|1h|1|ssl|1796493779751": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1623,
+   "lastPrice": 0.1622,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|1h|1|ssl|1796493783027": {
    "hit": 1,
@@ -116330,11 +116343,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.03497,
+   "lastPrice": 0.03505,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FARTCOINUSDT|1h|1|ssl|1796493809078": {
    "hit": 2,
@@ -116351,20 +116364,20 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0585,
+   "lastPrice": 0.0582,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "JTOUSDT|1h|1|ssl|1796493812392": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1618,
+   "lastPrice": 0.1619,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MEUSDT|1h|1|ssl|1796493815618": {
    "hit": 1,
@@ -116376,11 +116389,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.02704,
+   "lastPrice": 0.02707,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MONUSDT|1h|1|ssl|1796493818848": {
    "hit": 0,
@@ -116388,7 +116401,7 @@
    "events": [],
    "lastPrice": 0.00754,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MARSCOINUSDT|1h|1|ssl|1796493822087": {
    "hit": 1,
@@ -116400,27 +116413,27 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.03232,
+   "lastPrice": 0.03223,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PARTIUSDT|1h|1|ssl|1796493825455": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03003,
+   "lastPrice": 0.03007,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PENDLEUSDT|1h|1|ssl|1796493828689": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9747,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TAOUSDT|1h|1|ssl|1796493831925": {
    "hit": 1,
@@ -116432,11 +116445,11 @@
      "at": 1796551620641
     }
    ],
-   "lastPrice": 153.44,
+   "lastPrice": 153.63,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PONSUSDT|1h|1|ssl|1796493835176": {
    "hit": 1,
@@ -116448,11 +116461,11 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.0935,
+   "lastPrice": 0.0939,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SWARMSUSDT|1h|1|ssl|1796493838404": {
    "hit": 0,
@@ -116481,51 +116494,51 @@
      "at": 1796525520509
     }
    ],
-   "lastPrice": 0.003584,
+   "lastPrice": 0.003596,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SYRUPUSDT|1h|1|ssl|1796493844879": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06278,
+   "lastPrice": 0.06327,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZROUSDT|1h|1|ssl|1796493904907": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7084,
+   "lastPrice": 0.7074,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AVAXUSDT|1h|1|ssl|1796493908272": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.598,
+   "lastPrice": 5.604,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LTCUSDT|1h|1|ssl|1796493911512": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 33.26,
+   "lastPrice": 33.18,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ORDIUSDT|1h|1|ssl|1796493914786": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.212,
+   "lastPrice": 2.208,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "REUSDT|1h|1|ssl|1796493918053": {
    "hit": 1,
@@ -116537,11 +116550,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.1637,
+   "lastPrice": 0.1636,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SOLUSDT|1h|1|ssl|1796493921270": {
    "hit": 1,
@@ -116553,11 +116566,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 60.56,
+   "lastPrice": 60.93,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "UNIUSDT|1h|1|ssl|1796493924527": {
    "hit": 1,
@@ -116569,11 +116582,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 3.995,
+   "lastPrice": 4.008,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000RATSUSDT|1h|1|ssl|1796493927769": {
    "hit": 0,
@@ -116596,17 +116609,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 449.13,
+   "lastPrice": 449.5,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ETHUSDT|1h|1|ssl|1796493931446": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1414.86,
+   "lastPrice": 1421.35,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000SHIBUSDT|1h|1|ssl|1796493934311": {
    "hit": 0,
@@ -116614,7 +116627,7 @@
    "events": [],
    "lastPrice": 0.003187,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BNBUSDT|1h|1|ssl|1796493937528": {
    "hit": 1,
@@ -116626,11 +116639,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 450.16,
+   "lastPrice": 451.44,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EGLDUSDT|1h|1|ssl|1796493940803": {
    "hit": 1,
@@ -116642,43 +116655,43 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 1.826,
+   "lastPrice": 1.839,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MANTRAUSDT|1h|1|ssl|1796493944030": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001717,
+   "lastPrice": 0.001713,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TUTUSDT|1h|1|ssl|1796493965618": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00941,
+   "lastPrice": 0.00946,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NVDAUSDT|1h|1|ssl|1796493968957": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 135.48,
+   "lastPrice": 135.8,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DEXEUSDT|1h|1|ssl|1796493972262": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.869,
+   "lastPrice": 0.873,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DOGSUSDT|1h|1|ssl|1796493975524": {
    "hit": 1,
@@ -116690,11 +116703,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.00002063,
+   "lastPrice": 0.00002061,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DUSKUSDT|1h|1|ssl|1796493978823": {
    "hit": 0,
@@ -116723,59 +116736,59 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 0.0449,
+   "lastPrice": 0.04506,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DOGEUSDT|1h|1|ssl|1796493985299": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04781,
+   "lastPrice": 0.04782,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FOGOUSDT|1h|1|ssl|1796493988552": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001155,
+   "lastPrice": 0.001168,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LINKUSDT|1h|1|ssl|1796493991782": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 7.462,
+   "lastPrice": 7.506,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XRPUSDT|1h|1|ssl|1796493994996": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7687,
+   "lastPrice": 0.7684,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "COTIUSDT|1h|1|ssl|1796493998251": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005996,
+   "lastPrice": 0.005998,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ONEUSDT|1h|1|ssl|1796494001473": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0008187,
+   "lastPrice": 0.0008201,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XPLUSDT|1h|1|ssl|1796494004736": {
    "hit": 0,
@@ -116821,9 +116834,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06099,
+   "lastPrice": 0.06119,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000RATSUSDT|15m|-1|ssl|1796494540171": {
    "hit": 1,
@@ -117245,8 +117258,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.02596,
+   "lastT": 1796564700000,
+   "lastPrice": 0.02613,
    "reported": []
   },
   "COTIUSDT|15m|-1|ssl|1796495939119": {
@@ -117877,8 +117890,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.1123,
+   "lastT": 1796564700000,
+   "lastPrice": 0.1121,
    "reported": []
   },
   "JTOUSDT|15m|-1|ssl|1796496085370": {
@@ -117919,7 +117932,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
+   "lastT": 1796564700000,
    "lastPrice": 0.00754,
    "reported": []
   },
@@ -118676,9 +118689,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 23.898,
+   "lastPrice": 23.744,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "FIGHTUSDT|15m|-1|ssl|1796496309806": {
    "hit": 0,
@@ -118787,9 +118800,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00755,
+   "lastPrice": 0.00764,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BERAUSDT|5m|-1|1796497338813": {
    "hit": 0,
@@ -119174,11 +119187,11 @@
      "at": 1796554320491
     }
    ],
-   "lastPrice": 62.104,
+   "lastPrice": 61.892,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "GRAMUSDT|15m|1|ssl|1796500903296": {
    "hit": 0,
@@ -119201,7 +119214,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 410.86,
+   "lastPrice": 411.05,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119382,7 +119395,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 47.42,
+   "lastPrice": 47.06,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119413,7 +119426,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 55.72,
+   "lastPrice": 55.8,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119450,7 +119463,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.1871,
+   "lastPrice": 2.195,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119510,7 +119523,7 @@
      "at": 1796530020916
     }
    ],
-   "lastPrice": 0.0586,
+   "lastPrice": 0.0582,
    "reported": [
     "tp1"
    ],
@@ -119520,7 +119533,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 162.59,
+   "lastPrice": 162.8,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119557,7 +119570,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.995,
+   "lastPrice": 4.009,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119565,7 +119578,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 352.04,
+   "lastPrice": 352.75,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119573,7 +119586,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 735.05,
+   "lastPrice": 737.2,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119691,7 +119704,7 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.04894,
+   "lastPrice": 0.0492,
    "reported": [
     "tp1"
    ],
@@ -119701,7 +119714,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03232,
+   "lastPrice": 0.03224,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119709,7 +119722,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.9243,
+   "lastPrice": 2.9533,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119746,7 +119759,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2533,
+   "lastPrice": 0.2545,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119754,7 +119767,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3257,
+   "lastPrice": 0.3261,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119872,7 +119885,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.09296,
+   "lastPrice": 0.09297,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119880,7 +119893,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 654.64,
+   "lastPrice": 655,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119917,7 +119930,7 @@
      "at": 1796552521028
     }
    ],
-   "lastPrice": 0.003188,
+   "lastPrice": 0.003187,
    "reported": [
     "tp1"
    ],
@@ -119933,7 +119946,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0034569,
+   "lastPrice": 0.003477,
    "reported": [
     "tp1"
    ],
@@ -119943,7 +119956,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0003927,
+   "lastPrice": 0.0003936,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119951,15 +119964,15 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4977,
+   "lastPrice": 0.4914,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LDOUSDT|4h|1|ssl|1796501030647": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1987,
+   "lastPrice": 0.1992,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119967,7 +119980,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119975,7 +119988,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0935,
+   "lastPrice": 0.0939,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -119989,7 +120002,7 @@
      "at": 1796554320491
     }
    ],
-   "lastPrice": 0.03176,
+   "lastPrice": 0.03175,
    "reported": [
     "tp1"
    ],
@@ -119999,15 +120012,15 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5013,
+   "lastPrice": 0.5028,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "WLFIUSDT|4h|1|ssl|1796501043625": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00755,
+   "lastPrice": 0.00765,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120021,7 +120034,7 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 0.08186,
+   "lastPrice": 0.08153,
    "reported": [
     "tp1"
    ],
@@ -120054,7 +120067,7 @@
      "at": 1796557020933
     }
    ],
-   "lastPrice": 0.00275,
+   "lastPrice": 0.002763,
    "reported": [
     "tp1"
    ],
@@ -120093,7 +120106,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.014,
+   "lastPrice": 1.018,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120101,7 +120114,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.379,
+   "lastPrice": 0.3784,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120125,7 +120138,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001851,
+   "lastPrice": 0.001856,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120133,7 +120146,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1263,
+   "lastPrice": 0.1264,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120141,7 +120154,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1286,
+   "lastPrice": 0.1293,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120165,7 +120178,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.57,
+   "lastPrice": 60.93,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120173,7 +120186,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.762,
+   "lastPrice": 0.755,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120181,7 +120194,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5912,
+   "lastPrice": 0.5928,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120189,7 +120202,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2033,
+   "lastPrice": 0.2031,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120197,7 +120210,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004142,
+   "lastPrice": 0.00416,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120211,7 +120224,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.7688,
+   "lastPrice": 0.7686,
    "reported": [
     "tp1"
    ],
@@ -120221,7 +120234,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 151.11,
+   "lastPrice": 151.28,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120229,7 +120242,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 135.51,
+   "lastPrice": 136.07,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120237,7 +120250,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00193,
+   "lastPrice": 0.001937,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120245,7 +120258,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5277,
+   "lastPrice": 0.5272,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120259,7 +120272,7 @@
      "at": 1796542620527
     }
    ],
-   "lastPrice": 0.0000206,
+   "lastPrice": 0.00002058,
    "reported": [
     "tp1"
    ],
@@ -120269,16 +120282,24 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4073,
+   "lastPrice": 0.4092,
    "reported": [],
    "lastT": 1796544000000
   },
   "FOGOUSDT|4h|1|ssl|1796501153342": {
-   "hit": 0,
+   "hit": 1,
    "closed": false,
-   "events": [],
-   "lastPrice": 0.001154,
-   "reported": [],
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 0.001168,
+   "reported": [
+    "tp1"
+   ],
    "lastT": 1796544000000
   },
   "REUSDT|4h|1|ssl|1796501156565": {
@@ -120291,7 +120312,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.1637,
+   "lastPrice": 0.1638,
    "reported": [
     "tp1"
    ],
@@ -120301,7 +120322,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5014,
+   "lastPrice": 0.5028,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120315,7 +120336,7 @@
      "at": 1796530020916
     }
    ],
-   "lastPrice": 0.003587,
+   "lastPrice": 0.003596,
    "reported": [
     "tp1"
    ],
@@ -120325,7 +120346,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00941,
+   "lastPrice": 0.00946,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120333,7 +120354,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 100.23,
+   "lastPrice": 100.42,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -120629,8 +120650,8 @@
      "at": 1796507520945
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.0003927,
+   "lastT": 1796564700000,
+   "lastPrice": 0.0003935,
    "reported": [
     "tp1"
    ]
@@ -120679,8 +120700,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 2.925,
+   "lastT": 1796564700000,
+   "lastPrice": 2.93,
    "reported": [
     "tp1",
     "tp2"
@@ -120753,8 +120774,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.000819,
+   "lastT": 1796564700000,
+   "lastPrice": 0.0008202,
    "reported": [
     "tp1"
    ]
@@ -120835,8 +120856,8 @@
    "result": "tp3"
   },
   "JASMYUSDT|15m|1|ssl|1796502327820": {
-   "hit": 2,
-   "closed": false,
+   "hit": 3,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
@@ -120847,14 +120868,21 @@
      "type": "tp2",
      "t": 1796557020933,
      "at": 1796557020933
+    },
+    {
+     "type": "tp3",
+     "t": 1796564700000,
+     "at": 1796566021243
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.002748,
+   "lastT": 1796564700000,
+   "lastPrice": 0.002763,
    "reported": [
     "tp1",
-    "tp2"
-   ]
+    "tp2",
+    "tp3"
+   ],
+   "result": "tp3"
   },
   "NEOUSDT|15m|1|ssl|1796502331071": {
    "hit": 3,
@@ -120953,8 +120981,8 @@
      "at": 1796531820400
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 135.49,
+   "lastT": 1796564700000,
+   "lastPrice": 135.81,
    "reported": [
     "tp1"
    ]
@@ -121003,8 +121031,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.093,
+   "lastT": 1796564700000,
+   "lastPrice": 0.09286,
    "reported": [
     "tp1",
     "tp2"
@@ -121083,8 +121111,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.001155,
+   "lastT": 1796564700000,
+   "lastPrice": 0.001168,
    "reported": [
     "tp1"
    ]
@@ -121288,8 +121316,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.003513,
+   "lastT": 1796564700000,
+   "lastPrice": 0.003517,
    "reported": [
     "tp1",
     "tp2"
@@ -121310,8 +121338,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.5912,
+   "lastT": 1796564700000,
+   "lastPrice": 0.5926,
    "reported": [
     "tp1",
     "tp2"
@@ -121441,8 +121469,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 3.326,
+   "lastT": 1796564700000,
+   "lastPrice": 3.337,
    "reported": [
     "tp1",
     "tp2"
@@ -121492,8 +121520,8 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.04894,
+   "lastT": 1796564700000,
+   "lastPrice": 0.04919,
    "reported": [
     "tp1",
     "tp2"
@@ -121763,8 +121791,8 @@
      "at": 1796557920755
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.03003,
+   "lastT": 1796564700000,
+   "lastPrice": 0.03007,
    "reported": [
     "tp1"
    ]
@@ -121923,7 +121951,7 @@
      "at": 1796560620924
     }
    ],
-   "lastT": 1796563800000,
+   "lastT": 1796564700000,
    "lastPrice": 0.1264,
    "reported": [
     "tp1",
@@ -122580,11 +122608,11 @@
      "at": 1796508421242
     }
    ],
-   "lastPrice": 3.1277,
+   "lastPrice": 3.114,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LITUSDT|15m|-1|ssl|1796503533520": {
    "hit": 0,
@@ -122880,12 +122908,12 @@
      "at": 1796531820400
     }
    ],
-   "lastPrice": 0.0365,
+   "lastPrice": 0.0368,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BILLUSDT|1h|1|ssl|1796504467993": {
    "hit": 1,
@@ -123017,12 +123045,12 @@
      "at": 1796521020812
     }
    ],
-   "lastPrice": 0.020346,
+   "lastPrice": 0.020009,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "HUSDT|15m|-1|tf|1796505340394": {
    "hit": 0,
@@ -124363,8 +124391,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.020346,
+   "lastT": 1796564700000,
+   "lastPrice": 0.020009,
    "reported": []
   },
   "LITUSDT|15m|-1|ssl|1796511238987": {
@@ -125925,8 +125953,8 @@
      "at": 1796523720993
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.12213,
+   "lastT": 1796564700000,
+   "lastPrice": 0.12223,
    "reported": [
     "tp1"
    ]
@@ -127115,9 +127143,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.12211,
+   "lastPrice": 0.12194,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SPACEUSDT|15m|1|ssl|1796511838809": {
    "hit": 1,
@@ -127283,9 +127311,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05655,
+   "lastPrice": 0.05646,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SAMSUNGUSDT|15m|-1|tf|1796513427569": {
    "hit": 0,
@@ -127681,8 +127709,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.03176,
+   "lastT": 1796564700000,
+   "lastPrice": 0.03173,
    "reported": []
   },
   "JUPUSDT|15m|1|ssl|1796515782233": {
@@ -127982,8 +128010,8 @@
      "at": 1796557920755
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.0935,
+   "lastT": 1796564700000,
+   "lastPrice": 0.0939,
    "reported": [
     "tp1",
     "tp2"
@@ -128051,9 +128079,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.015091,
+   "lastPrice": 0.015024,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CYBERUSDT|15m|1|ssl|1796515847836": {
    "hit": 2,
@@ -128469,7 +128497,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.015104,
+   "lastPrice": 0.015013,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -128477,9 +128505,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.9253,
+   "lastPrice": 2.953,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ONDOUSDT|15m|1|ssl|1796515914629": {
    "hit": 1,
@@ -128946,7 +128974,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05034,
+   "lastPrice": 0.05027,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129327,7 +129355,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2093,
+   "lastPrice": 0.2088,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129381,7 +129409,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.411,
+   "lastPrice": 5.376,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129539,7 +129567,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.2592,
+   "lastPrice": 1.2819,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129649,7 +129677,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.924,
+   "lastPrice": 2.93,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129657,7 +129685,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 116.77,
+   "lastPrice": 117.18,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129723,7 +129751,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3634,
+   "lastPrice": 0.3608,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129806,7 +129834,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 45897.3,
+   "lastPrice": 45985.4,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129843,7 +129871,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.11552,
+   "lastPrice": 0.11575,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129880,7 +129908,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0973,
+   "lastPrice": 0.0972,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129888,7 +129916,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0422,
+   "lastPrice": 0.04234,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129896,7 +129924,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 153.36,
+   "lastPrice": 153.63,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129904,7 +129932,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1237,
+   "lastPrice": 0.1234,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129912,7 +129940,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.3224,
+   "lastPrice": 1.3286,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129920,7 +129948,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1123,
+   "lastPrice": 0.1121,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129945,7 +129973,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2312,
+   "lastPrice": 0.2319,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129953,7 +129981,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9745,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -129961,7 +129989,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003515,
+   "lastPrice": 0.003519,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130009,7 +130037,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.06278,
+   "lastPrice": 0.06322,
    "reported": [
     "tp1",
     "tp2"
@@ -130020,7 +130048,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 57.61,
+   "lastPrice": 57.72,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130028,7 +130056,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005609,
+   "lastPrice": 0.005793,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130071,7 +130099,7 @@
      "at": 1796547120643
     }
    ],
-   "lastPrice": 284.19,
+   "lastPrice": 284.28,
    "reported": [
     "tp1"
    ],
@@ -130120,7 +130148,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.596,
+   "lastPrice": 5.605,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130128,7 +130156,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 173.95,
+   "lastPrice": 174.09,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130136,7 +130164,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 450.12,
+   "lastPrice": 451.49,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130144,7 +130172,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1624,
+   "lastPrice": 0.1622,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130152,7 +130180,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 29.16,
+   "lastPrice": 29.18,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130160,7 +130188,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04781,
+   "lastPrice": 0.04782,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130176,7 +130204,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.87,
+   "lastPrice": 0.873,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130195,7 +130223,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.03497,
+   "lastPrice": 0.03505,
    "reported": [
     "tp1",
     "tp2"
@@ -130343,8 +130371,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.3257,
+   "lastT": 1796564700000,
+   "lastPrice": 0.3261,
    "reported": []
   },
   "INJUSDT|15m|1|ssl|1796516362188": {
@@ -130835,8 +130863,8 @@
      "at": 1796555220444
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 145.82,
+   "lastT": 1796564700000,
+   "lastPrice": 146.26,
    "reported": [
     "tp1",
     "tp2"
@@ -130985,7 +131013,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.826,
+   "lastPrice": 1.838,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -130993,7 +131021,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 4.516,
+   "lastPrice": 4.537,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131012,7 +131040,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.02703,
+   "lastPrice": 0.02707,
    "reported": [
     "tp1",
     "tp2"
@@ -131023,7 +131051,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003711,
+   "lastPrice": 0.003704,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131054,7 +131082,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0994,
+   "lastPrice": 0.1003,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131062,7 +131090,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0008191,
+   "lastPrice": 0.0008202,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131070,7 +131098,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02281,
+   "lastPrice": 0.02284,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131101,7 +131129,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2705,
+   "lastPrice": 0.2701,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131109,7 +131137,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1165,
+   "lastPrice": 0.1162,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131117,7 +131145,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2619,
+   "lastPrice": 0.26178,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131125,7 +131153,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0704,
+   "lastPrice": 0.07009,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131133,7 +131161,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.326,
+   "lastPrice": 3.337,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131147,7 +131175,7 @@
      "at": 1796551620641
     }
    ],
-   "lastPrice": 0.0007,
+   "lastPrice": 0.000699,
    "reported": [
     "tp1"
    ],
@@ -131163,7 +131191,7 @@
      "at": 1796552521028
     }
    ],
-   "lastPrice": 0.7087,
+   "lastPrice": 0.7076,
    "reported": [
     "tp1"
    ],
@@ -131187,7 +131215,7 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 7.463,
+   "lastPrice": 7.506,
    "reported": [
     "tp1"
    ],
@@ -131197,7 +131225,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002316,
+   "lastPrice": 0.002326,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131205,7 +131233,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03314,
+   "lastPrice": 0.03333,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -131475,12 +131503,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.0449,
+   "lastPrice": 0.04506,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "STRKUSDT|15m|-1|ssl|1796517948054": {
    "hit": 0,
@@ -132362,9 +132390,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05037,
+   "lastPrice": 0.05029,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XLMUSDT|15m|-1|ssl|1796518992396": {
    "hit": 0,
@@ -132884,9 +132912,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.58,
+   "lastPrice": 60.95,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VELVETUSDT|15m|1|tf|1796520632405": {
    "hit": 3,
@@ -133013,9 +133041,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.020346,
+   "lastPrice": 0.020009,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "EGLDUSDT|15m|1|ssl|1796520651851": {
    "hit": 1,
@@ -133798,9 +133826,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 55.72,
+   "lastPrice": 55.8,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "USELESSUSDT|1h|1|ssl|1796522537461": {
    "hit": 0,
@@ -133823,9 +133851,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0704,
+   "lastPrice": 0.07011,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LITUSDT|1h|1|ssl|1796522544087": {
    "hit": 3,
@@ -133900,12 +133928,12 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.03313,
+   "lastPrice": 0.03332,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|5m|1|1796523135175": {
    "hit": 3,
@@ -134186,12 +134214,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.004141,
+   "lastPrice": 0.004157,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "FARTCOINUSDT|15m|-1|ssl|1796523377461": {
    "hit": 0,
@@ -134362,9 +134390,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05037,
+   "lastPrice": 0.05029,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "STRKUSDT|15m|-1|ssl|1796523426462": {
    "hit": 0,
@@ -134404,9 +134432,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.006069,
+   "lastPrice": 0.006101,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "RKLBUSDT|15m|-1|ssl|1796523436235": {
    "hit": 0,
@@ -135505,9 +135533,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005626,
+   "lastPrice": 0.005793,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "WIFUSDT|1h|-1|ssl|1796526074189": {
    "hit": 0,
@@ -135610,9 +135638,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05034,
+   "lastPrice": 0.05027,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "USELESSUSDT|15m|-1|ssl|1796526084452": {
    "hit": 0,
@@ -135904,19 +135932,19 @@
      "at": 1796549820722
     }
    ],
-   "lastPrice": 0.003711,
+   "lastPrice": 0.003703,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NEOUSDT|1h|1|ssl|1796526118729": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.293,
+   "lastPrice": 1.294,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000RATSUSDT|5m|1|1796526616126": {
    "hit": 2,
@@ -136054,12 +136082,12 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 1414.59,
+   "lastPrice": 1421.35,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BNBUSDT|15m|1|tf|1796526953764": {
    "hit": 3,
@@ -136404,11 +136432,11 @@
      "at": 1796547120643
     }
    ],
-   "lastPrice": 0.7899,
+   "lastPrice": 0.7897,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ETCUSDT|15m|1|ssl|1796527021224": {
    "hit": 1,
@@ -137518,11 +137546,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.4993,
+   "lastPrice": 0.4907,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "CKBUSDT|15m|-1|ssl|1796528731458": {
    "hit": 3,
@@ -137933,12 +137961,12 @@
      "at": 1796548020910
     }
    ],
-   "lastPrice": 0.09333,
+   "lastPrice": 0.09355,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ORDIUSDT|15m|-1|ssl|1796529691703": {
    "hit": 1,
@@ -138287,7 +138315,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02662,
+   "lastPrice": 0.02784,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138312,7 +138340,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 62.099,
+   "lastPrice": 61.888,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138320,7 +138348,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 809.46,
+   "lastPrice": 825.02,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138328,7 +138356,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00546,
+   "lastPrice": 0.00548,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138336,7 +138364,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00986,
+   "lastPrice": 0.00981,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138361,7 +138389,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001716,
+   "lastPrice": 0.00171,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138369,7 +138397,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 290.35,
+   "lastPrice": 296.15,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138377,7 +138405,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 62,
+   "lastPrice": 62.46,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138391,11 +138419,11 @@
      "at": 1796558821201
     }
    ],
-   "lastPrice": 0.06278,
+   "lastPrice": 0.06327,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZROUSDT|1h|1|ssl|1796529780459": {
    "hit": 1,
@@ -138424,7 +138452,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03848,
+   "lastPrice": 0.03855,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138432,7 +138460,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1415,
+   "lastPrice": 1421.43,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138440,7 +138468,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004092,
+   "lastPrice": 0.004093,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138448,7 +138476,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005996,
+   "lastPrice": 0.006001,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138456,7 +138484,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02595,
+   "lastPrice": 0.02613,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -138503,7 +138531,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 33.26,
+   "lastPrice": 33.19,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -140617,9 +140645,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004094,
+   "lastPrice": 0.004088,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FARTCOINUSDT|1h|-1|ssl|1796533305807": {
    "hit": 0,
@@ -141133,9 +141161,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.6047,
+   "lastPrice": 0.6052,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DASHUSDT|1h|1|ssl|1796533397669": {
    "hit": 1,
@@ -141204,17 +141232,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.005626,
+   "lastPrice": 0.005793,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AVAAIUSDT|15m|1|ssl|1796534142197": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.008963,
+   "lastPrice": 0.008945,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000LUNCUSDT|15m|1|tf|1796534145452": {
    "hit": 0,
@@ -141871,12 +141899,12 @@
      "at": 1796553421122
     }
    ],
-   "lastPrice": 0.0694,
+   "lastPrice": 0.07009,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "WLDUSDT|15m|1|ssl|1796535098458": {
    "hit": 0,
@@ -142677,12 +142705,12 @@
      "at": 1796551620641
     }
    ],
-   "lastPrice": 0.000497,
+   "lastPrice": 0.000499,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MEUSDT|1h|-1|ssl|1796536875426": {
    "hit": 0,
@@ -142957,7 +142985,7 @@
    "events": [],
    "lastPrice": 0.00857,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MEMEUSDT|15m|1|ssl|1796536917058": {
    "hit": 1,
@@ -144212,9 +144240,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.09337,
+   "lastPrice": 0.09351,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XMRUSDT|15m|1|ssl|1796539548275": {
    "hit": 3,
@@ -144651,9 +144679,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0004146,
+   "lastPrice": 0.0004109,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MSTRUSDT|1h|-1|ssl|1796540465636": {
    "hit": 0,
@@ -144825,9 +144853,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0004147,
+   "lastPrice": 0.0004112,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DELLUSDT|15m|1|ssl|1796540479037": {
    "hit": 1,
@@ -145017,9 +145045,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004704,
+   "lastPrice": 0.004732,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AEROUSDT|15m|1|ssl|1796540522742": {
    "hit": 0,
@@ -145928,11 +145956,11 @@
      "at": 1796547120643
     }
    ],
-   "lastPrice": 0.015104,
+   "lastPrice": 0.015025,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SPACEUSDT|15m|1|tf|1796542241544": {
    "hit": 1,
@@ -146495,7 +146523,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05655,
+   "lastPrice": 0.05642,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -146532,7 +146560,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 4.466,
+   "lastPrice": 4.531,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -146540,25 +146568,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004142,
+   "lastPrice": 0.004157,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SKYUSDT|1h|1|tf|1796544111496": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0449,
+   "lastPrice": 0.04506,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SKYUSDT|1h|1|ssl|1796544114795": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0449,
+   "lastPrice": 0.04506,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VELVETUSDT|1h|-1|ssl|1796544118046": {
    "hit": 0,
@@ -146580,9 +146608,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7902,
+   "lastPrice": 0.7897,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "APEUSDT|15m|-1|ssl|1796544121893": {
    "hit": 1,
@@ -146747,12 +146775,12 @@
      "at": 1796554320491
     }
    ],
-   "lastPrice": 0.08193,
+   "lastPrice": 0.08156,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000PEPEUSDT|15m|-1|ssl|1796544141455": {
    "hit": 0,
@@ -146825,9 +146853,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.995,
+   "lastPrice": 4.008,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZKUSDT|15m|1|ssl|1796544152147": {
    "hit": 0,
@@ -146850,7 +146878,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0047,
+   "lastPrice": 0.004736,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -146860,13 +146888,13 @@
    "events": [],
    "lastPrice": 0.003187,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ALGOUSDT|4h|-1|ssl|1796544155806": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.12216,
+   "lastPrice": 0.12223,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -146902,12 +146930,12 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 145.8,
+   "lastPrice": 146.22,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "INJUSDT|1h|1|ssl|1796544165075": {
    "hit": 2,
@@ -146965,11 +146993,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.4977,
+   "lastPrice": 0.4914,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "QNTUSDT|1h|1|ssl|1796544171671": {
    "hit": 3,
@@ -147004,9 +147032,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1263,
+   "lastPrice": 0.1265,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|1h|1|ssl|1796544178195": {
    "hit": 1,
@@ -147052,7 +147080,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.020327,
+   "lastPrice": 0.019962,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -147106,15 +147134,15 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.762,
+   "lastPrice": 0.755,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BERAUSDT|4h|1|ssl|1796544196208": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06099,
+   "lastPrice": 0.0612,
    "reported": [],
    "lastT": 1796544000000
   },
@@ -147486,13 +147514,13 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0004146,
+   "lastPrice": 0.0004109,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AGTUSDT|5m|1|1796545121436": {
-   "hit": 2,
-   "closed": false,
+   "hit": 3,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
@@ -147503,14 +147531,21 @@
      "type": "tp2",
      "t": 1796552100000,
      "at": 1796552521028
+    },
+    {
+     "type": "tp3",
+     "t": 1796565300000,
+     "at": 1796566021243
     }
    ],
-   "lastT": 1796564700000,
-   "lastPrice": 0.02662,
+   "lastT": 1796565300000,
+   "lastPrice": 0.02784,
    "reported": [
     "tp1",
-    "tp2"
-   ]
+    "tp2",
+    "tp3"
+   ],
+   "result": "tp3"
   },
   "JTOUSDT|15m|-1|ssl|1796545847345": {
    "hit": 0,
@@ -148113,9 +148148,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003587,
+   "lastPrice": 0.003599,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TRUMPUSDT|15m|-1|ssl|1796546784655": {
    "hit": 1,
@@ -148173,11 +148208,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.05037,
+   "lastPrice": 0.05029,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LDOUSDT|5m|1|1796546808056": {
    "hit": 3,
@@ -148212,8 +148247,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796564700000,
-   "lastPrice": 0.004092,
+   "lastT": 1796565600000,
+   "lastPrice": 0.004093,
    "reported": []
   },
   "WLFIUSDT|5m|-1|1796547505675": {
@@ -148277,9 +148312,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004095,
+   "lastPrice": 0.004094,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LINKUSDT|15m|-1|ssl|1796547677973": {
    "hit": 0,
@@ -148353,9 +148388,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004142,
+   "lastPrice": 0.004157,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ALGOUSDT|1h|1|ssl|1796547688393": {
    "hit": 0,
@@ -148428,9 +148463,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00193,
+   "lastPrice": 0.001935,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "APEUSDT|1h|-1|ssl|1796547701434": {
    "hit": 0,
@@ -148605,9 +148640,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.003584,
+   "lastPrice": 0.003596,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "UNIUSDT|15m|-1|ssl|1796547731470": {
    "hit": 0,
@@ -148816,9 +148851,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.1872,
+   "lastPrice": 2.1928,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SAMSUNGUSDT|15m|-1|ssl|1796547767583": {
    "hit": 0,
@@ -148841,41 +148876,41 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03174,
+   "lastPrice": 0.03172,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MARSCOINUSDT|1h|1|ssl|1796547771424": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03232,
+   "lastPrice": 0.03223,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "NEOUSDT|1h|1|ssl|1796547774672": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.293,
+   "lastPrice": 1.294,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "JASMYUSDT|1h|1|ssl|1796547777926": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002748,
+   "lastPrice": 0.002763,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ARBUSDT|1h|1|ssl|1796547781188": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.11548,
+   "lastPrice": 0.11575,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MANTRAUSDT|1h|1|ssl|1796547784462": {
    "hit": 1,
@@ -148904,9 +148939,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2531,
+   "lastPrice": 0.2541,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BERAUSDT|1h|1|ssl|1796547791039": {
    "hit": 1,
@@ -149154,12 +149189,12 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.1122,
+   "lastPrice": 0.112,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "RIVERUSDT|1h|1|ssl|1796547838997": {
    "hit": 0,
@@ -149221,7 +149256,7 @@
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BILLUSDT|1h|1|ssl|1796547848849": {
    "hit": 1,
@@ -149267,9 +149302,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.11555,
+   "lastPrice": 0.11542,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BERAUSDT|15m|1|tf|1796548543762": {
    "hit": 1,
@@ -149572,9 +149607,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004095,
+   "lastPrice": 0.004094,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000PEPEUSDT|15m|1|ssl|1796549457104": {
    "hit": 1,
@@ -149879,12 +149914,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.11802,
+   "lastPrice": 0.11884,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NBISUSDT|15m|-1|ssl|1796549521777": {
    "hit": 0,
@@ -150007,11 +150042,20 @@
   },
   "PROMUSDT|15m|-1|ssl|1796549541344": {
    "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 4.466,
-   "reported": [],
-   "lastT": 1796563800000
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 4.531,
+   "reported": [
+    "stop"
+   ],
+   "lastT": 1796564700000,
+   "result": "stop"
   },
   "DELLUSDT|15m|-1|ssl|1796549544625": {
    "hit": 0,
@@ -150103,17 +150147,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 82.49,
+   "lastPrice": 82.41,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DOTUSDT|15m|1|ssl|1796550356352": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.528,
+   "lastPrice": 0.5271,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DEXEUSDT|15m|1|tf|1796550359614": {
    "hit": 3,
@@ -150171,9 +150215,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 153.47,
+   "lastPrice": 153.66,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PNUTUSDT|15m|1|ssl|1796550369588": {
    "hit": 1,
@@ -150708,7 +150752,7 @@
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TSLAUSDT|15m|-1|ssl|1796550476309": {
    "hit": 0,
@@ -150759,12 +150803,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.6046,
+   "lastPrice": 0.6052,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "WLFIUSDT|15m|1|ssl|1796550486141": {
    "hit": 3,
@@ -151059,25 +151103,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.58,
+   "lastPrice": 60.95,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SUIUSDT|15m|1|ssl|1796551325001": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5912,
+   "lastPrice": 0.5926,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "UNIUSDT|15m|1|ssl|1796551328266": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.995,
+   "lastPrice": 4.01,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "APTUSDT|1h|1|tf|1796551328945": {
    "hit": 1,
@@ -151089,11 +151133,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.3634,
+   "lastPrice": 0.3609,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "APTUSDT|1h|1|ssl|1796551332215": {
    "hit": 1,
@@ -151105,11 +151149,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.3634,
+   "lastPrice": 0.3609,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BNBUSDT|15m|1|ssl|1796551332590": {
    "hit": 1,
@@ -151305,9 +151349,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 290.21,
+   "lastPrice": 295.29,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "INTCUSDT|15m|1|ssl|1796551369695": {
    "hit": 1,
@@ -151342,11 +151386,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.0935,
+   "lastPrice": 0.0939,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000RATSUSDT|1h|-1|ssl|1796551374319": {
    "hit": 0,
@@ -151369,9 +151413,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.008964,
+   "lastPrice": 0.008947,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EDENUSDT|15m|1|ssl|1796551378098": {
    "hit": 3,
@@ -151435,25 +151479,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 82.53,
+   "lastPrice": 82.43,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TAOUSDT|1h|1|ssl|1796551387377": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 153.44,
+   "lastPrice": 153.63,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AEROUSDT|1h|1|ssl|1796551390622": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3257,
+   "lastPrice": 0.3261,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PIEVERSEUSDT|15m|1|ssl|1796551391230": {
    "hit": 1,
@@ -151482,9 +151526,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04219,
+   "lastPrice": 0.04233,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LINKUSDT|15m|1|ssl|1796551394500": {
    "hit": 1,
@@ -151513,17 +151557,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 62.104,
+   "lastPrice": 61.892,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "LDOUSDT|1h|1|ssl|1796551400421": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1985,
+   "lastPrice": 0.1991,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SOXSUSDT|15m|-1|ssl|1796551400960": {
    "hit": 0,
@@ -151569,73 +151613,73 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2093,
+   "lastPrice": 0.2089,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MEUSDT|1h|1|ssl|1796551429743": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02704,
+   "lastPrice": 0.02707,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SUIUSDT|1h|1|ssl|1796551432991": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5913,
+   "lastPrice": 0.5926,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AVAXUSDT|1h|1|ssl|1796551436274": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.598,
+   "lastPrice": 5.604,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "DOTUSDT|1h|1|ssl|1796551439551": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.528,
+   "lastPrice": 0.5272,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ONDOUSDT|1h|1|ssl|1796551442800": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2312,
+   "lastPrice": 0.2319,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "THETAUSDT|1h|1|ssl|1796551446047": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1165,
+   "lastPrice": 0.1162,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "WLDUSDT|1h|1|ssl|1796551449332": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2032,
+   "lastPrice": 0.2029,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZENUSDT|1h|1|ssl|1796551452679": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.324,
+   "lastPrice": 3.337,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MSTRUSDT|1h|1|ssl|1796551456005": {
    "hit": 2,
@@ -151652,12 +151696,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 61.98,
+   "lastPrice": 62.43,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "SAHARAUSDT|15m|1|ssl|1796551456557": {
    "hit": 0,
@@ -151686,11 +151730,11 @@
      "at": 1796555220444
     }
    ],
-   "lastPrice": 654.64,
+   "lastPrice": 654.99,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "BTCUSDT|1h|1|ssl|1796551459650": {
    "hit": 3,
@@ -151725,17 +151769,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1637,
+   "lastPrice": 0.1636,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "1000BONKUSDT|1h|1|ssl|1796551465772": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001851,
+   "lastPrice": 0.001855,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "KITEUSDT|15m|1|ssl|1796551466288": {
    "hit": 0,
@@ -151787,9 +151831,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05034,
+   "lastPrice": 0.05027,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "CYBERUSDT|1h|1|ssl|1796551495045": {
    "hit": 1,
@@ -151801,11 +151845,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.1623,
+   "lastPrice": 0.1622,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PENDLEUSDT|1h|1|ssl|1796551498286": {
    "hit": 1,
@@ -151817,11 +151861,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9747,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PUMPUSDT|1h|1|ssl|1796551501526": {
    "hit": 2,
@@ -151838,36 +151882,36 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.002316,
+   "lastPrice": 0.002323,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AVNTUSDT|1h|1|ssl|1796551504787": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04894,
+   "lastPrice": 0.04919,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EULUSDT|15m|1|ssl|1796551505402": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7899,
+   "lastPrice": 0.7897,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "FOGOUSDT|1h|1|ssl|1796551508079": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.001155,
+   "lastPrice": 0.001168,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "EGLDUSDT|1h|1|ssl|1796551511331": {
    "hit": 3,
@@ -151908,11 +151952,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.02281,
+   "lastPrice": 0.02284,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VIRTUALUSDT|1h|1|ssl|1796551517963": {
    "hit": 2,
@@ -151929,12 +151973,12 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.2706,
+   "lastPrice": 0.27,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "XPLUSDT|1h|1|ssl|1796551521276": {
    "hit": 3,
@@ -151975,11 +152019,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.1618,
+   "lastPrice": 0.1619,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ATOMUSDT|1h|1|ssl|1796551527793": {
    "hit": 1,
@@ -152031,9 +152075,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.000496,
+   "lastPrice": 0.0005,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AGTUSDT|15m|1|ssl|1796552142512": {
    "hit": 1,
@@ -152427,9 +152471,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "COTIUSDT|15m|1|tf|1796553053836": {
    "hit": 1,
@@ -152460,7 +152504,7 @@
    "events": [],
    "lastPrice": 0.1264,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZROUSDT|15m|1|ssl|1796553060353": {
    "hit": 1,
@@ -152495,11 +152539,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 2.925,
+   "lastPrice": 2.93,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VIRTUALUSDT|15m|1|ssl|1796553066961": {
    "hit": 3,
@@ -153109,17 +153153,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2093,
+   "lastPrice": 0.2089,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "INJUSDT|1h|1|tf|1796554874924": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.409,
+   "lastPrice": 5.404,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "FETUSDT|15m|1|ssl|1796554875451": {
    "hit": 1,
@@ -153171,17 +153215,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.08193,
+   "lastPrice": 0.08156,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "VVVUSDT|1h|1|ssl|1796554884724": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 23.895,
+   "lastPrice": 23.741,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PROMUSDT|15m|1|ssl|1796554885263": {
    "hit": 0,
@@ -153204,17 +153248,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.925,
+   "lastPrice": 2.93,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TSLAUSDT|1h|1|ssl|1796554891306": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 410.87,
+   "lastPrice": 411.05,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "WLFIUSDT|15m|1|tf|1796554891890": {
    "hit": 1,
@@ -153243,17 +153287,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 133.32,
+   "lastPrice": 133.25,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AKEUSDT|15m|-1|ssl|1796554895172": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.000497,
+   "lastPrice": 0.000499,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AMDUSDT|1h|1|ssl|1796554897937": {
    "hit": 1,
@@ -153307,7 +153351,7 @@
    "events": [],
    "lastPrice": 0.0704,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "ZECUSDT|15m|1|ssl|1796554905145": {
    "hit": 1,
@@ -153336,9 +153380,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 135.48,
+   "lastPrice": 135.8,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "QCOMUSDT|1h|1|ssl|1796554930418": {
    "hit": 1,
@@ -153422,11 +153466,20 @@
   },
   "BTWUSDT|1h|-1|ssl|1796554940192": {
    "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 2.9253,
-   "reported": [],
-   "lastT": 1796558400000
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796562000000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 2.953,
+   "reported": [
+    "stop"
+   ],
+   "lastT": 1796562000000,
+   "result": "stop"
   },
   "ONEUSDT|15m|1|ssl|1796554940858": {
    "hit": 3,
@@ -153499,7 +153552,7 @@
   },
   "MONUSDT|1h|1|ssl|1796554946708": {
    "hit": 2,
-   "closed": false,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
@@ -153510,14 +153563,21 @@
      "type": "tp2",
      "t": 1796561521273,
      "at": 1796561521273
+    },
+    {
+     "type": "basabas",
+     "t": 1796562000000,
+     "at": 1796566021243
     }
    ],
    "lastPrice": 0.00754,
    "reported": [
     "tp1",
-    "tp2"
+    "tp2",
+    "basabas"
    ],
-   "lastT": 1796558400000
+   "lastT": 1796562000000,
+   "result": "basabas"
   },
   "GOOGLUSDT|15m|1|ssl|1796554954200": {
    "hit": 3,
@@ -153812,11 +153872,11 @@
      "at": 1796562420975
     }
    ],
-   "lastPrice": 0.015104,
+   "lastPrice": 0.015025,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XPLUSDT|15m|1|tf|1796556637642": {
    "hit": 0,
@@ -153925,9 +153985,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 100.23,
+   "lastPrice": 100.55,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "RAREUSDT|15m|-1|ssl|1796556657327": {
    "hit": 1,
@@ -154001,12 +154061,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.11802,
+   "lastPrice": 0.11884,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XLMUSDT|15m|1|ssl|1796557543995": {
    "hit": 2,
@@ -154023,12 +154083,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.11802,
+   "lastPrice": 0.11884,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ASTERUSDT|15m|1|ssl|1796557547251": {
    "hit": 3,
@@ -154144,9 +154204,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.829,
+   "lastPrice": 1.841,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MSFTUSDT|15m|-1|ssl|1796557563566": {
    "hit": 0,
@@ -154169,9 +154229,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002748,
+   "lastPrice": 0.002763,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LDOUSDT|15m|-1|ssl|1796557570069": {
    "hit": 0,
@@ -154263,11 +154323,11 @@
      "at": 1796560620924
     }
    ],
-   "lastPrice": 0.05037,
+   "lastPrice": 0.05029,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MUUSDT|15m|-1|ssl|1796557601928": {
    "hit": 0,
@@ -154359,7 +154419,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.09333,
+   "lastPrice": 0.09357,
    "reported": []
   },
   "BULLAUSDT|15m|-1|ssl|1796558483324": {
@@ -154386,20 +154446,28 @@
    "result": "basabas"
   },
   "RAYSOLUSDT|1h|1|tf|1796558483754": {
-   "hit": 0,
+   "hit": 1,
    "closed": false,
-   "events": [],
-   "lastPrice": 1.2597,
-   "reported": [],
-   "lastT": 1796558400000
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796562000000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 1.2821,
+   "reported": [
+    "tp1"
+   ],
+   "lastT": 1796562000000
   },
   "ARBUSDT|1h|1|tf|1796558487052": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.11548,
+   "lastPrice": 0.11575,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "PARTIUSDT|15m|1|ssl|1796558487344": {
    "hit": 1,
@@ -154428,9 +154496,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03174,
+   "lastPrice": 0.03172,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "TRXUSDT|15m|1|ssl|1796558490610": {
    "hit": 1,
@@ -154470,12 +154538,12 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.004141,
+   "lastPrice": 0.004157,
    "reported": [
     "tp1",
     "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZROUSDT|15m|-1|ssl|1796558497169": {
    "hit": 0,
@@ -154600,9 +154668,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0015127,
+   "lastPrice": 0.0015138,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BTCUSDT|15m|-1|ssl|1796558521260": {
    "hit": 0,
@@ -154915,9 +154983,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "AAVEUSDT|15m|-1|ssl|1796558605541": {
    "hit": 0,
@@ -155200,7 +155268,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0015125,
+   "lastPrice": 0.0015138,
    "reported": []
   },
   "RKLBUSDT|15m|-1|ssl|1796558674211": {
@@ -155245,11 +155313,20 @@
   },
   "PROMUSDT|1h|-1|ssl|1796558678021": {
    "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 4.465,
-   "reported": [],
-   "lastT": 1796558400000
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796562000000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 4.531,
+   "reported": [
+    "stop"
+   ],
+   "lastT": 1796562000000,
+   "result": "stop"
   },
   "SAMSUNGUSDT|15m|-1|ssl|1796558680775": {
    "hit": 0,
@@ -155272,9 +155349,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.006069,
+   "lastPrice": 0.006101,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "USELESSUSDT|15m|-1|ssl|1796558687307": {
    "hit": 0,
@@ -155314,24 +155391,33 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.6047,
+   "lastPrice": 0.6052,
    "reported": [],
-   "lastT": 1796558400000
+   "lastT": 1796562000000
   },
   "MONUSDT|4h|1|ssl|1796558691462": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00755,
+   "lastPrice": 0.00754,
    "reported": []
   },
   "SWARMSUSDT|1h|1|tf|1796558697477": {
    "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 0.005627,
-   "reported": [],
-   "lastT": 1796558400000
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796562000000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 0.0058,
+   "reported": [
+    "stop"
+   ],
+   "lastT": 1796562000000,
+   "result": "stop"
   },
   "ASTERUSDT|1h|1|ssl|1796558700725": {
    "hit": 2,
@@ -155366,8 +155452,8 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.008963,
+   "lastT": 1796564700000,
+   "lastPrice": 0.008945,
    "reported": []
   },
   "ZECUSDT|15m|-1|ssl|1796559775755": {
@@ -155391,7 +155477,7 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
+   "lastT": 1796564700000,
    "lastPrice": 0.003187,
    "reported": []
   },
@@ -155428,24 +155514,24 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 0.0007,
+   "lastT": 1796564700000,
+   "lastPrice": 0.000699,
    "reported": []
   },
   "ATOMUSDT|15m|1|ssl|1796559788785": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 1.014,
+   "lastT": 1796564700000,
+   "lastPrice": 1.018,
    "reported": []
   },
   "CAKEUSDT|15m|1|ssl|1796559792033": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastT": 1796563800000,
-   "lastPrice": 1.3226,
+   "lastT": 1796564700000,
+   "lastPrice": 1.3288,
    "reported": []
   },
   "PUMPUSDT|15m|-1|ssl|1796559795422": {
@@ -155589,8 +155675,8 @@
      "at": 1796561521273
     }
    ],
-   "lastT": 1796563800000,
-   "lastPrice": 0.00941,
+   "lastT": 1796564700000,
+   "lastPrice": 0.00947,
    "reported": [
     "tp1",
     "tp2"
@@ -155663,17 +155749,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.093,
+   "lastPrice": 0.09286,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "GRAMUSDT|15m|1|ssl|1796560254927": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.805,
+   "lastPrice": 0.809,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ADAUSDT|15m|1|ssl|1796560258236": {
    "hit": 0,
@@ -155681,23 +155767,23 @@
    "events": [],
    "lastPrice": 0.1264,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BNBUSDT|15m|1|ssl|1796560261490": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 450.23,
+   "lastPrice": 451.49,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AVAXUSDT|15m|1|ssl|1796560264811": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.597,
+   "lastPrice": 5.605,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "FETUSDT|15m|1|ssl|1796560268143": {
    "hit": 1,
@@ -155778,25 +155864,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02703,
+   "lastPrice": 0.02707,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SYRUPUSDT|15m|1|ssl|1796560281539": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06281,
+   "lastPrice": 0.06332,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZENUSDT|15m|1|ssl|1796560284804": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.326,
+   "lastPrice": 3.337,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XRPUSDT|15m|1|ssl|1796560288065": {
    "hit": 1,
@@ -155808,19 +155894,19 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 0.7689,
+   "lastPrice": 0.7686,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TAOUSDT|15m|1|ssl|1796560291334": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 153.47,
+   "lastPrice": 153.66,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "COTIUSDT|15m|1|ssl|1796560313060": {
    "hit": 1,
@@ -155900,17 +155986,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1637,
+   "lastPrice": 0.1638,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AAVEUSDT|15m|1|ssl|1796560326130": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 82.49,
+   "lastPrice": 82.41,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MSTRUSDT|15m|1|ssl|1796560329381": {
    "hit": 1,
@@ -155922,11 +156008,11 @@
      "at": 1796561521273
     }
    ],
-   "lastPrice": 61.98,
+   "lastPrice": 62.48,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AKEUSDT|15m|1|ssl|1796560332635": {
    "hit": 0,
@@ -155949,17 +156035,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04894,
+   "lastPrice": 0.04919,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ETCUSDT|15m|1|ssl|1796560339173": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 4.516,
+   "lastPrice": 4.537,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "CYBERUSDT|15m|1|ssl|1796560342419": {
    "hit": 3,
@@ -156069,41 +156155,47 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.995,
+   "lastPrice": 4.01,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BTCUSDT|15m|1|ssl|1796560352728": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 45898.1,
+   "lastPrice": 46008.1,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LDOUSDT|15m|1|ssl|1796560355479": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1987,
+   "lastPrice": 0.1993,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ARIAUSDT|15m|-1|tf|1796560374323": {
-   "hit": 1,
+   "hit": 2,
    "closed": false,
    "events": [
     {
      "type": "tp1",
      "t": 1796563800000,
      "at": 1796565120336
+    },
+    {
+     "type": "tp2",
+     "t": 1796564700000,
+     "at": 1796566021243
     }
    ],
-   "lastPrice": 0.2177,
+   "lastPrice": 0.211,
    "reported": [
-    "tp1"
+    "tp1",
+    "tp2"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DEXEUSDT|15m|1|ssl|1796560377567": {
    "hit": 1,
@@ -156178,9 +156270,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06099,
+   "lastPrice": 0.0612,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QCOMUSDT|15m|1|ssl|1796560390633": {
    "hit": 1,
@@ -156294,17 +156386,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 61.98,
+   "lastPrice": 62.48,
    "reported": [],
-   "lastT": 1796564700000
+   "lastT": 1796565600000
   },
   "AGTUSDT|15m|1|ssl|1796561168736": {
-   "hit": 0,
+   "hit": 1,
    "closed": false,
-   "events": [],
-   "lastPrice": 0.02664,
-   "reported": [],
-   "lastT": 1796563800000
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 0.02784,
+   "reported": [
+    "tp1"
+   ],
+   "lastT": 1796564700000
   },
   "GOOGLUSDT|15m|-1|tf|1796561171997": {
    "hit": 0,
@@ -156350,17 +156450,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.05037,
+   "lastPrice": 0.05029,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MUUSDT|15m|1|ssl|1796561181814": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 734.89,
+   "lastPrice": 737.53,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "USELESSUSDT|15m|1|ssl|1796561185082": {
    "hit": 0,
@@ -156417,9 +156517,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 145.82,
+   "lastPrice": 146.26,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "HYPEUSDT|15m|1|ssl|1796561198065": {
    "hit": 0,
@@ -156459,17 +156559,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 352.04,
+   "lastPrice": 352.75,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000RATSUSDT|15m|1|ssl|1796561207923": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00857,
+   "lastPrice": 0.00856,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NEARUSDT|15m|1|ssl|1796561230589": {
    "hit": 0,
@@ -156490,11 +156590,20 @@
   },
   "RKLBUSDT|15m|1|ssl|1796561233840": {
    "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 55.73,
-   "reported": [],
-   "lastT": 1796563800000
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 55.8,
+   "reported": [
+    "stop"
+   ],
+   "lastT": 1796564700000,
+   "result": "stop"
   },
   "MRVLUSDT|15m|1|ssl|1796561237201": {
    "hit": 0,
@@ -156534,17 +156643,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 173.93,
+   "lastPrice": 174.07,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MARSCOINUSDT|15m|1|ssl|1796561246906": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03231,
+   "lastPrice": 0.03222,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TRUMPUSDT|15m|1|ssl|1796561250146": {
    "hit": 1,
@@ -156613,17 +156722,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04719,
+   "lastPrice": 0.0475,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "INJUSDT|15m|1|ssl|1796561263217": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 5.41,
+   "lastPrice": 5.401,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LITUSDT|15m|1|ssl|1796561266455": {
    "hit": 0,
@@ -156680,17 +156789,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 448.53,
+   "lastPrice": 448.46,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QQQUSDT|15m|1|ssl|1796561298981": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 654.64,
+   "lastPrice": 655,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "INTCUSDT|15m|1|ssl|1796561302230": {
    "hit": 0,
@@ -156719,27 +156828,27 @@
      "at": 1796563320884
     }
    ],
-   "lastPrice": 0.00986,
+   "lastPrice": 0.00981,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SOLUSDT|15m|1|ssl|1796561308655": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.58,
+   "lastPrice": 60.95,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "AEROUSDT|15m|1|ssl|1796561311888": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3257,
+   "lastPrice": 0.3261,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PUMPUSDT|15m|1|ssl|1796561315158": {
    "hit": 0,
@@ -156762,49 +156871,70 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9747,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XPLUSDT|15m|1|ssl|1796561321583": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02596,
+   "lastPrice": 0.02613,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "JUPUSDT|15m|1|ssl|1796561324824": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2092,
+   "lastPrice": 0.2087,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MMTUSDT|15m|1|ssl|1796561328061": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0994,
+   "lastPrice": 0.1004,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "MANTRAUSDT|15m|1|ssl|1796561331325": {
-   "hit": 0,
-   "closed": false,
-   "events": [],
-   "lastPrice": 0.001719,
-   "reported": [],
-   "lastT": 1796563800000
+   "hit": 2,
+   "closed": true,
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "tp2",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "basabas",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 0.001713,
+   "reported": [
+    "tp1",
+    "tp2",
+    "basabas"
+   ],
+   "lastT": 1796564700000,
+   "result": "basabas"
   },
   "TIAUSDT|15m|1|ssl|1796561354066": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2533,
+   "lastPrice": 0.2545,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NVDAUSDT|15m|1|ssl|1796561357337": {
    "hit": 0,
@@ -156827,9 +156957,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 133.32,
+   "lastPrice": 133.26,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "CRVUSDT|15m|1|ssl|1796561363969": {
    "hit": 0,
@@ -156898,164 +157028,185 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.1313,
-   "reported": []
+   "lastPrice": 3.1124,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "1000SHIBUSDT|1h|1|tf|1796562058583": {
    "hit": 0,
    "closed": false,
    "events": [],
    "lastPrice": 0.003187,
-   "reported": []
+   "reported": [],
+   "lastT": 1796562000000
   },
   "AEROUSDT|1h|1|tf|1796562061872": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3257,
-   "reported": []
+   "lastPrice": 0.3261,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "DOGEUSDT|1h|1|tf|1796562065149": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04781,
-   "reported": []
+   "lastPrice": 0.04782,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "GRAMUSDT|1h|1|tf|1796562068409": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.805,
-   "reported": []
+   "lastPrice": 0.809,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "PYTHUSDT|1h|1|tf|1796562071668": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04219,
-   "reported": []
+   "lastPrice": 0.04233,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "WIFUSDT|1h|1|ssl|1796562074937": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1238,
-   "reported": []
+   "lastPrice": 0.1233,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "ETHUSDT|1h|1|ssl|1796562075465": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1414.86,
-   "reported": []
+   "lastPrice": 1421.35,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "AAVEUSDT|1h|1|tf|1796562078201": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 82.53,
-   "reported": []
+   "lastPrice": 82.43,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "BNBUSDT|1h|1|ssl|1796562081502": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 450.16,
-   "reported": []
+   "lastPrice": 451.44,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "LDOUSDT|1h|1|tf|1796562084755": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1985,
-   "reported": []
+   "lastPrice": 0.1991,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "ICPUSDT|1h|1|tf|1796562088007": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
-   "reported": []
+   "lastPrice": 1.636,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "SOLUSDT|1h|1|tf|1796562091310": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.56,
-   "reported": []
+   "lastPrice": 60.93,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "THETAUSDT|1h|1|tf|1796562094589": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1165,
-   "reported": []
+   "lastPrice": 0.1162,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "SOLUSDT|1h|1|ssl|1796562097851": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 60.56,
-   "reported": []
+   "lastPrice": 60.93,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "JASMYUSDT|1h|1|tf|1796562117566": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002748,
-   "reported": []
+   "lastPrice": 0.002763,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "ORDIUSDT|1h|1|tf|1796562120836": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.212,
-   "reported": []
+   "lastPrice": 2.208,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "DOGSUSDT|1h|1|ssl|1796562124140": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00002063,
-   "reported": []
+   "lastPrice": 0.00002061,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "EVAAUSDT|15m|1|ssl|1796562124781": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.4993,
+   "lastPrice": 0.4907,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VELVETUSDT|1h|1|ssl|1796562127399": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0704,
-   "reported": []
+   "lastPrice": 0.07011,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "CLUSDT|1h|1|ssl|1796562130667": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 83.42,
-   "reported": []
+   "lastPrice": 83.39,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "BOMEUSDT|1h|1|ssl|1796562133928": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0003927,
-   "reported": []
+   "lastPrice": 0.0003938,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "PONSUSDT|15m|-1|ssl|1796562134437": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0935,
+   "lastPrice": 0.0939,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SWARMSUSDT|15m|-1|ssl|1796562137707": {
    "hit": 0,
@@ -157078,51 +157229,65 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0585,
-   "reported": []
+   "lastPrice": 0.0582,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "MSFTUSDT|1h|1|ssl|1796562141217": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 448.53,
-   "reported": []
+   "lastPrice": 448.46,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "APEUSDT|1h|1|ssl|1796562144526": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0365,
-   "reported": []
+   "lastPrice": 0.0368,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "CYSUSDT|1h|1|ssl|1796562147794": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03313,
-   "reported": []
+   "lastPrice": 0.03332,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "LTCUSDT|1h|1|ssl|1796562151051": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 33.26,
-   "reported": []
+   "lastPrice": 33.18,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "ARIAUSDT|1h|-1|ssl|1796562154318": {
-   "hit": 0,
+   "hit": 1,
    "closed": false,
-   "events": [],
-   "lastPrice": 0.21782,
-   "reported": []
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796562000000,
+     "at": 1796566021243
+    }
+   ],
+   "lastPrice": 0.211,
+   "reported": [
+    "tp1"
+   ],
+   "lastT": 1796562000000
   },
   "VVVUSDT|15m|-1|ssl|1796562154858": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 23.898,
+   "lastPrice": 23.744,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "USELESSUSDT|15m|-1|ssl|1796562158146": {
    "hit": 1,
@@ -157134,11 +157299,11 @@
      "at": 1796564220756
     }
    ],
-   "lastPrice": 0.08193,
+   "lastPrice": 0.08157,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "RAYSOLUSDT|15m|-1|ssl|1796562161407": {
    "hit": 0,
@@ -157161,22 +157326,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.7902,
-   "reported": []
+   "lastPrice": 0.7897,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "BULLAUSDT|1h|1|ssl|1796562179594": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00545,
-   "reported": []
+   "lastPrice": 0.0055,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "BIGTIMEUSDT|1h|1|ssl|1796562182847": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.004094,
-   "reported": []
+   "lastPrice": 0.004088,
+   "reported": [],
+   "lastT": 1796562000000
   },
   "XPTUSDT|15m|1|ssl|1796562934426": {
    "hit": 0,
@@ -157274,17 +157442,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 82.49,
+   "lastPrice": 82.41,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "1000RATSUSDT|15m|-1|ssl|1796562950661": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.00857,
+   "lastPrice": 0.00856,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BLESSUSDT|15m|-1|ssl|1796562953921": {
    "hit": 0,
@@ -157307,25 +157475,25 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.5016,
+   "lastPrice": 0.5029,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "GOOGLUSDT|15m|1|tf|1796563866701": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 284.24,
+   "lastPrice": 284.26,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "GOOGLUSDT|15m|1|ssl|1796563869956": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 284.24,
+   "lastPrice": 284.26,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "CRVUSDT|15m|-1|ssl|1796563873208": {
    "hit": 1,
@@ -157387,7 +157555,7 @@
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "FETUSDT|15m|-1|ssl|1796563883000": {
    "hit": 1,
@@ -157399,27 +157567,27 @@
      "at": 1796565120336
     }
    ],
-   "lastPrice": 0.0974,
+   "lastPrice": 0.0973,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ETHFIUSDT|15m|-1|ssl|1796563886353": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.3795,
+   "lastPrice": 0.3783,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "KAITOUSDT|15m|-1|ssl|1796563889604": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1123,
+   "lastPrice": 0.1121,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NEOUSDT|15m|-1|ssl|1796563892868": {
    "hit": 0,
@@ -157427,23 +157595,23 @@
    "events": [],
    "lastPrice": 1.294,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "REUSDT|15m|-1|ssl|1796563896128": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1637,
+   "lastPrice": 0.1638,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PENDLEUSDT|15m|-1|ssl|1796563899384": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.9756,
+   "lastPrice": 0.9747,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZECUSDT|15m|-1|ssl|1796563902706": {
    "hit": 1,
@@ -157501,17 +157669,17 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03497,
+   "lastPrice": 0.03505,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "JUPUSDT|15m|-1|ssl|1796563928033": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2092,
+   "lastPrice": 0.2087,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "DASHUSDT|15m|-1|ssl|1796563931315": {
    "hit": 0,
@@ -157519,15 +157687,15 @@
    "events": [],
    "lastPrice": 29.16,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ENAUSDT|15m|-1|ssl|1796563934572": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.093,
+   "lastPrice": 0.09286,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "NEARUSDT|15m|-1|ssl|1796563937822": {
    "hit": 1,
@@ -157539,27 +157707,27 @@
      "at": 1796565120336
     }
    ],
-   "lastPrice": 2.925,
+   "lastPrice": 2.93,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XMRUSDT|15m|-1|ssl|1796563941180": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 290.13,
+   "lastPrice": 296.15,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZENUSDT|15m|-1|ssl|1796563944452": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.326,
+   "lastPrice": 3.337,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "TSMUSDT|15m|-1|ssl|1796563947715": {
    "hit": 2,
@@ -157594,57 +157762,57 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.3226,
+   "lastPrice": 1.3288,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ICPUSDT|15m|-1|ssl|1796563954217": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 1.638,
+   "lastPrice": 1.636,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LDOUSDT|15m|-1|ssl|1796563957490": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.1987,
+   "lastPrice": 0.1993,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PUMPUSDT|15m|-1|ssl|1796563960738": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.002317,
+   "lastPrice": 0.002323,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ZILUSDT|15m|-1|ssl|1796563963994": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0007,
+   "lastPrice": 0.000699,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "OPUSDT|15m|-1|ssl|1796563967265": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.06572,
+   "lastPrice": 0.06599,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "QNTUSDT|15m|-1|ssl|1796563985971": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 116.72,
+   "lastPrice": 117.19,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SKYUSDT|15m|-1|ssl|1796563989302": {
    "hit": 1,
@@ -157656,11 +157824,11 @@
      "at": 1796565120336
     }
    ],
-   "lastPrice": 0.0449,
+   "lastPrice": 0.04506,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "CRCLUSDT|15m|-1|ssl|1796563992668": {
    "hit": 1,
@@ -157672,11 +157840,11 @@
      "at": 1796565120336
     }
    ],
-   "lastPrice": 44.47,
+   "lastPrice": 44.84,
    "reported": [
     "tp1"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "LITUSDT|15m|-1|ssl|1796563995915": {
    "hit": 3,
@@ -157711,25 +157879,32 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 2.212,
+   "lastPrice": 2.209,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "ONDOUSDT|15m|-1|ssl|1796564002453": {
    "hit": 1,
-   "closed": false,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
      "t": 1796563800000,
      "at": 1796565120336
+    },
+    {
+     "type": "basabas",
+     "t": 1796564700000,
+     "at": 1796566021243
     }
    ],
-   "lastPrice": 0.2312,
+   "lastPrice": 0.232,
    "reported": [
-    "tp1"
+    "tp1",
+    "basabas"
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000,
+   "result": "basabas"
   },
   "RENDERUSDT|15m|-1|ssl|1796564005789": {
    "hit": 1,
@@ -157758,9 +157933,9 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.2032,
+   "lastPrice": 0.203,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "BULLAUSDT|15m|1|ssl|1796564012321": {
    "hit": 0,
@@ -157783,61 +157958,61 @@
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03176,
+   "lastPrice": 0.03173,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PNUTUSDT|15m|-1|ssl|1796564018841": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.02281,
+   "lastPrice": 0.02284,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PARTIUSDT|15m|-1|ssl|1796564022119": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.03003,
+   "lastPrice": 0.03007,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PYTHUSDT|15m|-1|ssl|1796564025374": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.04219,
+   "lastPrice": 0.04233,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "PIEVERSEUSDT|15m|-1|ssl|1796564028711": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 3.1277,
+   "lastPrice": 3.114,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "XLMUSDT|15m|-1|ssl|1796564047479": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.11802,
+   "lastPrice": 0.11884,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "VELVETUSDT|15m|-1|ssl|1796564050701": {
    "hit": 0,
    "closed": false,
    "events": [],
-   "lastPrice": 0.0704,
+   "lastPrice": 0.07008,
    "reported": [],
-   "lastT": 1796563800000
+   "lastT": 1796564700000
   },
   "SOXSUSDT|15m|1|ssl|1796564053944": {
    "hit": 2,
-   "closed": false,
+   "closed": true,
    "events": [
     {
      "type": "tp1",
@@ -157848,28 +158023,776 @@
      "type": "tp2",
      "t": 1796563800000,
      "at": 1796565120336
+    },
+    {
+     "type": "basabas",
+     "t": 1796566021243,
+     "at": 1796566021243
     }
    ],
-   "lastPrice": 47.42,
+   "lastPrice": 47.06,
+   "reported": [
+    "tp1",
+    "tp2",
+    "basabas"
+   ],
+   "lastT": 1796564700000,
+   "result": "basabas"
+  },
+  "KITEUSDT|15m|-1|ssl|1796564804502": {
+   "hit": 1,
+   "closed": false,
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "lastPrice": 0.09351,
+   "reported": [
+    "tp1"
+   ]
+  },
+  "AAPLUSDT|15m|-1|tf|1796564807786": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 345.96,
+   "reported": []
+  },
+  "AAPLUSDT|15m|-1|ssl|1796564811063": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 345.96,
+   "reported": []
+  },
+  "SOXLUSDT|15m|-1|ssl|1796564814319": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 37.89,
+   "reported": []
+  },
+  "ZECUSDT|15m|-1|tf|1796564817631": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 824.13,
+   "reported": [
+    "stop"
+   ]
+  },
+  "YBUSDT|15m|-1|ssl|1796564821008": {
+   "hit": 3,
+   "closed": true,
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "tp2",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "tp3",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "tp3",
+   "lastPrice": 0.05646,
+   "reported": [
+    "tp1",
+    "tp2",
+    "tp3"
+   ]
+  },
+  "VIRTUALUSDT|15m|-1|ssl|1796564824260": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.2702,
+   "reported": []
+  },
+  "CYSUSDT|15m|-1|ssl|1796564827530": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.03333,
+   "reported": []
+  },
+  "FILUSDT|15m|-1|ssl|1796564830803": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.4094,
+   "reported": []
+  },
+  "LINKUSDT|15m|-1|ssl|1796564834236": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 7.506,
+   "reported": []
+  },
+  "LTCUSDT|15m|-1|ssl|1796564837574": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 33.19,
+   "reported": []
+  },
+  "TUTUSDT|15m|-1|ssl|1796564840856": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.00947,
+   "reported": []
+  },
+  "METAUSDT|15m|-1|ssl|1796564844110": {
+   "hit": 2,
+   "closed": false,
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "tp2",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "lastPrice": 620.39,
    "reported": [
     "tp1",
     "tp2"
+   ]
+  },
+  "NVDAUSDT|15m|-1|ssl|1796564847387": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
    ],
-   "lastT": 1796563800000
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 135.81,
+   "reported": [
+    "stop"
+   ]
+  },
+  "ORCLUSDT|15m|-1|ssl|1796564866140": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 97.59,
+   "reported": []
+  },
+  "INTCUSDT|15m|-1|ssl|1796564869390": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 57.72,
+   "reported": []
+  },
+  "MSTRUSDT|15m|-1|ssl|1796564872634": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 62.48,
+   "reported": []
+  },
+  "MOVEUSDT|15m|-1|ssl|1796564875927": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.003702,
+   "reported": []
+  },
+  "AVAXUSDT|15m|-1|ssl|1796564879195": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 5.605,
+   "reported": []
+  },
+  "ETHUSDT|15m|-1|ssl|1796564879782": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 1421.35,
+   "reported": []
+  },
+  "BNBUSDT|15m|-1|ssl|1796564882444": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 451.49,
+   "reported": []
+  },
+  "BILLUSDT|15m|-1|ssl|1796564885766": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 0.003545,
+   "reported": [
+    "stop"
+   ]
+  },
+  "BOMEUSDT|15m|-1|ssl|1796564889053": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 0.0003935,
+   "reported": [
+    "stop"
+   ]
+  },
+  "DUSKUSDT|15m|-1|ssl|1796564892301": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.0475,
+   "reported": []
+  },
+  "DOTUSDT|15m|-1|ssl|1796564895582": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.5271,
+   "reported": []
+  },
+  "ETCUSDT|15m|-1|ssl|1796564899391": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 4.537,
+   "reported": []
+  },
+  "JTOUSDT|15m|-1|ssl|1796564902655": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.1622,
+   "reported": []
+  },
+  "PENGUUSDT|15m|-1|ssl|1796564905905": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.003517,
+   "reported": []
+  },
+  "SUIUSDT|15m|-1|ssl|1796564909184": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.5926,
+   "reported": []
+  },
+  "WIFUSDT|15m|-1|ssl|1796564926877": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.1233,
+   "reported": []
+  },
+  "TIAUSDT|15m|-1|ssl|1796564930135": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.2545,
+   "reported": []
+  },
+  "XRPUSDT|15m|-1|ssl|1796564933392": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.7686,
+   "reported": []
+  },
+  "AMDUSDT|15m|-1|ssl|1796564936739": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 449.49,
+   "reported": []
+  },
+  "QQQUSDT|15m|-1|ssl|1796564939998": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 655,
+   "reported": []
+  },
+  "SPYUSDT|15m|-1|ssl|1796564943325": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 729.12,
+   "reported": []
+  },
+  "TQQQUSDT|15m|-1|ssl|1796564946568": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 49.39,
+   "reported": []
+  },
+  "AMZNUSDT|15m|-1|ssl|1796564949822": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 253.54,
+   "reported": []
+  },
+  "COINUSDT|15m|-1|ssl|1796564953094": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 90.35,
+   "reported": []
+  },
+  "BTCUSDT|15m|-1|ssl|1796564953590": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 46008.1,
+   "reported": []
+  },
+  "1000SHIBUSDT|15m|-1|ssl|1796564956349": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.003187,
+   "reported": []
+  },
+  "DOGSUSDT|15m|-1|ssl|1796564959621": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.0000206,
+   "reported": []
+  },
+  "SOLUSDT|15m|-1|ssl|1796564962894": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 60.95,
+   "reported": []
+  },
+  "SAHARAUSDT|15m|-1|ssl|1796564966141": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.003599,
+   "reported": []
+  },
+  "SYRUPUSDT|15m|-1|ssl|1796564969394": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.06332,
+   "reported": []
+  },
+  "UNIUSDT|15m|-1|ssl|1796564988108": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 4.01,
+   "reported": []
+  },
+  "HYPEUSDT|15m|-1|ssl|1796564991380": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 61.892,
+   "reported": []
+  },
+  "ADAUSDT|15m|-1|ssl|1796564994635": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.1264,
+   "reported": []
+  },
+  "AEROUSDT|15m|-1|ssl|1796564997891": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.3261,
+   "reported": []
+  },
+  "DOGEUSDT|15m|-1|ssl|1796565001147": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.04782,
+   "reported": []
+  },
+  "FARTCOINUSDT|15m|-1|ssl|1796565004394": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.0582,
+   "reported": []
+  },
+  "TAOUSDT|15m|-1|ssl|1796565007643": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 153.66,
+   "reported": []
+  },
+  "HOODUSDT|15m|-1|ssl|1796565010903": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 68.8,
+   "reported": []
+  },
+  "NFLXUSDT|15m|-1|ssl|1796565014150": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 58.3,
+   "reported": []
+  },
+  "ATOMUSDT|15m|-1|ssl|1796565017484": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 1.018,
+   "reported": []
+  },
+  "AVNTUSDT|15m|-1|ssl|1796565020780": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.04919,
+   "reported": []
+  },
+  "MARSCOINUSDT|15m|-1|ssl|1796565024028": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 0.03222,
+   "reported": [
+    "stop"
+   ]
+  },
+  "GRAMUSDT|15m|-1|ssl|1796565027354": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.809,
+   "reported": []
+  },
+  "1000BONKUSDT|15m|-1|ssl|1796565030603": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.001856,
+   "reported": []
+  },
+  "SPCXUSDT|15m|-1|ssl|1796565049295": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 133.26,
+   "reported": []
+  },
+  "EGLDUSDT|15m|-1|ssl|1796565052525": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 1.841,
+   "reported": [
+    "stop"
+   ]
+  },
+  "DELLUSDT|15m|-1|ssl|1796565055754": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 352.75,
+   "reported": []
+  },
+  "PLTRUSDT|15m|-1|ssl|1796565059033": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 177.4,
+   "reported": []
+  },
+  "MEUSDT|15m|-1|ssl|1796565062299": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 0.02707,
+   "reported": [
+    "stop"
+   ]
+  },
+  "QCOMUSDT|15m|-1|ssl|1796565065515": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 162.8,
+   "reported": []
+  },
+  "VETUSDT|15m|-1|ssl|1796565068846": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.004157,
+   "reported": []
+  },
+  "SKHYNIXUSDT|15m|-1|ssl|1796565072108": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 978.18,
+   "reported": [
+    "stop"
+   ]
+  },
+  "MUUSDT|15m|-1|ssl|1796565075365": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 737.53,
+   "reported": [
+    "stop"
+   ]
+  },
+  "SAMSUNGUSDT|15m|-1|ssl|1796565078593": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 146.26,
+   "reported": [
+    "stop"
+   ]
+  },
+  "NBISUSDT|15m|-1|ssl|1796565081825": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 100.55,
+   "reported": []
+  },
+  "RKLBUSDT|15m|-1|ssl|1796565085091": {
+   "hit": 1,
+   "closed": true,
+   "events": [
+    {
+     "type": "tp1",
+     "t": 1796564700000,
+     "at": 1796566021243
+    },
+    {
+     "type": "basabas",
+     "t": 1796566021243,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "basabas",
+   "lastPrice": 55.8,
+   "reported": [
+    "tp1",
+    "basabas"
+   ]
+  },
+  "HBARUSDT|15m|-1|ssl|1796565088313": {
+   "hit": 0,
+   "closed": true,
+   "events": [
+    {
+     "type": "stop",
+     "t": 1796564700000,
+     "at": 1796566021243
+    }
+   ],
+   "lastT": 1796564700000,
+   "result": "stop",
+   "lastPrice": 0.05029,
+   "reported": [
+    "stop"
+   ]
+  },
+  "MRVLUSDT|15m|-1|ssl|1796565091544": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 151.38,
+   "reported": []
+  },
+  "MEMEUSDT|15m|-1|ssl|1796565111237": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 0.0004109,
+   "reported": []
+  },
+  "COPPERUSDT|15m|-1|ssl|1796565114519": {
+   "hit": 0,
+   "closed": false,
+   "events": [],
+   "lastT": 1796564700000,
+   "lastPrice": 5.683,
+   "reported": []
   }
  },
  "lastReport": "6.12.2026",
- "lastHourly": "6.12.2026 16",
- "lastMissCheck": 1796564640336,
+ "lastHourly": "6.12.2026 17",
+ "lastMissCheck": 1796565541243,
  "missed": [
-  {
-   "sym": "ARIAUSDT",
-   "tf": "15m",
-   "dir": 1,
-   "src": "ssl",
-   "t": 1796470200000,
-   "at": 1796472420653
-  },
   {
    "sym": "BTCUSDT",
    "tf": "1h",
