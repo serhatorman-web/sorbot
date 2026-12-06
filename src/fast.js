@@ -11,6 +11,7 @@ import { ensureChannels } from './channels.js';
 import { sendSignal, flushPending } from './pending.js';
 import { srPlan } from './levels.js';
 import { sonDakikaGonder } from './bulten.js';
+import { veriGonder } from './takvim.js';
 
 async function loadAll(symbol) {
   const inds = {};
@@ -27,6 +28,8 @@ async function main() {
   // 15dk kapanış dakikasında normal tarama (index.js) zaten bakıyor.
   if (new Date().getUTCMinutes() % 15 !== 0) {
     try { await ensureChannels(); const st = loadState(); if (await sonDakikaGonder(st, B.tickers24h) && !config.dryRun) saveState(st); } catch (e) { console.log(`son dakika: ${e.message}`); }
+    // 🔔 Ekonomik takvim: saati gelen veri açıklandıysa canlı sonuç (kullanıcı 06.12)
+    try { const st = loadState(); if (await veriGonder(st) && !config.dryRun) saveState(st); } catch (e) { console.log(`ekonomik veri: ${e.message}`); }
   }
   // Mum içi erken uyarı: 15dk/1sa/4sa sinyal onayı mum kapanmadan oluştuğu dakika gönderilir.
   // 15dk kapanış dakikasında normal tarama zaten çalıştığı için o dakika atlanır (Binance istek sınırı).

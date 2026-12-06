@@ -9,6 +9,7 @@ import { sendSignal } from './pending.js';
 import { avciTara, avciBilgi, avciMasa, masaBilgi, AV_COOL } from './avci-canli.js';
 import { haberRadar } from './haber.js';
 import { sonDakikaGonder, bultenGonder } from './bulten.js';
+import { takvimGonder, veriGonder } from './takvim.js';
 
 // Canlı (mum içi) mod: açık mum da hesaba katılır → sinyal onay mum KAPANMADAN oluştuğu dakika gönderilir.
 // fast.js her dakika SORBOT_LIVE=1 ile çağırır; normal mod her 15dk mum kapanışında çalışır.
@@ -205,6 +206,8 @@ export async function main() {
   // Her taramada son 90 dk'ya bakar, aynı haber bir kez gider (state.haber), tüm sinyal kanallarına ayrı mesaj.
   if (!LIVE) try { await sonDakikaGonder(state, tick); } catch (e) { console.log(`son dakika haber: ${e.message}`); }
   if (!LIVE) try { await bultenGonder(state, tick, groupOf); } catch (e) { console.log(`haber bülteni: ${e.message}`); } // saat başı (SORBOT Haber)
+  // 📅 Ekonomik takvim (kullanıcı 06.12): günlük takvim TR 09:00 sonrası + açıklanan veriler canlı (src/takvim.js)
+  if (!LIVE) try { await takvimGonder(state); await veriGonder(state); } catch (e) { console.log(`ekonomik takvim: ${e.message}`); }
 
   // Erken uyarı olarak giden sinyallerin mumu kapandıysa: onay korundu mu, bozuldu mu → sinyalin altına cevap
   // Kullanıcı (01.12 22:45): kapanış uyarıları gelmesin → varsayılan kapalı, CLOSE_CHECK=true ile açılır
