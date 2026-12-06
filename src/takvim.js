@@ -10,7 +10,7 @@ const HR = '━━━━━━━━━━━━━━━━━━';
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
 const trGun = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }); // YYYY-MM-DD
-const BAYRAK = { 'United States': '🇺🇸', 'Euro Zone': '🇪🇺', 'United Kingdom': '🇬🇧' };
+const BAYRAK = { 'United States': '🇺🇸', 'Euro Zone': '🇪🇺', 'United Kingdom': '🇬🇧', Japan: '🇯🇵' };
 const ONEM = { 3: '🔴 Yüksek', 2: '🟠 Orta' };
 
 // yon: beklentinin ÜSTÜNDE gelirse kripto/borsa için genel etkisi (+1 olumlu, -1 olumsuz). ust/alt: beklenti üstü/altı ne anlatır.
@@ -35,13 +35,19 @@ const OLAYLAR = [
   { re: /^Initial Jobless Claims$/i, ad: 'Haftalık İşsizlik Başvuruları', onem: 2, ne: 'Bir haftada ilk kez işsizlik maaşına başvuranlar; iş piyasasının haftalık ateşi.', yon: 1, ust: 'Başvurular beklenenden fazla: işten çıkarmalar artıyor, Fed\'in faiz indirme ihtimali yükselir.', alt: 'Başvurular beklenenden az: iş piyasası güçlü, Fed faiz indirmekte acele etmeyebilir.' },
   { re: /^ADP Nonfarm Employment Change$/i, ad: 'ADP Özel Sektör İstihdamı', onem: 2, ne: 'Özel sektörde yaratılan iş sayısı; Cuma günkü NFP\'nin habercisi sayılır.', ...ISTIHDAM },
   { re: /^JOLTs Job Openings$/i, ad: 'JOLTS Açık İş İlanları', onem: 2, ne: 'Doldurulmayı bekleyen iş sayısı; iş gücü talebini gösterir.', ...ISTIHDAM },
-  { re: /^GDP$/i, ad: 'GSYH (Büyüme)', onem: 3, ne: 'Ekonominin çeyreklik büyüme hızı (yıllıklandırılmış).', ...BUYUME },
+  { re: /^GDP$/i, ad: 'GSYH (Gayri Safi Yurt İçi Hasıla · Büyüme)', onem: 3, ne: 'Ekonominin çeyreklik büyüme hızı (yıllıklandırılmış).', ...BUYUME },
   { re: /^ISM Manufacturing PMI$/i, ad: 'ISM İmalat PMI', onem: 2, ne: 'Fabrika yöneticileri anketi; 50 üstü büyüme, 50 altı daralma demek.', ...BUYUME },
   { re: /^ISM Non-Manufacturing PMI$/i, ad: 'ISM Hizmet PMI', onem: 2, ne: 'Hizmet sektörü anketi (ekonominin ~%70\'i); 50 üstü büyüme, 50 altı daralma.', ...BUYUME },
   { re: /^Retail Sales$/i, ad: 'Perakende Satışlar', onem: 2, ne: 'Mağaza ve online satışlar; ABD ekonomisinin motoru olan tüketicinin gücünü gösterir.', ...BUYUME },
   { re: /^Michigan Consumer Sentiment$/i, ad: 'Michigan Tüketici Güveni', onem: 2, ne: 'Tüketicilerin ekonomiye bakışı; harcama eğiliminin öncü göstergesi.', ...BUYUME },
   { re: /^CB Consumer Confidence$/i, ad: 'Tüketici Güveni (CB)', onem: 2, ne: 'Conference Board tüketici güven endeksi; harcama eğiliminin öncü göstergesi.', ...BUYUME },
   { re: /^ECB Interest Rate Decision$/i, ulke: 'Euro Zone', ad: 'ECB Faiz Kararı', onem: 3, ne: 'Avrupa Merkez Bankası\'nın politika faizi; euro/dolar paritesini ve küresel likiditeyi etkiler.', ...FAIZ },
+  // 🇯🇵 Japonya (kullanıcı 06.12: 'japonyayı da ekle'): TR saatiyle gece/sabah açıklanır → günün takviminde 'yarın sabah' olarak görünür
+  { re: /^BoJ Interest Rate Decision$/i, ulke: 'Japan', ad: 'BoJ Faiz Kararı', onem: 3, ne: 'Japonya Merkez Bankası\'nın politika faizi. Faiz artışı yeni güçlendirir; ucuz yenle kurulan "carry trade" pozisyonları çözülürse küresel piyasalar sert sarsılabilir.', yon: -1, ust: 'BoJ faizi beklenenden yüksek: yen güçlenir, ucuz yenle alınan riskli pozisyonlar (carry trade) kapatılabilir.', alt: 'BoJ faizi beklenenden düşük: yen zayıf kalır, küresel ucuz likidite sürer.' },
+  { re: /^BoJ Monetary Policy Statement$/i, ulke: 'Japan', ad: 'BoJ Para Politikası Metni', onem: 2, ne: 'Japonya Merkez Bankası\'nın karar gerekçesi ve gelecek faiz sinyalleri.' },
+  { re: /^BoJ Press Conference$/i, ulke: 'Japan', ad: 'BoJ Başkanı Basın Toplantısı', onem: 2, ne: 'BoJ Başkanı\'nın açıklamaları; yen ve küresel piyasalarda ani hareket yapabilir.' },
+  { re: /^(National )?Core CPI$/i, ulke: 'Japan', ad: 'Japonya Çekirdek TÜFE', onem: 2, ne: 'Japonya\'da taze gıda hariç enflasyon; BoJ\'un faiz artırma kararında baktığı ana veri.', ...ENF, ust: 'Japonya enflasyonu beklenenden yüksek: BoJ\'un faiz artırma ihtimali artar, yen güçlenebilir.', alt: 'Japonya enflasyonu beklenenden düşük: BoJ faiz artırımını erteleyebilir.' },
+  { re: /^Tokyo Core CPI$/i, ulke: 'Japan', ad: 'Tokyo Çekirdek TÜFE', onem: 2, ne: 'Tokyo enflasyonu; ülke geneli enflasyonun bir ay önceden habercisi.', ...ENF, ust: 'Tokyo enflasyonu beklenenden yüksek: BoJ\'un faiz artırma ihtimali artar, yen güçlenebilir.', alt: 'Tokyo enflasyonu beklenenden düşük: BoJ faiz artırımını erteleyebilir.' },
   { re: /Interest Rate Decision/i, ulke: 'United Kingdom', ad: 'BoE Faiz Kararı', onem: 2, ne: 'İngiltere Merkez Bankası\'nın politika faizi.', ...FAIZ },
 ];
 
@@ -86,7 +92,7 @@ export async function takvimGonder(state, now = Date.now()) {
   const tarih = new Date(now).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long' });
   const L = [`📅 <b>GÜNLÜK EKONOMİK TAKVİM</b>`, `🗓 ${tarih} · <i>saatler Türkiye saati</i>`, HR];
   for (const e of liste) {
-    L.push('', `🕐 <b>${saat(e.t)}</b> · ${BAYRAK[e.ulke] || ''} <b>${esc(baslik(e))}</b> · ${ONEM[e.tanim.onem]}`);
+    L.push('', `🕐 <b>${saat(e.t)}</b>${trGun(e.t) !== gun ? ' <i>(yarın sabah)</i>' : ''} · ${BAYRAK[e.ulke] || ''} <b>${esc(baslik(e))}</b> · ${ONEM[e.tanim.onem]}`);
     const bv = [e.beklenti && `🎯 Beklenti: <b>${esc(e.beklenti)}</b>`, e.onceki && `⏮ Önceki: ${esc(e.onceki)}`].filter(Boolean);
     if (bv.length) L.push(bv.join('  ·  '));
     if (!e.ek || e.ek === 'aylık') L.push(`<i>ℹ️ ${esc(e.tanim.ne)}</i>`);
