@@ -9,12 +9,23 @@ import { sonDakika, gundem, turkce } from './haber.js';
 
 const HR = '━━━━━━━━━━━━━━━━━━';
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const fiyat = (p) => (p >= 1000 ? p.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) : p >= 1 ? p.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : p.toPrecision(4));
+const fiyat = (p) => (p >= 1000 ? p.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) : p >= 1 ? p.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : p.toLocaleString('tr-TR', { maximumSignificantDigits: 4 }));
 const yuzde = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)}%`;
 const ok = (x) => (x >= 0 ? '🟢' : '🔴');
 const saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
 const etkiIkon = (y) => (y > 0 ? '🟢' : y < 0 ? '🔴' : '⚪');
 const turOf = (h) => (h.yon < 0 ? 'kripto-olumsuz' : h.yon > 0 ? 'kripto-olumlu' : 'makro');
+
+// Yahoo Finance endeks değeri ve son seans değişimi (%); hata → null
+async function endeks(kod) {
+  try {
+    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(kod)}?interval=1d&range=5d`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(10000) });
+    const m = (await r.json()).chart.result[0]; const c = m.indicators.quote[0].close.filter((x) => x != null);
+    const fiyat = m.meta.regularMarketPrice ?? c.at(-1); const once = c.length >= 2 ? c.at(-2) : null;
+    const deg = m.meta.regularMarketChangePercent ?? (once ? (fiyat / once - 1) * 100 : null);
+    return Number.isFinite(fiyat) && Number.isFinite(deg) ? { fiyat, deg } : null;
+  } catch { return null; }
+}
 
 // Haber kanalı yoksa (henüz bulunmadıysa) eskisi gibi sinyal kanallarına
 // Kullanıcı 05.12 gece: "sinyal kanallarına bülten gönderme" → haberler SADECE SORBOT Haber kanalına (yedek yok)
@@ -59,11 +70,17 @@ export async function bultenGonder(state, tick, groupOf, now = Date.now()) {
 
   // 💰 Piyasa özeti
   L.push('💰 <b>PİYASA ÖZETİ</b> <i>(24 saat)</i>');
-  for (const [s, ad] of [['BTCUSDT', '₿ Bitcoin'], ['ETHUSDT', 'Ξ Ethereum'], ['SOLUSDT', '◎ Solana'], ['BNBUSDT', '🔶 BNB']]) {
+  for (const [s, ad] of [['BTCUSDT', '₿ Bitcoin'], ['ETHUSDT', 'Ξ Ethereum'], ['SOLUSDT', '◎ Solana'], ['BNBUSDT', '🔶 BNB'], ['XRPUSDT', '💠 XRP']]) {
     const t = tick.get(s); if (t) L.push(`${ad}: <b>${fiyat(t.last)}$</b> ${ok(t.changePct)} ${yuzde(t.changePct)}`);
   }
-  const hisse = [['QQQUSDT', 'Nasdaq 100 (QQQ)'], ['NVDAUSDT', 'Nvidia'], ['SPYUSDT', 'S&P 500 (SPY)']].map(([s, ad]) => { const t = tick.get(s); return t ? `${ad} ${ok(t.changePct)} ${yuzde(t.changePct)}` : null; }).filter(Boolean);
-  if (hisse.length) L.push(`🏛 ${hisse.join(' · ')}`);
+  // Endeksler fiyatıyla (kullanıcı 06.12: "nasdaq da fiyat olsun, dow jones ve sp500 de eklensin, hepsinde fiyat olsun").
+  // Binance'te Dow Jones yok → gerçek endeks değerleri Yahoo Finance'ten; alınamazsa Binance QQQ/SPY
+  for (const [kod, ad, yedek] of [['^NDX', 'Nasdaq 100', 'QQQUSDT'], ['^DJI', 'Dow Jones', null], ['^GSPC', 'S&P 500', 'SPYUSDT']]) {
+    const e = await endeks(kod); const t = !e && yedek ? tick.get(yedek) : null;
+    if (e) L.push(`🏛 ${ad}: <b>${fiyat(e.fiyat)}</b> ${ok(e.deg)} ${yuzde(e.deg)} <i>(son seans)</i>`);
+    else if (t) L.push(`🏛 ${ad} (${yedek.replace(/USDT$/, '')}): <b>${fiyat(t.last)}$</b> ${ok(t.changePct)} ${yuzde(t.changePct)}`);
+  }
+  const nv = tick.get('NVDAUSDT'); if (nv) L.push(`🟩 Nvidia: <b>${fiyat(nv.last)}$</b> ${ok(nv.changePct)} ${yuzde(nv.changePct)}`);
 
   // 🌡 Piyasa havası: takip edilen kripto coinler
   const kripto = [...groupOf.entries()].filter(([, g]) => g === 'KRIPTO').map(([s]) => [s, tick.get(s)]).filter(([, t]) => t);
